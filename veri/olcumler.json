@@ -1,0 +1,65 @@
+{
+  "tarih": "2026-12-15",
+  "aciklama": "Bu oturumda olculen ve cikarilan sayilarin ozeti. Ayrintilar README.md ve veri/deneyler.csv icinde.",
+  "donanim": {
+    "robot": {"model": "UFactory xArm Lite 6", "ip": "192.168.1.179", "firmware": "v2.7.1", "sdk": "xarm-python-sdk 1.18.4",
+              "tcp_offset_mm": [0, 0, 85], "tcp_yuk_kg": 0.277, "tcp_yuk_cg_mm": [0, 0, 30], "dunya_ofseti": 0,
+              "kendine_carpma": "acik, takim tipi 1, takim modeli tamamen 0", "carpisma_hassasiyeti": 3,
+              "yuk_siniri_kg": 0.6, "erisim_mm": 440},
+    "tutucu": {"model": "Gripper Lite (LG1000)", "kuvvet_N": 5, "geri_bildirim": "yok",
+               "acik_ic_aralik_mm": "38-40 (yan kamera)", "tam_kapali_ic_aralik_mm": "~21 (yan kamera)",
+               "parmak_genisligi_mm": "~22 (yaw -90 goruntusu)", "parmak_kalinligi_mm": "~5", "parmak_bicimi": "L"},
+    "ust_kamera": {"model": "Intel RealSense D435i", "seri": "244222075034", "renk": "1920x1080", "derinlik": "1280x720, renge hizali",
+                   "fx": 1366.564, "fy": 1366.965, "ppx": 949.187, "ppy": 538.311, "bozulma": "0",
+                   "masaya_uzaklik_m": 1.05, "masada_olcek_px_mm": 1.29},
+    "yan_kamera": {"model": "A4tech FHD 1080P PC Camera", "directshow_sirasi": 1, "konum_robot_mm": "yaklasik (-370, -265), masadan ~90 mm yukarda",
+                   "bakis": "+X yonune", "goruntu_sag": "-Y", "goruntu_yukari": "+Z",
+                   "olcek_px_mm": {"x~146": 3.4, "x~390": 2.25},
+                   "not": "Tutucusu oynak; oturum icinde kadraj iki kez ~200 px kaydi. Mutlak degil, ayni karede goreli olcum kullanildi."}
+  },
+  "kalibrasyon": {
+    "yontem": "Tek referans noktasi (izgara orta kesisimi, TCP robottan okundu) + RANSAC/SVD masa duzlemi + kirmizi cizgi = robot Y ekseni, X = Y x Z",
+    "referans_piksel": [1318.95, 725.12],
+    "referans_tcp_mm": [-0.144, -200.155, -9.335],
+    "masa_z_robot_mm": -9.335,
+    "masa_duzlemi_rms_mm": 2.17,
+    "kamera_egimi_deg": 0.82,
+    "eksen_cizgisi": {"nokta": 82, "uzunluk_mm": 152.3, "rms_mm": 0.77, "referansin_cizgiye_uzakligi_mm": -0.49},
+    "eksen_yonleri_goruntude": {"+X": "sol", "+Y": "asagi (tabana dogru)", "+Z": "kameraya dogru"},
+    "taban_vidasi_kontrolu": {"taban_merkezi_tahmini_mm": [-11.2, -0.1, -1.6], "beklenen": [0, 0, 0], "yorum": "Y tutarli, X ~11 mm kucuk"}
+  },
+  "olculen_hatalar": {
+    "realsense_kapak_yuksekligi": [
+      {"konum": "A (145.7,-290.1)", "realsense_z": 166.6, "yan_kamera_z": 182.4, "fark_mm": -15.8},
+      {"konum": "B (390.5,-165.5)", "realsense_z": 169.5, "yan_kamera_z": 183.0, "fark_mm": -13.5},
+      {"yorum": "Kucuk ve koyu kapakta derinlik masa ile karisiyor; kapak ustu 13-16 mm dusuk olculuyor."}
+    ],
+    "kalibrasyon_xy": [
+      {"konum": "A", "realsense_xy": [145.7, -290.1], "dogrulanan_y": -295.5, "y_hatasi_mm": -5.4,
+       "x": "dogrulanmadi (yan kamera X'i goremez); muhtemelen +10 mm"},
+      {"konum": "B", "realsense_xy": [390.5, -165.5], "dogrulanan_y": -176.5, "y_hatasi_mm": -11.0,
+       "gercek_x_kullanici": "~400 (+10 mm)", "kavranan_x": 396.0}
+    ],
+    "yorum": "Y hatasi X ile buyuyor (~1.6-2 derece donme); X uzak bolgede ~10 mm kucuk okunuyor. Taban vidasi kontrolu (-11 mm) ayni yonu gosteriyor. Coklu noktayla yeniden kalibrasyon gerekli."
+  },
+  "sise": {"tip": "0,5 L PET su sisesi, mavi kapak", "su_mL": 350, "kutle_kg": 0.37, "boy_mm": "~192",
+           "kapak_capi_mm": "~31 (yan kamera); RealSense 26-29", "kapak_yuksekligi_mm": "~10-11",
+           "tutucu_dahil_kg": 0.647, "yuk_siniri_asimi": "%8 (0.6 kg)"},
+  "kavrama": {"yaw_deg": 0, "kapanma_yonu": "robot Y (yan kamerada gorunur)", "kavrama_derinligi": "kapak ustunun ~9-10 mm alti",
+              "y_hizalama_payi": "ortalaninca her yanda ~2.5 mm",
+              "x_toleransi": "parmak genisligi ±11 mm; asilirsa parmak kapaga koseyle eger ve kaldirinca kayar"},
+  "erisim_siniri_dik_tutucu_yaw0": [
+    {"x": 390, "y": -168, "z_araligi": "170-215 var, 230 yok"},
+    {"x": 396, "y": -176.5, "z_araligi": "<= 185"},
+    {"x": 398, "y": -176.5, "z_araligi": "yalnizca 172.5"},
+    {"x": 400, "y": -176.5, "z_araligi": "hic yok (r=437)"},
+    {"yorum": "Pratikte nesneler r < 400 mm icinde tutulmali."}
+  ],
+  "sonuclar": {
+    "hava_kosusu": "16:51, hatasiz, ~34 s",
+    "ilk_sise_kavrama": "17:05, basarisiz (yukseklik ve Y hatasi)",
+    "yan_kamera_ile_kavrama": "17:23, basarili (kaldirmadan)",
+    "kaldirma_testi_20mm": "17:29, basarili (kapak 72 px = ~21 mm kalkti)",
+    "uzak_konumda_tasima": "17:41 ve 17:45 tutmadi (X hatasi), guvenlik kontrolu durdurdu; 17:50 x=396'da basarili, sise (0,-200)'e tasindi"
+  }
+}

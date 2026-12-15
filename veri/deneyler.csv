@@ -1,0 +1,33 @@
+no,saat,deney,komut,x_mm,y_mm,z_mm,yaw_deg,olcum,sonuc,goruntu
+1,16:34,D0 kalibrasyon,grab_point.py ile referans pikselde canli derinlik,-0.144,-200.155,-9.335,,"referans piksel (1318.95, 725.12); TCP robottan okundu",referans dogrulandi,veri/realsense_yakalamalari/1634_referans_canli_derinlik
+2,16:51,D1 hava kosusu,beher_tasi.py --hava,0.0,-265.0,50.7,-90,"kaynak (0,-265) -> hedef (148,-269), kavrama z=50.7, tasima z=180","hatasiz; ~34 s; son TCP (148,-269,180) kamerada dogrulandi",veri/realsense_yakalamalari/1653_hava_kosusu_sonrasi
+3,17:01,D2 sise olcumu,sise_tut kapak_bul (RealSense),295.5,-233.4,167.1,,"kapak ustu (295.5,-233.4,167.1), cap 28.7 mm, masadan 176 mm",olcum,veri/realsense_yakalamalari/1701_sise_ilk_olcum
+4,17:05,D2 ilk kavrama,sise_tut.py (gercek),295.5,-233.4,159.1,-90,"kavrama = olculen kapak ustu - 8 mm; 20 mm kaldir, +70 mm Y tasi, birak",KAVRAYAMADI (kullanici: 2-5 mm fark); kapak sonra gorunmedi,veri/realsense_yakalamalari/1706_ilk_deneme_sonrasi
+5,17:10,D3 hazirlik,RealSense 3 yakalama,145.7,-290.1,166.6,,"kullanici siseyi ~(150,-300)'e koydu; kapak ustu (145.7,-290.1,166.6), std<0.3 mm, cap 26.2 mm",olcum,
+6,17:11,D3 adim,adim.py git,145.7,-290.1,236.6,-90,guvenli yukseklik,ok,robot/adim_kayit/171153_ust_guvenli_*
+7,17:12,D3 adim,adim.py git,145.7,-290.1,191.6,-90,"olculen kapak ustu + 25 mm; yan kamerada parmak ucu kapaktan yalnizca ~6 mm yukarda",RealSense kapak yuksekligini ~16 mm dusuk olcuyor,robot/adim_kayit/171210_kapak_25mm_ust_*
+8,17:15,D3 adim,adim.py git --yaw 0,145.7,-290.1,201.6,0,"J6 90 derece dondu; kapanma yonu Y oldu (yan kamerada gorunur)",ok; yan kamera ~200 px kaydi,robot/adim_kayit/171506_yaw0_*
+9,17:17,D3 adim,adim.py git,145.7,-290.1,195.0,0,"kapak, parmak cifti merkezinin 21 px sagi (-Y); sag bosluk -3 px (ust uste)",ilk kavramanin neden kacirdigi goruldu,robot/adim_kayit/171737_z195_*
+10,17:20,D3 adim,adim.py git,145.7,-294.5,195.0,0,kapak - parmak = +8 px (Y'de 4.4 mm 13 px -> ~3 px/mm),ok,robot/adim_kayit/172019_y_duzelt_*
+11,17:21,D3 adim,adim.py git,145.7,-297.2,195.0,0,kapak - parmak = 0 px,ok,robot/adim_kayit/172114_y_duzelt2_*
+12,17:21,D3 adim,adim.py git,145.7,-297.2,185.0,0,"parmak ucu kapak ustunden 9 px (2.6 mm) yukarda; dikey olcek 35 px/10 mm = 3.5 px/mm -> kapak ustu TCP ~182.4",ok,robot/adim_kayit/172141_z185_*
+13,17:22,D3 adim,adim.py git,145.7,-296.2,185.0,0,gozle her yanda ~2.5 mm bosluk,ortalandi,robot/adim_kayit/172226_z185_y_*
+14,17:22,D3 adim,adim.py git,145.7,-296.2,173.5,0,parmaklar kapagin iki yaninda,ok,robot/adim_kayit/172253_kavrama_*
+15,17:23,D3 kavrama,adim.py tutucu kapat,145.7,-296.2,173.5,0,iki parmak kapaga oturdu; sise ~1 mm +Y'ye itildi,KAVRADI (kaldirilmadi),robot/adim_kayit/172315_kapali_*
+16,17:24,D3 birak,adim.py tutucu ac + git z=230,145.7,-296.2,230.0,0,sise yerinde,ok,robot/adim_kayit/172353_acik_* ; 172411_geri_*
+17,17:27,D4 hizalama,adim.py git (185 ve 173.5),145.7,-294.7,173.5,0,"yeniden ortalama: once -5.5 px, +1.5 mm Y sonrasi +1.5 px",ok,robot/adim_kayit/172746_kt_185_* ; 172809_kt_185y_* ; 172831_kt_kavrama_*
+18,17:28,D4 kaldirma testi,kaldir_test.py --kg 0.37 --nesne-cg 215 --kalk 20,145.7,-294.7,193.5,0,"takim yuku 0.647 kg CG z=135.8 kabul edildi; kapak 72 px (~21 mm) kalkti",BASARILI: kaymadan kalkti ve yerine kondu,robot/adim_kayit/172857_kt_kapali_yan ; 172908_kt_kalkti_yan ; 172920_kt_birakti_yan ; 172926_kt_son_*
+19,17:35,D5 yeni konum,adim.py git,145.7,-294.7,185.0,0,sise tutucunun altinda degil (kullanici tasidi),sise RealSense ile yeniden bulundu,robot/adim_kayit/173533_t_185_*
+20,17:36,D5 olcum,sise_tut kapak_bul x2,391.1,-165.2,170.0,,"r=424.6 mm; ikinci olcum (391.1,-164.2,170.7)",olcum,
+21,17:36,D5 IK taramasi,_best_ik (hareketsiz),390.0,-168.0,230.0,0,"z=230'da cozum yok; z 170-215 arasi var; z=215'te r<=425",erisim siniri,
+22,17:37,D5 adim,adim.py git --max-r 435,390.0,-168.0,205.0,0,"kapak - parmak = +23..24 px (~2.25 px/mm -> ~10.5 mm, -Y)",ok,robot/adim_kayit/173748_y_205_*
+23,17:38,D5 adim,adim.py git,390.0,-178.5,195.0,0,"dedektor 0 px; profil: kapak 5 px sola (+Y ~2 mm), sol bosluk ~1 mm",ok,robot/adim_kayit/173829_y_195_*
+24,17:39,D5 adim,adim.py git,390.0,-176.5,195.0,0,"ic kenarlar 572/655, kapak 580-649 -> ortali",ok,robot/adim_kayit/173926_y_195b_*
+25,17:40,D5 adim,adim.py git (174.5 sonra 173),390.0,-176.5,173.0,0,parmak uclari kapagin alt kenarinda,ok,robot/adim_kayit/173956_y_kavrama_* ; 174043_y_kavrama2_*
+26,17:41,D5 tasima denemesi 1,kaldir_test.py --hedef 0 -200 --tasima-z 205 --pay 3,390.0,-176.5,173.0,0,"kapak 0 px kalkti (beklenen ~75)",TUTMADI: guvenlik kontrolu tutucuyu yukarda acti,robot/adim_kayit/174111_kt_kapali_yan ; 174125_kt_kalkti_yan
+27,17:45,D5 tasima denemesi 2,kaldir_test.py (z=172.5),390.0,-176.5,172.5,0,"kapak -2 px kalkti",TUTMADI: guvenlik kontrolu tutucuyu yukarda acti,robot/adim_kayit/174451_r_195_* ; 174517_r_kavrama_* ; 174537_kt_kapali_yan ; 174551_kt_kalkti_yan
+28,17:47,D5 kontrol,cekil + RealSense,389.5,-165.6,169.2,,"sise X'te belirgin itilmemis (1.6 mm, gurultu duzeyi); kullanici: sise 10 mm daha uzakta, kayiyor",X hatasi ~+10 mm (gercek X ~400),robot/adim_kayit/174727_cekil1_* ; 174745_park_*
+29,17:48,D6 IK taramasi,_best_ik (hareketsiz),400.0,-176.5,172.5,0,"x=400 (r=437) hic cozum yok; x=398 yalnizca z=172.5; x=396 z<=185",erisim siniri ~434 mm,
+30,17:49,D6 adim,adim.py git (195 -> 172.5),390.0,-176.5,172.5,0,"ic kenarlar 570/656, kapak 580-649, bosluk 10/7 px",ortali,robot/adim_kayit/174917_s_195_* ; 174944_s_172_*
+31,17:49,D6 adim,adim.py git (X yonunde kaydir),396.0,-176.5,172.5,0,parmaklar acikken kapagin yanindan X'te 6 mm ilerledi,ok,robot/adim_kayit/174959_s_x396_*
+32,17:50,D6 tasima,kaldir_test.py --hedef 0 -200 --tasima-z 185 --pay 3,396.0,-176.5,185.0,0,"kapak 29 px kalkti (beklenen 29); 30 mm/s, 100 mm/s2; 175.5'te birakildi","BASARILI: sise (0,-200)'e dik birakildi",robot/adim_kayit/175041_kt_kapali_yan ; 175051_kt_kalkti_yan ; 175116_kt_birakti_yan ; 175122_kt_son_*

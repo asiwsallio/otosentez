@@ -1,0 +1,728 @@
+2026-12-15 16:51:23  ===== beher_tasi  mod=plan =====
+2026-12-15 16:51:23  Kaynak (0.0, -265.0)  ->  Hedef (150.0, -270.0) mm | kavrama z=50.7, tasima z=180, MIN_Z=15
+2026-12-15 16:51:23    dik kalkis         xy=('(su anki x)', '(su anki y)') z=180.0 hiz=50
+2026-12-15 16:51:23    kaynagin ustu      xy=(0.0, -265.0) z=180.0 hiz=50
+2026-12-15 16:51:23    kaynak yaklasma    xy=(0.0, -265.0) z=110.7 hiz=50
+2026-12-15 16:51:23    kaynak kavrama     xy=(0.0, -265.0) z=50.7 hiz=20  + tutucu kapat
+2026-12-15 16:51:23    kaynaktan kaldirma xy=(0.0, -265.0) z=180.0 hiz=20
+2026-12-15 16:51:23    hedefin ustu       xy=(150.0, -270.0) z=180.0 hiz=50
+2026-12-15 16:51:23    hedef yaklasma     xy=(150.0, -270.0) z=110.7 hiz=50
+2026-12-15 16:51:23    hedefe birakma     xy=(150.0, -270.0) z=50.7 hiz=20  + tutucu ac
+2026-12-15 16:51:23    hedeften cekilme   xy=(150.0, -270.0) z=180.0 hiz=20
+2026-12-15 16:51:23  Plan modu: robota baglanilmadi. --kontrol ile on kontrol yapin.
+2026-12-15 16:51:30  ===== beher_tasi  mod=kontrol =====
+2026-12-15 16:51:30  Kaynak (0.0, -265.0)  ->  Hedef (148.0, -269.0) mm | kavrama z=50.7, tasima z=180, MIN_Z=15
+2026-12-15 16:51:31  [motion_enable], xArm is not ready to move
+2026-12-15 16:51:31  [set_state], xArm is ready to move
+2026-12-15 16:51:32  Takim yuku: 0.277 kg, agirlik merkezi [0.0, 0.0, 30.0] mm (degistirilmeyecek)
+2026-12-15 16:51:32  Carpisma ayarlari: kendine-carpma=1, takim tipi=1, model=[0.0, 0.0, 0.0, 0.0, 0.0, 0.0], hassasiyet=3
+2026-12-15 16:51:32  Kontrolcu: state=2, mode=0, error=0, warn=0
+2026-12-15 16:51:32  Uc su an: x=-0.1 y=-200.2 z=-9.3
+2026-12-15 16:51:32  On kontrol: 9 durak
+2026-12-15 16:51:32    ok  dik kalkis         x=   -0.1 y= -200.2 z= 180.0 r=  200  eklemler=[-90.3, -3.8, 36.6, -0.5, 40.3, 0.1]
+2026-12-15 16:51:32    ok  kaynagin ustu      x=    0.0 y= -265.0 z= 180.0 r=  265  eklemler=[-90.2, 14.0, 55.9, -0.7, 41.8, 0.4]
+2026-12-15 16:51:32    ok  kaynak yaklasma    x=    0.0 y= -265.0 z= 110.7 r=  265  eklemler=[-90.2, 25.7, 51.6, -1.1, 25.8, 0.8]
+2026-12-15 16:51:32    ok  kaynak kavrama     x=    0.0 y= -265.0 z=  50.7 r=  265  eklemler=[-90.3, 39.2, 52.7, -2.4, 13.4, 1.9]
+2026-12-15 16:51:32    ok  kaynaktan kaldirma x=    0.0 y= -265.0 z= 180.0 r=  265  eklemler=[-90.2, 14.0, 55.9, -0.7, 41.8, 0.4]
+2026-12-15 16:51:32    ok  hedefin ustu       x=  148.0 y= -269.0 z= 180.0 r=  307  eklemler=[-61.3, 25.1, 70.2, -0.7, 45.1, 29.2]
+2026-12-15 16:51:32    ok  hedef yaklasma     x=  148.0 y= -269.0 z= 110.7 r=  307  eklemler=[-61.4, 35.1, 66.1, -1.0, 30.9, 29.4]
+2026-12-15 16:51:32    ok  hedefe birakma     x=  148.0 y= -269.0 z=  50.7 r=  307  eklemler=[-61.4, 46.9, 67.1, -1.6, 20.2, 30.0]
+2026-12-15 16:51:32    ok  hedeften cekilme   x=  148.0 y= -269.0 z= 180.0 r=  307  eklemler=[-61.3, 25.1, 70.2, -0.7, 45.1, 29.2]
+2026-12-15 16:51:32  On kontrol tamam. En buyuk tek eklem hareketi: 52 derece.
+2026-12-15 16:51:32  Kuru calistirma: tum kosu kol hareket etmeden planlaniyor...
+2026-12-15 16:51:33  [set_state], xArm is not ready to move
+2026-12-15 16:51:34  [motion_enable], xArm is not ready to move
+2026-12-15 16:51:34  [set_state], xArm is ready to move
+2026-12-15 16:51:34  Kontrolcu sifirlandi (kuru calistirma): state=2, tamam
+2026-12-15 16:51:34  Kuru calistirma tamam: kontrolcu butun hareketleri kabul ediyor.
+2026-12-15 16:51:34  Kontrol modu: her sey hazir, kol hareket ettirilmedi.
+2026-12-15 16:51:45  ===== beher_tasi  mod=hava =====
+2026-12-15 16:51:45  Kaynak (0.0, -265.0)  ->  Hedef (148.0, -269.0) mm | kavrama z=50.7, tasima z=180, MIN_Z=15
+2026-12-15 16:51:45  [clean_error], xArm is ready to move
+2026-12-15 16:51:46  Takim yuku: 0.277 kg, agirlik merkezi [0.0, 0.0, 30.0] mm (degistirilmeyecek)
+2026-12-15 16:51:46  Carpisma ayarlari: kendine-carpma=1, takim tipi=1, model=[0.0, 0.0, 0.0, 0.0, 0.0, 0.0], hassasiyet=3
+2026-12-15 16:51:46  Kontrolcu: state=2, mode=0, error=0, warn=0
+2026-12-15 16:51:46  Uc su an: x=-0.1 y=-200.2 z=-9.3
+2026-12-15 16:51:46  On kontrol: 9 durak
+2026-12-15 16:51:46    ok  dik kalkis         x=   -0.1 y= -200.2 z= 180.0 r=  200  eklemler=[-90.3, -3.8, 36.6, -0.5, 40.3, 0.1]
+2026-12-15 16:51:46    ok  kaynagin ustu      x=    0.0 y= -265.0 z= 180.0 r=  265  eklemler=[-90.2, 14.0, 55.9, -0.7, 41.8, 0.4]
+2026-12-15 16:51:46    ok  kaynak yaklasma    x=    0.0 y= -265.0 z= 110.7 r=  265  eklemler=[-90.2, 25.7, 51.6, -1.1, 25.8, 0.8]
+2026-12-15 16:51:46    ok  kaynak kavrama     x=    0.0 y= -265.0 z=  50.7 r=  265  eklemler=[-90.3, 39.2, 52.7, -2.4, 13.4, 1.9]
+2026-12-15 16:51:46    ok  kaynaktan kaldirma x=    0.0 y= -265.0 z= 180.0 r=  265  eklemler=[-90.2, 14.0, 55.9, -0.7, 41.8, 0.4]
+2026-12-15 16:51:46    ok  hedefin ustu       x=  148.0 y= -269.0 z= 180.0 r=  307  eklemler=[-61.3, 25.1, 70.2, -0.7, 45.1, 29.2]
+2026-12-15 16:51:46    ok  hedef yaklasma     x=  148.0 y= -269.0 z= 110.7 r=  307  eklemler=[-61.4, 35.1, 66.1, -1.0, 30.9, 29.4]
+2026-12-15 16:51:46    ok  hedefe birakma     x=  148.0 y= -269.0 z=  50.7 r=  307  eklemler=[-61.4, 46.9, 67.1, -1.6, 20.2, 30.0]
+2026-12-15 16:51:46    ok  hedeften cekilme   x=  148.0 y= -269.0 z= 180.0 r=  307  eklemler=[-61.3, 25.1, 70.2, -0.7, 45.1, 29.2]
+2026-12-15 16:51:46  On kontrol tamam. En buyuk tek eklem hareketi: 52 derece.
+2026-12-15 16:51:46  Kuru calistirma: tum kosu kol hareket etmeden planlaniyor...
+2026-12-15 16:51:48  [set_state], xArm is not ready to move
+2026-12-15 16:51:48  [motion_enable], xArm is not ready to move
+2026-12-15 16:51:48  [set_state], xArm is ready to move
+2026-12-15 16:51:49  Kontrolcu sifirlandi (kuru calistirma): state=0, tamam
+2026-12-15 16:51:49  Kuru calistirma tamam: kontrolcu butun hareketleri kabul ediyor.
+2026-12-15 16:51:49  !!! 5 saniye icinde hareket basliyor. Acil durdurma elinizin altinda olsun.
+2026-12-15 16:51:49     5
+2026-12-15 16:51:50     4
+2026-12-15 16:51:51     3
+2026-12-15 16:51:52     2
+2026-12-15 16:51:53     1
+2026-12-15 16:51:54  Tutucu: ac (kod 0)
+2026-12-15 16:51:55  -> dik kalkis
+2026-12-15 16:51:59  -> kaynagin ustu
+2026-12-15 16:52:00  -> kaynak yaklasma
+2026-12-15 16:52:02  -> kaynak kavrama
+2026-12-15 16:52:05  Tutucu: kapat (kod 0)
+2026-12-15 16:52:06  -> kaynaktan kaldirma
+2026-12-15 16:52:12  -> hedefin ustu
+2026-12-15 16:52:16  -> hedef yaklasma
+2026-12-15 16:52:17  -> hedefe birakma
+2026-12-15 16:52:20  Tutucu: ac (kod 0)
+2026-12-15 16:52:21  -> hedeften cekilme
+2026-12-15 16:52:28  Tasima tamamlandi.
+2026-12-15 17:04:22  ===== sise_tut  mod=kontrol =====
+2026-12-15 17:04:27  Sise: piksel (937,719) -> kapak ustu robot (295.5, -232.6, 162.6) mm, masadan 172 mm, kapak capi 28.5 mm, tabandan 376 mm
+2026-12-15 17:04:28  [clean_error], xArm is ready to move
+2026-12-15 17:04:29  Takim yuku: 0.277 kg, agirlik merkezi [0.0, 0.0, 30.0] mm (degistirilmeyecek)
+2026-12-15 17:04:29  Carpisma ayarlari: kendine-carpma=1, takim tipi=1, model=[0.0, 0.0, 0.0, 0.0, 0.0, 0.0], hassasiyet=3
+2026-12-15 17:04:29  Kontrolcu: state=2, mode=0, error=0, warn=0
+2026-12-15 17:04:29    plan guvenli yukseklik  (  148.0,  -269.0,  232.6) hiz   50
+2026-12-15 17:04:29    plan sisenin ustu       (  295.5,  -232.6,  232.6) hiz   50
+2026-12-15 17:04:29    plan kapak yaklasma     (  295.5,  -232.6,  182.6) hiz   15
+2026-12-15 17:04:29    plan kapagi kavrama     (  295.5,  -232.6,  154.6) hiz    5  + tutucu kapat
+2026-12-15 17:04:29    plan 20 mm kaldirma     (  295.5,  -232.6,  174.6) hiz   15
+2026-12-15 17:04:29    plan yana tasima        (  295.5,  -162.6,  174.6) hiz   15
+2026-12-15 17:04:29    plan masaya indirme     (  295.5,  -162.6,  155.6) hiz    5  + tutucu ac
+2026-12-15 17:04:29    plan yukari cekilme     (  295.5,  -162.6,  232.6) hiz   15
+2026-12-15 17:04:29    plan park               (  148.0,  -269.0,  232.6) hiz   50
+2026-12-15 17:04:29  On kontrol: 9 durak
+2026-12-15 17:04:29    ok  guvenli yukseklik  x=  148.0 y= -269.0 z= 232.6 r=  307  eklemler=[-61.3, 20.5, 77.1, -0.6, 56.6, 29.1]
+2026-12-15 17:04:29    ok  sisenin ustu       x=  295.5 y= -232.6 z= 232.6 r=  376  eklemler=[-38.3, 42.0, 107.8, -0.6, 65.8, 52.0]
+2026-12-15 17:04:29    ok  kapak yaklasma     x=  295.5 y= -232.6 z= 182.6 r=  376  eklemler=[-38.3, 44.5, 99.7, -0.7, 55.3, 52.1]
+2026-12-15 17:04:29    ok  kapagi kavrama     x=  295.5 y= -232.6 z= 154.6 r=  376  eklemler=[-38.3, 47.0, 97.0, -0.7, 50.0, 52.1]
+2026-12-15 17:04:29    ok  20 mm kaldirma     x=  295.5 y= -232.6 z= 174.6 r=  376  eklemler=[-38.3, 45.1, 98.8, -0.7, 53.7, 52.1]
+2026-12-15 17:04:29    ok  yana tasima        x=  295.5 y= -162.6 z= 174.6 r=  337  eklemler=[-29.0, 33.8, 81.3, -0.6, 47.5, 61.4]
+2026-12-15 17:04:29    ok  masaya indirme     x=  295.5 y= -162.6 z= 155.6 r=  337  eklemler=[-29.0, 36.0, 79.7, -0.6, 43.7, 61.4]
+2026-12-15 17:04:29    ok  yukari cekilme     x=  295.5 y= -162.6 z= 232.6 r=  337  eklemler=[-29.0, 29.4, 89.0, -0.5, 59.7, 61.3]
+2026-12-15 17:04:29    ok  park               x=  148.0 y= -269.0 z= 232.6 r=  307  eklemler=[-61.3, 20.5, 77.1, -0.6, 56.6, 29.1]
+2026-12-15 17:04:29  On kontrol tamam. En buyuk tek eklem hareketi: 32 derece.
+2026-12-15 17:04:29  [set_state], xArm is not ready to move
+2026-12-15 17:04:29  [motion_enable], xArm is not ready to move
+2026-12-15 17:04:29  [set_state], xArm is ready to move
+2026-12-15 17:04:29  Kontrolcu sifirlandi (kuru calistirma): state=2, tamam
+2026-12-15 17:04:29  !!! KURU CALISTIRMA YAPILAMADI: kontrolcu 3 derecelik zararsiz bir hareketi bile reddediyor (check=24)
+2026-12-15 17:04:29  Kontrol modu: kol hareket ettirilmedi.
+2026-12-15 17:04:43  ===== sise_tut  mod=kontrol =====
+2026-12-15 17:04:48  Sise: piksel (936,719) -> kapak ustu robot (295.6, -232.6, 165.1) mm, masadan 174 mm, kapak capi 27.9 mm, tabandan 376 mm
+2026-12-15 17:04:48  [clean_error], xArm is ready to move
+2026-12-15 17:04:49  Takim yuku: 0.277 kg, agirlik merkezi [0.0, 0.0, 30.0] mm (degistirilmeyecek)
+2026-12-15 17:04:49  Carpisma ayarlari: kendine-carpma=1, takim tipi=1, model=[0.0, 0.0, 0.0, 0.0, 0.0, 0.0], hassasiyet=3
+2026-12-15 17:04:49  Kontrolcu: state=2, mode=0, error=0, warn=0
+2026-12-15 17:04:49    plan guvenli yukseklik  (  148.0,  -269.0,  235.1) hiz   50
+2026-12-15 17:04:49    plan sisenin ustu       (  295.6,  -232.6,  235.1) hiz   50
+2026-12-15 17:04:49    plan kapak yaklasma     (  295.6,  -232.6,  185.1) hiz   15
+2026-12-15 17:04:49    plan kapagi kavrama     (  295.6,  -232.6,  157.1) hiz    5  + tutucu kapat
+2026-12-15 17:04:49    plan 20 mm kaldirma     (  295.6,  -232.6,  177.1) hiz   15
+2026-12-15 17:04:49    plan yana tasima        (  295.6,  -162.6,  177.1) hiz   15
+2026-12-15 17:04:49    plan masaya indirme     (  295.6,  -162.6,  158.1) hiz    5  + tutucu ac
+2026-12-15 17:04:49    plan yukari cekilme     (  295.6,  -162.6,  235.1) hiz   15
+2026-12-15 17:04:49    plan park               (  148.0,  -269.0,  235.1) hiz   50
+2026-12-15 17:04:49  On kontrol: 9 durak
+2026-12-15 17:04:49    ok  guvenli yukseklik  x=  148.0 y= -269.0 z= 235.1 r=  307  eklemler=[-61.3, 20.3, 77.5, -0.5, 57.1, 29.1]
+2026-12-15 17:04:49    ok  sisenin ustu       x=  295.6 y= -232.6 z= 235.1 r=  376  eklemler=[-38.3, 42.0, 108.4, -0.6, 66.4, 52.0]
+2026-12-15 17:04:49    ok  kapak yaklasma     x=  295.6 y= -232.6 z= 185.1 r=  376  eklemler=[-38.3, 44.3, 100.1, -0.7, 55.8, 52.1]
+2026-12-15 17:04:49    ok  kapagi kavrama     x=  295.6 y= -232.6 z= 157.1 r=  376  eklemler=[-38.3, 46.8, 97.2, -0.7, 50.4, 52.1]
+2026-12-15 17:04:49    ok  20 mm kaldirma     x=  295.6 y= -232.6 z= 177.1 r=  376  eklemler=[-38.3, 44.9, 99.2, -0.7, 54.2, 52.1]
+2026-12-15 17:04:49    ok  yana tasima        x=  295.6 y= -162.6 z= 177.1 r=  337  eklemler=[-29.0, 33.6, 81.6, -0.6, 48.0, 61.4]
+2026-12-15 17:04:49    ok  masaya indirme     x=  295.6 y= -162.6 z= 158.1 r=  337  eklemler=[-29.0, 35.7, 80.0, -0.6, 44.3, 61.4]
+2026-12-15 17:04:49    ok  yukari cekilme     x=  295.6 y= -162.6 z= 235.1 r=  337  eklemler=[-29.0, 29.3, 89.5, -0.5, 60.2, 61.3]
+2026-12-15 17:04:49    ok  park               x=  148.0 y= -269.0 z= 235.1 r=  307  eklemler=[-61.3, 20.3, 77.5, -0.5, 57.1, 29.1]
+2026-12-15 17:04:49  On kontrol tamam. En buyuk tek eklem hareketi: 32 derece.
+2026-12-15 17:04:49  Kuru calistirma: tum kosu kol hareket etmeden planlaniyor...
+2026-12-15 17:04:50  [set_state], xArm is not ready to move
+2026-12-15 17:04:51  [motion_enable], xArm is not ready to move
+2026-12-15 17:04:51  [set_state], xArm is ready to move
+2026-12-15 17:04:51  Kontrolcu sifirlandi (kuru calistirma): state=0, tamam
+2026-12-15 17:04:51  Kuru calistirma tamam: kontrolcu butun hareketleri kabul ediyor.
+2026-12-15 17:04:51  Kontrol modu: kol hareket ettirilmedi.
+2026-12-15 17:04:55  ===== sise_tut  mod=gercek =====
+2026-12-15 17:04:59  Sise: piksel (937,718) -> kapak ustu robot (295.5, -233.4, 167.1) mm, masadan 176 mm, kapak capi 28.7 mm, tabandan 377 mm
+2026-12-15 17:04:59  [clean_error], xArm is ready to move
+2026-12-15 17:05:00  Takim yuku: 0.277 kg, agirlik merkezi [0.0, 0.0, 30.0] mm (degistirilmeyecek)
+2026-12-15 17:05:00  Carpisma ayarlari: kendine-carpma=1, takim tipi=1, model=[0.0, 0.0, 0.0, 0.0, 0.0, 0.0], hassasiyet=3
+2026-12-15 17:05:00  Kontrolcu: state=2, mode=0, error=0, warn=0
+2026-12-15 17:05:00    plan guvenli yukseklik  (  148.0,  -269.0,  237.1) hiz   50
+2026-12-15 17:05:00    plan sisenin ustu       (  295.5,  -233.4,  237.1) hiz   50
+2026-12-15 17:05:00    plan kapak yaklasma     (  295.5,  -233.4,  187.1) hiz   15
+2026-12-15 17:05:00    plan kapagi kavrama     (  295.5,  -233.4,  159.1) hiz    5  + tutucu kapat
+2026-12-15 17:05:00    plan 20 mm kaldirma     (  295.5,  -233.4,  179.1) hiz   15
+2026-12-15 17:05:00    plan yana tasima        (  295.5,  -163.4,  179.1) hiz   15
+2026-12-15 17:05:00    plan masaya indirme     (  295.5,  -163.4,  160.1) hiz    5  + tutucu ac
+2026-12-15 17:05:00    plan yukari cekilme     (  295.5,  -163.4,  237.1) hiz   15
+2026-12-15 17:05:00    plan park               (  148.0,  -269.0,  237.1) hiz   50
+2026-12-15 17:05:00  On kontrol: 9 durak
+2026-12-15 17:05:00    ok  guvenli yukseklik  x=  148.0 y= -269.0 z= 237.1 r=  307  eklemler=[-61.3, 20.2, 77.8, -0.5, 57.6, 29.1]
+2026-12-15 17:05:00    ok  sisenin ustu       x=  295.5 y= -233.4 z= 237.1 r=  377  eklemler=[-38.4, 42.1, 109.0, -0.6, 66.9, 51.9]
+2026-12-15 17:05:00    ok  kapak yaklasma     x=  295.5 y= -233.4 z= 187.1 r=  377  eklemler=[-38.4, 44.3, 100.5, -0.7, 56.2, 52.0]
+2026-12-15 17:05:00    ok  kapagi kavrama     x=  295.5 y= -233.4 z= 159.1 r=  377  eklemler=[-38.4, 46.7, 97.6, -0.7, 50.9, 52.0]
+2026-12-15 17:05:00    ok  20 mm kaldirma     x=  295.5 y= -233.4 z= 179.1 r=  377  eklemler=[-38.4, 44.9, 99.6, -0.7, 54.7, 52.0]
+2026-12-15 17:05:00    ok  yana tasima        x=  295.5 y= -163.4 z= 179.1 r=  338  eklemler=[-29.1, 33.5, 81.9, -0.6, 48.5, 61.3]
+2026-12-15 17:05:00    ok  masaya indirme     x=  295.5 y= -163.4 z= 160.1 r=  338  eklemler=[-29.1, 35.5, 80.2, -0.6, 44.7, 61.3]
+2026-12-15 17:05:00    ok  yukari cekilme     x=  295.5 y= -163.4 z= 237.1 r=  338  eklemler=[-29.1, 29.3, 90.0, -0.5, 60.7, 61.2]
+2026-12-15 17:05:00    ok  park               x=  148.0 y= -269.0 z= 237.1 r=  307  eklemler=[-61.3, 20.2, 77.8, -0.5, 57.6, 29.1]
+2026-12-15 17:05:00  On kontrol tamam. En buyuk tek eklem hareketi: 32 derece.
+2026-12-15 17:05:00  Kuru calistirma: tum kosu kol hareket etmeden planlaniyor...
+2026-12-15 17:05:01  [set_state], xArm is not ready to move
+2026-12-15 17:05:01  [motion_enable], xArm is not ready to move
+2026-12-15 17:05:01  [set_state], xArm is ready to move
+2026-12-15 17:05:02  Kontrolcu sifirlandi (kuru calistirma): state=0, tamam
+2026-12-15 17:05:02  Kuru calistirma tamam: kontrolcu butun hareketleri kabul ediyor.
+2026-12-15 17:05:02  !!! 5 saniye icinde hareket basliyor. Acil durdurma elinizin altinda olsun.
+2026-12-15 17:05:02     5
+2026-12-15 17:05:03     4
+2026-12-15 17:05:04     3
+2026-12-15 17:05:05     2
+2026-12-15 17:05:06     1
+2026-12-15 17:05:07  Tutucu: ac (kod 0)
+2026-12-15 17:05:08  -> guvenli yukseklik
+2026-12-15 17:05:09  -> sisenin ustu
+2026-12-15 17:05:12  -> kapak yaklasma
+2026-12-15 17:05:16  -> kapagi kavrama
+2026-12-15 17:05:22  Tutucu: kapat (kod 0)
+2026-12-15 17:05:23  -> 20 mm kaldirma
+2026-12-15 17:05:24  -> yana tasima
+2026-12-15 17:05:29  -> masaya indirme
+2026-12-15 17:05:33  Tutucu: ac (kod 0)
+2026-12-15 17:05:34  -> yukari cekilme
+2026-12-15 17:05:39  -> park
+2026-12-15 17:05:43  Tasima tamamlandi.
+2026-12-15 17:05:48  SONUC: kapak gorunmuyor (sise devrilmis ya da gorusun disinda olabilir).
+2026-12-15 17:11:50  [clean_error], xArm is ready to move
+2026-12-15 17:11:51  Takim yuku: 0.277 kg, agirlik merkezi [0.0, 0.0, 30.0] mm (degistirilmeyecek)
+2026-12-15 17:11:51  Carpisma ayarlari: kendine-carpma=1, takim tipi=1, model=[0.0, 0.0, 0.0, 0.0, 0.0, 0.0], hassasiyet=3
+2026-12-15 17:11:51  Kontrolcu: state=2, mode=0, error=0, warn=0
+2026-12-15 17:11:51  Uc: x=148.0 y=-269.0 z=237.1  rpy=(-180.0, -0.0, -90.0)
+2026-12-15 17:11:51  On kontrol: 1 durak
+2026-12-15 17:11:51    ok  hedef              x=  145.7 y= -290.1 z= 236.6 r=  325  eklemler=[-63.4, 25.3, 84.4, -0.6, 59.1, 26.9]
+2026-12-15 17:11:51  On kontrol tamam. En buyuk tek eklem hareketi: 7 derece.
+2026-12-15 17:11:51  [set_state], xArm is not ready to move
+2026-12-15 17:11:51  [motion_enable], xArm is not ready to move
+2026-12-15 17:11:51  [set_state], xArm is ready to move
+2026-12-15 17:11:52  Kontrolcu sifirlandi (kuru calistirma): state=2, tamam
+2026-12-15 17:11:53  Yeni uc: x=145.7 y=-290.1 z=236.6
+2026-12-15 17:12:03  foto ust: C:\Users\as050640\OneDrive - ozyegin.edu.tr\otosentez\robot\adim_kayit\171153_ust_guvenli_ust.png
+2026-12-15 17:12:03  foto yan: C:\Users\as050640\OneDrive - ozyegin.edu.tr\otosentez\robot\adim_kayit\171153_ust_guvenli_yan.png
+2026-12-15 17:12:03  [clean_error], xArm is ready to move
+2026-12-15 17:12:04  Takim yuku: 0.277 kg, agirlik merkezi [0.0, 0.0, 30.0] mm (degistirilmeyecek)
+2026-12-15 17:12:04  Carpisma ayarlari: kendine-carpma=1, takim tipi=1, model=[0.0, 0.0, 0.0, 0.0, 0.0, 0.0], hassasiyet=3
+2026-12-15 17:12:04  Kontrolcu: state=2, mode=0, error=0, warn=0
+2026-12-15 17:12:04  Uc: x=145.7 y=-290.1 z=236.6  rpy=(-180.0, -0.0, -90.0)
+2026-12-15 17:12:04  On kontrol: 1 durak
+2026-12-15 17:12:04    ok  hedef              x=  145.7 y= -290.1 z= 191.6 r=  325  eklemler=[-63.5, 28.5, 78.0, -0.7, 49.4, 27.0]
+2026-12-15 17:12:04  On kontrol tamam. En buyuk tek eklem hareketi: 10 derece.
+2026-12-15 17:12:04  [set_state], xArm is not ready to move
+2026-12-15 17:12:05  [motion_enable], xArm is not ready to move
+2026-12-15 17:12:05  [set_state], xArm is ready to move
+2026-12-15 17:12:05  Kontrolcu sifirlandi (kuru calistirma): state=2, tamam
+2026-12-15 17:12:10  Yeni uc: x=145.7 y=-290.1 z=191.6
+2026-12-15 17:12:20  foto ust: C:\Users\as050640\OneDrive - ozyegin.edu.tr\otosentez\robot\adim_kayit\171210_kapak_25mm_ust_ust.png
+2026-12-15 17:12:20  foto yan: C:\Users\as050640\OneDrive - ozyegin.edu.tr\otosentez\robot\adim_kayit\171210_kapak_25mm_ust_yan.png
+2026-12-15 17:14:39  [clean_error], xArm is ready to move
+2026-12-15 17:14:41  Takim yuku: 0.277 kg, agirlik merkezi [0.0, 0.0, 30.0] mm (degistirilmeyecek)
+2026-12-15 17:14:41  Carpisma ayarlari: kendine-carpma=1, takim tipi=1, model=[0.0, 0.0, 0.0, 0.0, 0.0, 0.0], hassasiyet=3
+2026-12-15 17:14:41  Kontrolcu: state=2, mode=0, error=0, warn=0
+2026-12-15 17:14:41  Uc: x=145.7 y=-290.1 z=191.6  rpy=(-180.0, -0.0, -90.0)
+2026-12-15 17:14:41  On kontrol: 1 durak
+2026-12-15 17:14:41    ok  hedef              x=  145.7 y= -290.1 z= 201.6 r=  325  eklemler=[-63.4, 27.7, 79.3, -0.7, 51.6, -63.0]
+2026-12-15 17:14:41  On kontrol tamam. En buyuk tek eklem hareketi: 90 derece.
+2026-12-15 17:14:41  [set_state], xArm is not ready to move
+2026-12-15 17:14:41  [motion_enable], xArm is not ready to move
+2026-12-15 17:14:41  [set_state], xArm is ready to move
+2026-12-15 17:14:41  Kontrolcu sifirlandi (kuru calistirma): state=2, tamam
+2026-12-15 17:15:06  Yeni uc: x=145.7 y=-290.1 z=201.6
+2026-12-15 17:15:17  foto ust: C:\Users\as050640\OneDrive - ozyegin.edu.tr\otosentez\robot\adim_kayit\171506_yaw0_ust.png
+2026-12-15 17:15:17  foto yan: C:\Users\as050640\OneDrive - ozyegin.edu.tr\otosentez\robot\adim_kayit\171506_yaw0_yan.png
+2026-12-15 17:17:12  foto ust: C:\Users\as050640\OneDrive - ozyegin.edu.tr\otosentez\robot\adim_kayit\171701_kontrol_ust.png
+2026-12-15 17:17:12  foto yan: C:\Users\as050640\OneDrive - ozyegin.edu.tr\otosentez\robot\adim_kayit\171701_kontrol_yan.png
+2026-12-15 17:17:34  [clean_error], xArm is ready to move
+2026-12-15 17:17:35  Takim yuku: 0.277 kg, agirlik merkezi [0.0, 0.0, 30.0] mm (degistirilmeyecek)
+2026-12-15 17:17:35  Carpisma ayarlari: kendine-carpma=1, takim tipi=1, model=[0.0, 0.0, 0.0, 0.0, 0.0, 0.0], hassasiyet=3
+2026-12-15 17:17:35  Kontrolcu: state=2, mode=0, error=0, warn=0
+2026-12-15 17:17:35  Uc: x=145.7 y=-290.1 z=201.6  rpy=(-180.0, -0.0, 0.0)
+2026-12-15 17:17:35  On kontrol: 1 durak
+2026-12-15 17:17:35    ok  hedef              x=  145.7 y= -290.1 z= 195.0 r=  325  eklemler=[-63.4, 28.3, 78.5, -0.7, 50.2, -63.0]
+2026-12-15 17:17:35  On kontrol tamam. En buyuk tek eklem hareketi: 1 derece.
+2026-12-15 17:17:35  [set_state], xArm is not ready to move
+2026-12-15 17:17:36  [motion_enable], xArm is not ready to move
+2026-12-15 17:17:36  [set_state], xArm is ready to move
+2026-12-15 17:17:36  Kontrolcu sifirlandi (kuru calistirma): state=2, tamam
+2026-12-15 17:17:37  Yeni uc: x=145.7 y=-290.1 z=195.0
+2026-12-15 17:17:47  foto ust: C:\Users\as050640\OneDrive - ozyegin.edu.tr\otosentez\robot\adim_kayit\171737_z195_ust.png
+2026-12-15 17:17:47  foto yan: C:\Users\as050640\OneDrive - ozyegin.edu.tr\otosentez\robot\adim_kayit\171737_z195_yan.png
+2026-12-15 17:20:17  [clean_error], xArm is ready to move
+2026-12-15 17:20:18  Takim yuku: 0.277 kg, agirlik merkezi [0.0, 0.0, 30.0] mm (degistirilmeyecek)
+2026-12-15 17:20:18  Carpisma ayarlari: kendine-carpma=1, takim tipi=1, model=[0.0, 0.0, 0.0, 0.0, 0.0, 0.0], hassasiyet=3
+2026-12-15 17:20:18  Kontrolcu: state=2, mode=0, error=0, warn=0
+2026-12-15 17:20:18  Uc: x=145.7 y=-290.1 z=195.0  rpy=(-180.0, -0.0, 0.0)
+2026-12-15 17:20:18  On kontrol: 1 durak
+2026-12-15 17:20:18    ok  hedef              x=  145.7 y= -294.5 z= 195.0 r=  329  eklemler=[-63.8, 29.4, 80.0, -0.7, 50.6, -63.3]
+2026-12-15 17:20:18  On kontrol tamam. En buyuk tek eklem hareketi: 2 derece.
+2026-12-15 17:20:18  Kuru calistirma: tum kosu kol hareket etmeden planlaniyor...
+2026-12-15 17:20:18  [set_state], xArm is not ready to move
+2026-12-15 17:20:18  [motion_enable], xArm is not ready to move
+2026-12-15 17:20:18  [set_state], xArm is ready to move
+2026-12-15 17:20:18  Kontrolcu sifirlandi (kuru calistirma): state=2, tamam
+2026-12-15 17:20:18  Kuru calistirma tamam: kontrolcu butun hareketleri kabul ediyor.
+2026-12-15 17:20:19  Yeni uc: x=145.7 y=-294.5 z=195.0
+2026-12-15 17:20:30  foto ust: C:\Users\as050640\OneDrive - ozyegin.edu.tr\otosentez\robot\adim_kayit\172019_y_duzelt_ust.png
+2026-12-15 17:20:30  foto yan: C:\Users\as050640\OneDrive - ozyegin.edu.tr\otosentez\robot\adim_kayit\172019_y_duzelt_yan.png
+2026-12-15 17:21:11  [clean_error], xArm is ready to move
+2026-12-15 17:21:12  Takim yuku: 0.277 kg, agirlik merkezi [0.0, 0.0, 30.0] mm (degistirilmeyecek)
+2026-12-15 17:21:12  Carpisma ayarlari: kendine-carpma=1, takim tipi=1, model=[0.0, 0.0, 0.0, 0.0, 0.0, 0.0], hassasiyet=3
+2026-12-15 17:21:12  Kontrolcu: state=2, mode=0, error=0, warn=0
+2026-12-15 17:21:12  Uc: x=145.7 y=-294.5 z=195.0  rpy=(-180.0, -0.0, 0.0)
+2026-12-15 17:21:12  On kontrol: 1 durak
+2026-12-15 17:21:12    ok  hedef              x=  145.7 y= -297.2 z= 195.0 r=  331  eklemler=[-64.0, 30.1, 81.0, -0.7, 50.9, -63.5]
+2026-12-15 17:21:12  On kontrol tamam. En buyuk tek eklem hareketi: 1 derece.
+2026-12-15 17:21:12  [set_state], xArm is not ready to move
+2026-12-15 17:21:13  [motion_enable], xArm is not ready to move
+2026-12-15 17:21:13  [set_state], xArm is ready to move
+2026-12-15 17:21:13  Kontrolcu sifirlandi (kuru calistirma): state=2, tamam
+2026-12-15 17:21:14  Yeni uc: x=145.7 y=-297.2 z=195.0
+2026-12-15 17:21:24  foto ust: C:\Users\as050640\OneDrive - ozyegin.edu.tr\otosentez\robot\adim_kayit\172114_y_duzelt2_ust.png
+2026-12-15 17:21:24  foto yan: C:\Users\as050640\OneDrive - ozyegin.edu.tr\otosentez\robot\adim_kayit\172114_y_duzelt2_yan.png
+2026-12-15 17:21:38  [clean_error], xArm is ready to move
+2026-12-15 17:21:39  Takim yuku: 0.277 kg, agirlik merkezi [0.0, 0.0, 30.0] mm (degistirilmeyecek)
+2026-12-15 17:21:39  Carpisma ayarlari: kendine-carpma=1, takim tipi=1, model=[0.0, 0.0, 0.0, 0.0, 0.0, 0.0], hassasiyet=3
+2026-12-15 17:21:39  Kontrolcu: state=2, mode=0, error=0, warn=0
+2026-12-15 17:21:39  Uc: x=145.7 y=-297.2 z=195.0  rpy=(-180.0, -0.0, 0.0)
+2026-12-15 17:21:39  On kontrol: 1 durak
+2026-12-15 17:21:39    ok  hedef              x=  145.7 y= -297.2 z= 185.0 r=  331  eklemler=[-64.0, 31.0, 79.9, -0.7, 48.8, -63.5]
+2026-12-15 17:21:39  On kontrol tamam. En buyuk tek eklem hareketi: 2 derece.
+2026-12-15 17:21:39  Kuru calistirma: tum kosu kol hareket etmeden planlaniyor...
+2026-12-15 17:21:39  [set_state], xArm is not ready to move
+2026-12-15 17:21:39  [motion_enable], xArm is not ready to move
+2026-12-15 17:21:39  [set_state], xArm is ready to move
+2026-12-15 17:21:39  Kontrolcu sifirlandi (kuru calistirma): state=2, tamam
+2026-12-15 17:21:39  Kuru calistirma tamam: kontrolcu butun hareketleri kabul ediyor.
+2026-12-15 17:21:41  Yeni uc: x=145.7 y=-297.2 z=185.0
+2026-12-15 17:21:52  foto ust: C:\Users\as050640\OneDrive - ozyegin.edu.tr\otosentez\robot\adim_kayit\172141_z185_ust.png
+2026-12-15 17:21:52  foto yan: C:\Users\as050640\OneDrive - ozyegin.edu.tr\otosentez\robot\adim_kayit\172141_z185_yan.png
+2026-12-15 17:22:24  [clean_error], xArm is ready to move
+2026-12-15 17:22:25  Takim yuku: 0.277 kg, agirlik merkezi [0.0, 0.0, 30.0] mm (degistirilmeyecek)
+2026-12-15 17:22:25  Carpisma ayarlari: kendine-carpma=1, takim tipi=1, model=[0.0, 0.0, 0.0, 0.0, 0.0, 0.0], hassasiyet=3
+2026-12-15 17:22:25  Kontrolcu: state=2, mode=0, error=0, warn=0
+2026-12-15 17:22:25  Uc: x=145.7 y=-297.2 z=185.0  rpy=(-180.0, -0.0, -0.0)
+2026-12-15 17:22:25  On kontrol: 1 durak
+2026-12-15 17:22:25    ok  hedef              x=  145.7 y= -296.2 z= 185.0 r=  330  eklemler=[-63.9, 30.7, 79.5, -0.7, 48.7, -63.4]
+2026-12-15 17:22:25  On kontrol tamam. En buyuk tek eklem hareketi: 0 derece.
+2026-12-15 17:22:25  [set_state], xArm is not ready to move
+2026-12-15 17:22:25  [motion_enable], xArm is not ready to move
+2026-12-15 17:22:25  [set_state], xArm is ready to move
+2026-12-15 17:22:25  Kontrolcu sifirlandi (kuru calistirma): state=2, tamam
+2026-12-15 17:22:26  Yeni uc: x=145.7 y=-296.2 z=185.0
+2026-12-15 17:22:36  foto ust: C:\Users\as050640\OneDrive - ozyegin.edu.tr\otosentez\robot\adim_kayit\172226_z185_y_ust.png
+2026-12-15 17:22:36  foto yan: C:\Users\as050640\OneDrive - ozyegin.edu.tr\otosentez\robot\adim_kayit\172226_z185_y_yan.png
+2026-12-15 17:22:49  [clean_error], xArm is ready to move
+2026-12-15 17:22:50  Takim yuku: 0.277 kg, agirlik merkezi [0.0, 0.0, 30.0] mm (degistirilmeyecek)
+2026-12-15 17:22:50  Carpisma ayarlari: kendine-carpma=1, takim tipi=1, model=[0.0, 0.0, 0.0, 0.0, 0.0, 0.0], hassasiyet=3
+2026-12-15 17:22:50  Kontrolcu: state=2, mode=0, error=0, warn=0
+2026-12-15 17:22:50  Uc: x=145.7 y=-296.2 z=185.0  rpy=(-180.0, -0.0, 0.0)
+2026-12-15 17:22:50  On kontrol: 1 durak
+2026-12-15 17:22:50    ok  hedef              x=  145.7 y= -296.2 z= 173.5 r=  330  eklemler=[-63.9, 31.9, 78.3, -0.7, 46.4, -63.4]
+2026-12-15 17:22:50  On kontrol tamam. En buyuk tek eklem hareketi: 2 derece.
+2026-12-15 17:22:50  Kuru calistirma: tum kosu kol hareket etmeden planlaniyor...
+2026-12-15 17:22:50  [set_state], xArm is not ready to move
+2026-12-15 17:22:50  [motion_enable], xArm is not ready to move
+2026-12-15 17:22:50  [set_state], xArm is ready to move
+2026-12-15 17:22:50  Kontrolcu sifirlandi (kuru calistirma): state=2, tamam
+2026-12-15 17:22:50  Kuru calistirma tamam: kontrolcu butun hareketleri kabul ediyor.
+2026-12-15 17:22:53  Yeni uc: x=145.7 y=-296.2 z=173.5
+2026-12-15 17:23:03  foto ust: C:\Users\as050640\OneDrive - ozyegin.edu.tr\otosentez\robot\adim_kayit\172253_kavrama_ust.png
+2026-12-15 17:23:03  foto yan: C:\Users\as050640\OneDrive - ozyegin.edu.tr\otosentez\robot\adim_kayit\172253_kavrama_yan.png
+2026-12-15 17:23:13  [clean_error], xArm is ready to move
+2026-12-15 17:23:14  Takim yuku: 0.277 kg, agirlik merkezi [0.0, 0.0, 30.0] mm (degistirilmeyecek)
+2026-12-15 17:23:14  Carpisma ayarlari: kendine-carpma=1, takim tipi=1, model=[0.0, 0.0, 0.0, 0.0, 0.0, 0.0], hassasiyet=3
+2026-12-15 17:23:14  Kontrolcu: state=2, mode=0, error=0, warn=0
+2026-12-15 17:23:14  Uc: x=145.7 y=-296.2 z=173.5  rpy=(-180.0, -0.0, -0.0)
+2026-12-15 17:23:14  Tutucu: kapat (kod 0)
+2026-12-15 17:23:25  foto ust: C:\Users\as050640\OneDrive - ozyegin.edu.tr\otosentez\robot\adim_kayit\172315_kapali_ust.png
+2026-12-15 17:23:25  foto yan: C:\Users\as050640\OneDrive - ozyegin.edu.tr\otosentez\robot\adim_kayit\172315_kapali_yan.png
+2026-12-15 17:23:51  [clean_error], xArm is ready to move
+2026-12-15 17:23:52  Takim yuku: 0.277 kg, agirlik merkezi [0.0, 0.0, 30.0] mm (degistirilmeyecek)
+2026-12-15 17:23:52  Carpisma ayarlari: kendine-carpma=1, takim tipi=1, model=[0.0, 0.0, 0.0, 0.0, 0.0, 0.0], hassasiyet=3
+2026-12-15 17:23:52  Kontrolcu: state=2, mode=0, error=0, warn=0
+2026-12-15 17:23:52  Uc: x=145.7 y=-296.2 z=173.5  rpy=(-180.0, -0.0, -0.0)
+2026-12-15 17:23:52  Tutucu: ac (kod 0)
+2026-12-15 17:24:03  foto ust: C:\Users\as050640\OneDrive - ozyegin.edu.tr\otosentez\robot\adim_kayit\172353_acik_ust.png
+2026-12-15 17:24:03  foto yan: C:\Users\as050640\OneDrive - ozyegin.edu.tr\otosentez\robot\adim_kayit\172353_acik_yan.png
+2026-12-15 17:24:04  [clean_error], xArm is ready to move
+2026-12-15 17:24:05  Takim yuku: 0.277 kg, agirlik merkezi [0.0, 0.0, 30.0] mm (degistirilmeyecek)
+2026-12-15 17:24:05  Carpisma ayarlari: kendine-carpma=1, takim tipi=1, model=[0.0, 0.0, 0.0, 0.0, 0.0, 0.0], hassasiyet=3
+2026-12-15 17:24:05  Kontrolcu: state=2, mode=0, error=0, warn=0
+2026-12-15 17:24:05  Uc: x=145.7 y=-296.2 z=173.5  rpy=(-180.0, -0.0, -0.0)
+2026-12-15 17:24:05  On kontrol: 1 durak
+2026-12-15 17:24:05    ok  hedef              x=  145.7 y= -296.2 z= 230.0 r=  330  eklemler=[-63.9, 27.3, 85.6, -0.6, 58.3, -63.5]
+2026-12-15 17:24:05  On kontrol tamam. En buyuk tek eklem hareketi: 12 derece.
+2026-12-15 17:24:05  [set_state], xArm is not ready to move
+2026-12-15 17:24:05  [motion_enable], xArm is not ready to move
+2026-12-15 17:24:05  [set_state], xArm is ready to move
+2026-12-15 17:24:05  Kontrolcu sifirlandi (kuru calistirma): state=2, tamam
+2026-12-15 17:24:11  Yeni uc: x=145.7 y=-296.2 z=230.0
+2026-12-15 17:24:21  foto ust: C:\Users\as050640\OneDrive - ozyegin.edu.tr\otosentez\robot\adim_kayit\172411_geri_ust.png
+2026-12-15 17:24:21  foto yan: C:\Users\as050640\OneDrive - ozyegin.edu.tr\otosentez\robot\adim_kayit\172411_geri_yan.png
+2026-12-15 17:27:39  [clean_error], xArm is ready to move
+2026-12-15 17:27:40  Takim yuku: 0.277 kg, agirlik merkezi [0.0, 0.0, 30.0] mm (degistirilmeyecek)
+2026-12-15 17:27:40  Carpisma ayarlari: kendine-carpma=1, takim tipi=1, model=[0.0, 0.0, 0.0, 0.0, 0.0, 0.0], hassasiyet=3
+2026-12-15 17:27:40  Kontrolcu: state=2, mode=0, error=0, warn=0
+2026-12-15 17:27:40  Uc: x=145.7 y=-296.2 z=230.0  rpy=(-180.0, -0.0, -0.0)
+2026-12-15 17:27:40  On kontrol: 1 durak
+2026-12-15 17:27:40    ok  hedef              x=  145.7 y= -296.2 z= 185.0 r=  330  eklemler=[-63.9, 30.7, 79.5, -0.7, 48.7, -63.4]
+2026-12-15 17:27:40  On kontrol tamam. En buyuk tek eklem hareketi: 10 derece.
+2026-12-15 17:27:40  [set_state], xArm is not ready to move
+2026-12-15 17:27:41  [motion_enable], xArm is not ready to move
+2026-12-15 17:27:41  [set_state], xArm is ready to move
+2026-12-15 17:27:41  Kontrolcu sifirlandi (kuru calistirma): state=2, tamam
+2026-12-15 17:27:46  Yeni uc: x=145.7 y=-296.2 z=185.0
+2026-12-15 17:27:56  foto ust: C:\Users\as050640\OneDrive - ozyegin.edu.tr\otosentez\robot\adim_kayit\172746_kt_185_ust.png
+2026-12-15 17:27:56  foto yan: C:\Users\as050640\OneDrive - ozyegin.edu.tr\otosentez\robot\adim_kayit\172746_kt_185_yan.png
+2026-12-15 17:28:07  [clean_error], xArm is ready to move
+2026-12-15 17:28:08  Takim yuku: 0.277 kg, agirlik merkezi [0.0, 0.0, 30.0] mm (degistirilmeyecek)
+2026-12-15 17:28:08  Carpisma ayarlari: kendine-carpma=1, takim tipi=1, model=[0.0, 0.0, 0.0, 0.0, 0.0, 0.0], hassasiyet=3
+2026-12-15 17:28:08  Kontrolcu: state=2, mode=0, error=0, warn=0
+2026-12-15 17:28:08  Uc: x=145.7 y=-296.2 z=185.0  rpy=(-180.0, -0.0, -0.0)
+2026-12-15 17:28:08  On kontrol: 1 durak
+2026-12-15 17:28:08    ok  hedef              x=  145.7 y= -294.7 z= 185.0 r=  329  eklemler=[-63.8, 30.4, 79.0, -0.7, 48.6, -63.3]
+2026-12-15 17:28:08  On kontrol tamam. En buyuk tek eklem hareketi: 1 derece.
+2026-12-15 17:28:08  [set_state], xArm is not ready to move
+2026-12-15 17:28:08  [motion_enable], xArm is not ready to move
+2026-12-15 17:28:08  [set_state], xArm is ready to move
+2026-12-15 17:28:08  Kontrolcu sifirlandi (kuru calistirma): state=2, tamam
+2026-12-15 17:28:09  Yeni uc: x=145.7 y=-294.7 z=185.0
+2026-12-15 17:28:19  foto ust: C:\Users\as050640\OneDrive - ozyegin.edu.tr\otosentez\robot\adim_kayit\172809_kt_185y_ust.png
+2026-12-15 17:28:19  foto yan: C:\Users\as050640\OneDrive - ozyegin.edu.tr\otosentez\robot\adim_kayit\172809_kt_185y_yan.png
+2026-12-15 17:28:27  [clean_error], xArm is ready to move
+2026-12-15 17:28:28  Takim yuku: 0.277 kg, agirlik merkezi [0.0, 0.0, 30.0] mm (degistirilmeyecek)
+2026-12-15 17:28:28  Carpisma ayarlari: kendine-carpma=1, takim tipi=1, model=[0.0, 0.0, 0.0, 0.0, 0.0, 0.0], hassasiyet=3
+2026-12-15 17:28:28  Kontrolcu: state=2, mode=0, error=0, warn=0
+2026-12-15 17:28:28  Uc: x=145.7 y=-294.7 z=185.0  rpy=(-180.0, -0.0, -0.0)
+2026-12-15 17:28:28  On kontrol: 1 durak
+2026-12-15 17:28:28    ok  hedef              x=  145.7 y= -294.7 z= 173.5 r=  329  eklemler=[-63.8, 31.6, 77.8, -0.7, 46.2, -63.3]
+2026-12-15 17:28:28  On kontrol tamam. En buyuk tek eklem hareketi: 2 derece.
+2026-12-15 17:28:28  Kuru calistirma: tum kosu kol hareket etmeden planlaniyor...
+2026-12-15 17:28:28  [set_state], xArm is not ready to move
+2026-12-15 17:28:29  [motion_enable], xArm is not ready to move
+2026-12-15 17:28:29  [set_state], xArm is ready to move
+2026-12-15 17:28:29  Kontrolcu sifirlandi (kuru calistirma): state=2, tamam
+2026-12-15 17:28:29  Kuru calistirma tamam: kontrolcu butun hareketleri kabul ediyor.
+2026-12-15 17:28:31  Yeni uc: x=145.7 y=-294.7 z=173.5
+2026-12-15 17:28:41  foto ust: C:\Users\as050640\OneDrive - ozyegin.edu.tr\otosentez\robot\adim_kayit\172831_kt_kavrama_ust.png
+2026-12-15 17:28:41  foto yan: C:\Users\as050640\OneDrive - ozyegin.edu.tr\otosentez\robot\adim_kayit\172831_kt_kavrama_yan.png
+2026-12-15 17:28:48  [clean_error], xArm is ready to move
+2026-12-15 17:28:49  Takim yuku: 0.277 kg, agirlik merkezi [0.0, 0.0, 30.0] mm (degistirilmeyecek)
+2026-12-15 17:28:49  Carpisma ayarlari: kendine-carpma=1, takim tipi=1, model=[0.0, 0.0, 0.0, 0.0, 0.0, 0.0], hassasiyet=3
+2026-12-15 17:28:49  Kontrolcu: state=2, mode=0, error=0, warn=0
+2026-12-15 17:28:49  Kavrama noktasi: x=145.7 y=-294.7 z=173.5
+2026-12-15 17:28:49  On kontrol: 3 durak
+2026-12-15 17:28:49    ok  kaldir             x=  145.7 y= -294.7 z= 193.5 r=  329  eklemler=[-63.8, 29.6, 79.9, -0.7, 50.3, -63.3]
+2026-12-15 17:28:49    ok  geri koy           x=  145.7 y= -294.7 z= 174.5 r=  329  eklemler=[-63.8, 31.5, 77.9, -0.7, 46.4, -63.3]
+2026-12-15 17:28:49    ok  cekil              x=  145.7 y= -294.7 z= 230.0 r=  329  eklemler=[-63.8, 26.9, 85.1, -0.6, 58.2, -63.4]
+2026-12-15 17:28:49  On kontrol tamam. En buyuk tek eklem hareketi: 12 derece.
+2026-12-15 17:28:49  [set_state], xArm is not ready to move
+2026-12-15 17:28:49  [motion_enable], xArm is not ready to move
+2026-12-15 17:28:49  [set_state], xArm is ready to move
+2026-12-15 17:28:49  Kontrolcu sifirlandi (kuru calistirma): state=2, tamam
+2026-12-15 17:28:49  Tutucu: kapat (kod 0)
+2026-12-15 17:28:57  foto yan: C:\Users\as050640\OneDrive - ozyegin.edu.tr\otosentez\robot\adim_kayit\172857_kt_kapali_yan.png
+2026-12-15 17:28:57  Takim yuku -> 0.647 kg, CG [0.0, 0.0, 135.8] (kod 0)
+2026-12-15 17:28:57  Ayarli yuk: [0.647, [0.0, 0.0, 135.796]]
+2026-12-15 17:29:02  Kalkti: z=193.5
+2026-12-15 17:29:08  foto yan: C:\Users\as050640\OneDrive - ozyegin.edu.tr\otosentez\robot\adim_kayit\172908_kt_kalkti_yan.png
+2026-12-15 17:29:12  Tutucu: ac (kod 0)
+2026-12-15 17:29:13  Takim yuku geri alindi: [0.277, [0.0, 0.0, 30.0]]
+2026-12-15 17:29:20  foto yan: C:\Users\as050640\OneDrive - ozyegin.edu.tr\otosentez\robot\adim_kayit\172920_kt_birakti_yan.png
+2026-12-15 17:29:26  Bitti: x=145.7 y=-294.7 z=230.0
+2026-12-15 17:29:36  foto ust: C:\Users\as050640\OneDrive - ozyegin.edu.tr\otosentez\robot\adim_kayit\172926_kt_son_ust.png
+2026-12-15 17:29:36  foto yan: C:\Users\as050640\OneDrive - ozyegin.edu.tr\otosentez\robot\adim_kayit\172926_kt_son_yan.png
+2026-12-15 17:35:27  [clean_error], xArm is ready to move
+2026-12-15 17:35:28  Takim yuku: 0.277 kg, agirlik merkezi [0.0, 0.0, 30.0] mm (degistirilmeyecek)
+2026-12-15 17:35:28  Carpisma ayarlari: kendine-carpma=1, takim tipi=1, model=[0.0, 0.0, 0.0, 0.0, 0.0, 0.0], hassasiyet=3
+2026-12-15 17:35:28  Kontrolcu: state=2, mode=0, error=0, warn=0
+2026-12-15 17:35:28  Uc: x=145.7 y=-294.7 z=230.0  rpy=(-180.0, -0.0, -0.0)
+2026-12-15 17:35:28  On kontrol: 1 durak
+2026-12-15 17:35:28    ok  hedef              x=  145.7 y= -294.7 z= 185.0 r=  329  eklemler=[-63.8, 30.4, 79.0, -0.7, 48.6, -63.3]
+2026-12-15 17:35:28  On kontrol tamam. En buyuk tek eklem hareketi: 10 derece.
+2026-12-15 17:35:28  [set_state], xArm is not ready to move
+2026-12-15 17:35:28  [motion_enable], xArm is not ready to move
+2026-12-15 17:35:28  [set_state], xArm is ready to move
+2026-12-15 17:35:29  Kontrolcu sifirlandi (kuru calistirma): state=2, tamam
+2026-12-15 17:35:33  Yeni uc: x=145.7 y=-294.7 z=185.0
+2026-12-15 17:35:44  foto ust: C:\Users\as050640\OneDrive - ozyegin.edu.tr\otosentez\robot\adim_kayit\173533_t_185_ust.png
+2026-12-15 17:35:44  foto yan: C:\Users\as050640\OneDrive - ozyegin.edu.tr\otosentez\robot\adim_kayit\173533_t_185_yan.png
+2026-12-15 17:36:47  On kontrol: 7 durak
+2026-12-15 17:36:47  ON KONTROL BASARISIZ: ust 230 icin cozum yok, poz=[390, -168, 230, 180.0, 0.0, 0.0]
+2026-12-15 17:36:53  ControllerWarning, code: 14
+2026-12-15 17:37:33  ControllerWarning, code: 14
+2026-12-15 17:37:33  [clean_error], xArm is ready to move
+2026-12-15 17:37:33  ControllerWarning had clean
+2026-12-15 17:37:34  Takim yuku: 0.277 kg, agirlik merkezi [0.0, 0.0, 30.0] mm (degistirilmeyecek)
+2026-12-15 17:37:34  Carpisma ayarlari: kendine-carpma=1, takim tipi=1, model=[0.0, 0.0, 0.0, 0.0, 0.0, 0.0], hassasiyet=3
+2026-12-15 17:37:34  Kontrolcu: state=2, mode=0, error=0, warn=0
+2026-12-15 17:37:34  Uc: x=145.7 y=-294.7 z=185.0  rpy=(-180.0, -0.0, -0.0)
+2026-12-15 17:37:34  On kontrol: 1 durak
+2026-12-15 17:37:34    ok  hedef              x=  390.0 y= -168.0 z= 205.0 r=  425  eklemler=[-23.3, 67.0, 142.9, -0.6, 76.0, -23.2]
+2026-12-15 17:37:34  On kontrol tamam. En buyuk tek eklem hareketi: 64 derece.
+2026-12-15 17:37:34  [set_state], xArm is not ready to move
+2026-12-15 17:37:34  [motion_enable], xArm is not ready to move
+2026-12-15 17:37:34  [set_state], xArm is ready to move
+2026-12-15 17:37:35  Kontrolcu sifirlandi (kuru calistirma): state=2, tamam
+2026-12-15 17:37:48  Yeni uc: x=390.0 y=-168.0 z=205.0
+2026-12-15 17:37:59  foto ust: C:\Users\as050640\OneDrive - ozyegin.edu.tr\otosentez\robot\adim_kayit\173748_y_205_ust.png
+2026-12-15 17:37:59  foto yan: C:\Users\as050640\OneDrive - ozyegin.edu.tr\otosentez\robot\adim_kayit\173748_y_205_yan.png
+2026-12-15 17:38:24  [clean_error], xArm is ready to move
+2026-12-15 17:38:25  Takim yuku: 0.277 kg, agirlik merkezi [0.0, 0.0, 30.0] mm (degistirilmeyecek)
+2026-12-15 17:38:25  Carpisma ayarlari: kendine-carpma=1, takim tipi=1, model=[0.0, 0.0, 0.0, 0.0, 0.0, 0.0], hassasiyet=3
+2026-12-15 17:38:25  Kontrolcu: state=2, mode=0, error=0, warn=0
+2026-12-15 17:38:25  Uc: x=390.0 y=-168.0 z=205.0  rpy=(-180.0, -0.0, -0.0)
+2026-12-15 17:38:25  On kontrol: 1 durak
+2026-12-15 17:38:25    ok  hedef              x=  390.0 y= -178.5 z= 195.0 r=  429  eklemler=[-24.5, 70.5, 146.7, -0.7, 76.3, -24.5]
+2026-12-15 17:38:25  On kontrol tamam. En buyuk tek eklem hareketi: 4 derece.
+2026-12-15 17:38:25  [set_state], xArm is not ready to move
+2026-12-15 17:38:26  [motion_enable], xArm is not ready to move
+2026-12-15 17:38:26  [set_state], xArm is ready to move
+2026-12-15 17:38:26  Kontrolcu sifirlandi (kuru calistirma): state=2, tamam
+2026-12-15 17:38:29  Yeni uc: x=390.0 y=-178.5 z=195.0
+2026-12-15 17:38:39  foto ust: C:\Users\as050640\OneDrive - ozyegin.edu.tr\otosentez\robot\adim_kayit\173829_y_195_ust.png
+2026-12-15 17:38:39  foto yan: C:\Users\as050640\OneDrive - ozyegin.edu.tr\otosentez\robot\adim_kayit\173829_y_195_yan.png
+2026-12-15 17:39:23  [clean_error], xArm is ready to move
+2026-12-15 17:39:24  Takim yuku: 0.277 kg, agirlik merkezi [0.0, 0.0, 30.0] mm (degistirilmeyecek)
+2026-12-15 17:39:24  Carpisma ayarlari: kendine-carpma=1, takim tipi=1, model=[0.0, 0.0, 0.0, 0.0, 0.0, 0.0], hassasiyet=3
+2026-12-15 17:39:24  Kontrolcu: state=2, mode=0, error=0, warn=0
+2026-12-15 17:39:24  Uc: x=390.0 y=-178.5 z=195.0  rpy=(-180.0, -0.0, -0.0)
+2026-12-15 17:39:24  On kontrol: 1 durak
+2026-12-15 17:39:24    ok  hedef              x=  390.0 y= -176.5 z= 195.0 r=  428  eklemler=[-24.3, 69.4, 144.9, -0.7, 75.5, -24.2]
+2026-12-15 17:39:24  On kontrol tamam. En buyuk tek eklem hareketi: 2 derece.
+2026-12-15 17:39:24  [set_state], xArm is not ready to move
+2026-12-15 17:39:25  [motion_enable], xArm is not ready to move
+2026-12-15 17:39:25  [set_state], xArm is ready to move
+2026-12-15 17:39:25  Kontrolcu sifirlandi (kuru calistirma): state=2, tamam
+2026-12-15 17:39:26  Yeni uc: x=390.0 y=-176.5 z=195.0
+2026-12-15 17:39:36  foto ust: C:\Users\as050640\OneDrive - ozyegin.edu.tr\otosentez\robot\adim_kayit\173926_y_195b_ust.png
+2026-12-15 17:39:36  foto yan: C:\Users\as050640\OneDrive - ozyegin.edu.tr\otosentez\robot\adim_kayit\173926_y_195b_yan.png
+2026-12-15 17:39:50  [clean_error], xArm is ready to move
+2026-12-15 17:39:51  Takim yuku: 0.277 kg, agirlik merkezi [0.0, 0.0, 30.0] mm (degistirilmeyecek)
+2026-12-15 17:39:51  Carpisma ayarlari: kendine-carpma=1, takim tipi=1, model=[0.0, 0.0, 0.0, 0.0, 0.0, 0.0], hassasiyet=3
+2026-12-15 17:39:51  Kontrolcu: state=2, mode=0, error=0, warn=0
+2026-12-15 17:39:51  Uc: x=390.0 y=-176.5 z=195.0  rpy=(-180.0, -0.0, -0.0)
+2026-12-15 17:39:51  On kontrol: 1 durak
+2026-12-15 17:39:51    ok  hedef              x=  390.0 y= -176.5 z= 174.5 r=  428  eklemler=[-24.3, 68.1, 137.7, -0.7, 69.6, -24.2]
+2026-12-15 17:39:51  On kontrol tamam. En buyuk tek eklem hareketi: 7 derece.
+2026-12-15 17:39:51  [set_state], xArm is not ready to move
+2026-12-15 17:39:51  [motion_enable], xArm is not ready to move
+2026-12-15 17:39:51  [set_state], xArm is ready to move
+2026-12-15 17:39:51  Kontrolcu sifirlandi (kuru calistirma): state=2, tamam
+2026-12-15 17:39:56  Yeni uc: x=390.0 y=-176.5 z=174.5
+2026-12-15 17:40:06  foto ust: C:\Users\as050640\OneDrive - ozyegin.edu.tr\otosentez\robot\adim_kayit\173956_y_kavrama_ust.png
+2026-12-15 17:40:06  foto yan: C:\Users\as050640\OneDrive - ozyegin.edu.tr\otosentez\robot\adim_kayit\173956_y_kavrama_yan.png
+2026-12-15 17:40:40  [clean_error], xArm is ready to move
+2026-12-15 17:40:41  Takim yuku: 0.277 kg, agirlik merkezi [0.0, 0.0, 30.0] mm (degistirilmeyecek)
+2026-12-15 17:40:41  Carpisma ayarlari: kendine-carpma=1, takim tipi=1, model=[0.0, 0.0, 0.0, 0.0, 0.0, 0.0], hassasiyet=3
+2026-12-15 17:40:41  Kontrolcu: state=2, mode=0, error=0, warn=0
+2026-12-15 17:40:41  Uc: x=390.0 y=-176.5 z=174.5  rpy=(-180.0, -0.0, -0.0)
+2026-12-15 17:40:41  On kontrol: 1 durak
+2026-12-15 17:40:41    ok  hedef              x=  390.0 y= -176.5 z= 173.0 r=  428  eklemler=[-24.3, 68.1, 137.3, -0.7, 69.2, -24.2]
+2026-12-15 17:40:41  On kontrol tamam. En buyuk tek eklem hareketi: 0 derece.
+2026-12-15 17:40:41  [set_state], xArm is not ready to move
+2026-12-15 17:40:42  [motion_enable], xArm is not ready to move
+2026-12-15 17:40:42  [set_state], xArm is ready to move
+2026-12-15 17:40:42  Kontrolcu sifirlandi (kuru calistirma): state=2, tamam
+2026-12-15 17:40:43  Yeni uc: x=390.0 y=-176.5 z=173.0
+2026-12-15 17:40:53  foto ust: C:\Users\as050640\OneDrive - ozyegin.edu.tr\otosentez\robot\adim_kayit\174043_y_kavrama2_ust.png
+2026-12-15 17:40:53  foto yan: C:\Users\as050640\OneDrive - ozyegin.edu.tr\otosentez\robot\adim_kayit\174043_y_kavrama2_yan.png
+2026-12-15 17:41:01  [clean_error], xArm is ready to move
+2026-12-15 17:41:02  Takim yuku: 0.277 kg, agirlik merkezi [0.0, 0.0, 30.0] mm (degistirilmeyecek)
+2026-12-15 17:41:02  Carpisma ayarlari: kendine-carpma=1, takim tipi=1, model=[0.0, 0.0, 0.0, 0.0, 0.0, 0.0], hassasiyet=3
+2026-12-15 17:41:02  Kontrolcu: state=2, mode=0, error=0, warn=0
+2026-12-15 17:41:02  Kavrama noktasi: x=390.0 y=-176.5 z=173.0
+2026-12-15 17:41:02  On kontrol: 4 durak
+2026-12-15 17:41:02    ok  kaldir             x=  390.0 y= -176.5 z= 205.0 r=  428  eklemler=[-24.3, 71.9, 151.6, -0.7, 79.8, -24.3]
+2026-12-15 17:41:02  ON KONTROL UYARI: hedefin ustu: bir eklem 112 derece donuyor (konfigurasyon degisimi)
+2026-12-15 17:41:02    ok  hedefin ustu       x=    0.0 y= -200.0 z= 205.0 r=  200  eklemler=[-90.2, -7.3, 39.9, -0.4, 47.1, -89.8]
+2026-12-15 17:41:02    ok  koy                x=    0.0 y= -200.0 z= 176.0 r=  200  eklemler=[-90.2, -3.2, 36.1, -0.5, 39.2, -89.7]
+2026-12-15 17:41:02    ok  cekil              x=    0.0 y= -200.0 z= 230.0 r=  200  eklemler=[-90.1, -9.8, 43.9, -0.4, 53.7, -89.8]
+2026-12-15 17:41:02  On kontrol tamam. En buyuk tek eklem hareketi: 112 derece.
+2026-12-15 17:41:02  Kuru calistirma: tum kosu kol hareket etmeden planlaniyor...
+2026-12-15 17:41:03  [set_state], xArm is not ready to move
+2026-12-15 17:41:03  [motion_enable], xArm is not ready to move
+2026-12-15 17:41:03  [set_state], xArm is ready to move
+2026-12-15 17:41:03  Kontrolcu sifirlandi (kuru calistirma): state=0, tamam
+2026-12-15 17:41:03  Kuru calistirma tamam: kontrolcu butun hareketleri kabul ediyor.
+2026-12-15 17:41:03  Tutucu: kapat (kod 0)
+2026-12-15 17:41:11  foto yan: C:\Users\as050640\OneDrive - ozyegin.edu.tr\otosentez\robot\adim_kayit\174111_kt_kapali_yan.png
+2026-12-15 17:41:11  Takim yuku -> 0.647 kg, CG [0.0, 0.0, 135.8] (kod 0)
+2026-12-15 17:41:18  Kalkti: z=205.0
+2026-12-15 17:41:25  foto yan: C:\Users\as050640\OneDrive - ozyegin.edu.tr\otosentez\robot\adim_kayit\174125_kt_kalkti_yan.png
+2026-12-15 17:41:25  Kapak yan kamerada 0 px kalkti (beklenen ~75)
+2026-12-15 17:41:25  Nesne masada kaldi (tutulmuyor): tutucu yukarida aciliyor, dur.
+2026-12-15 17:41:25  Tutucu: ac (kod 0)
+2026-12-15 17:44:47  [clean_error], xArm is ready to move
+2026-12-15 17:44:48  Takim yuku: 0.277 kg, agirlik merkezi [0.0, 0.0, 30.0] mm (degistirilmeyecek)
+2026-12-15 17:44:48  Carpisma ayarlari: kendine-carpma=1, takim tipi=1, model=[0.0, 0.0, 0.0, 0.0, 0.0, 0.0], hassasiyet=3
+2026-12-15 17:44:48  Kontrolcu: state=2, mode=0, error=0, warn=0
+2026-12-15 17:44:48  Uc: x=390.0 y=-176.5 z=205.0  rpy=(-180.0, -0.0, -0.0)
+2026-12-15 17:44:48  On kontrol: 1 durak
+2026-12-15 17:44:48    ok  hedef              x=  390.0 y= -176.5 z= 195.0 r=  428  eklemler=[-24.3, 69.4, 144.9, -0.7, 75.5, -24.2]
+2026-12-15 17:44:48  On kontrol tamam. En buyuk tek eklem hareketi: 7 derece.
+2026-12-15 17:44:48  [set_state], xArm is not ready to move
+2026-12-15 17:44:49  [motion_enable], xArm is not ready to move
+2026-12-15 17:44:49  [set_state], xArm is ready to move
+2026-12-15 17:44:49  Kontrolcu sifirlandi (kuru calistirma): state=2, tamam
+2026-12-15 17:44:51  Yeni uc: x=390.0 y=-176.5 z=195.0
+2026-12-15 17:45:01  foto ust: C:\Users\as050640\OneDrive - ozyegin.edu.tr\otosentez\robot\adim_kayit\174451_r_195_ust.png
+2026-12-15 17:45:01  foto yan: C:\Users\as050640\OneDrive - ozyegin.edu.tr\otosentez\robot\adim_kayit\174451_r_195_yan.png
+2026-12-15 17:45:08  [clean_error], xArm is ready to move
+2026-12-15 17:45:09  Takim yuku: 0.277 kg, agirlik merkezi [0.0, 0.0, 30.0] mm (degistirilmeyecek)
+2026-12-15 17:45:09  Carpisma ayarlari: kendine-carpma=1, takim tipi=1, model=[0.0, 0.0, 0.0, 0.0, 0.0, 0.0], hassasiyet=3
+2026-12-15 17:45:09  Kontrolcu: state=2, mode=0, error=0, warn=0
+2026-12-15 17:45:09  Uc: x=390.0 y=-176.5 z=195.0  rpy=(-180.0, -0.0, -0.0)
+2026-12-15 17:45:09  On kontrol: 1 durak
+2026-12-15 17:45:09    ok  hedef              x=  390.0 y= -176.5 z= 172.5 r=  428  eklemler=[-24.3, 68.1, 137.2, -0.7, 69.1, -24.2]
+2026-12-15 17:45:09  On kontrol tamam. En buyuk tek eklem hareketi: 8 derece.
+2026-12-15 17:45:09  [set_state], xArm is not ready to move
+2026-12-15 17:45:10  [motion_enable], xArm is not ready to move
+2026-12-15 17:45:10  [set_state], xArm is ready to move
+2026-12-15 17:45:10  Kontrolcu sifirlandi (kuru calistirma): state=2, tamam
+2026-12-15 17:45:17  Yeni uc: x=390.0 y=-176.5 z=172.5
+2026-12-15 17:45:28  foto ust: C:\Users\as050640\OneDrive - ozyegin.edu.tr\otosentez\robot\adim_kayit\174517_r_kavrama_ust.png
+2026-12-15 17:45:28  foto yan: C:\Users\as050640\OneDrive - ozyegin.edu.tr\otosentez\robot\adim_kayit\174517_r_kavrama_yan.png
+2026-12-15 17:45:28  [clean_error], xArm is ready to move
+2026-12-15 17:45:29  Takim yuku: 0.277 kg, agirlik merkezi [0.0, 0.0, 30.0] mm (degistirilmeyecek)
+2026-12-15 17:45:29  Carpisma ayarlari: kendine-carpma=1, takim tipi=1, model=[0.0, 0.0, 0.0, 0.0, 0.0, 0.0], hassasiyet=3
+2026-12-15 17:45:29  Kontrolcu: state=2, mode=0, error=0, warn=0
+2026-12-15 17:45:29  Kavrama noktasi: x=390.0 y=-176.5 z=172.5
+2026-12-15 17:45:29  On kontrol: 4 durak
+2026-12-15 17:45:29    ok  kaldir             x=  390.0 y= -176.5 z= 205.0 r=  428  eklemler=[-24.3, 71.9, 151.6, -0.7, 79.8, -24.3]
+2026-12-15 17:45:29  ON KONTROL UYARI: hedefin ustu: bir eklem 112 derece donuyor (konfigurasyon degisimi)
+2026-12-15 17:45:29    ok  hedefin ustu       x=    0.0 y= -200.0 z= 205.0 r=  200  eklemler=[-90.2, -7.3, 39.9, -0.4, 47.1, -89.8]
+2026-12-15 17:45:29    ok  koy                x=    0.0 y= -200.0 z= 175.5 r=  200  eklemler=[-90.2, -3.1, 36.1, -0.5, 39.1, -89.7]
+2026-12-15 17:45:29    ok  cekil              x=    0.0 y= -200.0 z= 230.0 r=  200  eklemler=[-90.1, -9.8, 43.9, -0.4, 53.7, -89.8]
+2026-12-15 17:45:29  On kontrol tamam. En buyuk tek eklem hareketi: 112 derece.
+2026-12-15 17:45:29  [set_state], xArm is not ready to move
+2026-12-15 17:45:30  [motion_enable], xArm is not ready to move
+2026-12-15 17:45:30  [set_state], xArm is ready to move
+2026-12-15 17:45:30  Kontrolcu sifirlandi (kuru calistirma): state=2, tamam
+2026-12-15 17:45:30  UYARI: kuru calistirma atlandi: kontrolcu 3 derecelik zararsiz bir hareketi bile reddediyor (check=24) (yalnizca IK on kontrolu yapildi)
+2026-12-15 17:45:30  Tutucu: kapat (kod 0)
+2026-12-15 17:45:38  foto yan: C:\Users\as050640\OneDrive - ozyegin.edu.tr\otosentez\robot\adim_kayit\174537_kt_kapali_yan.png
+2026-12-15 17:45:38  Takim yuku -> 0.647 kg, CG [0.0, 0.0, 135.8] (kod 0)
+2026-12-15 17:45:44  Kalkti: z=205.0
+2026-12-15 17:45:51  foto yan: C:\Users\as050640\OneDrive - ozyegin.edu.tr\otosentez\robot\adim_kayit\174551_kt_kalkti_yan.png
+2026-12-15 17:45:51  Kapak yan kamerada -2 px kalkti (beklenen ~76)
+2026-12-15 17:45:51  Nesne masada kaldi (tutulmuyor): tutucu yukarida aciliyor, dur.
+2026-12-15 17:45:51  Tutucu: ac (kod 0)
+2026-12-15 17:47:19  [clean_error], xArm is ready to move
+2026-12-15 17:47:20  Takim yuku: 0.277 kg, agirlik merkezi [0.0, 0.0, 30.0] mm (degistirilmeyecek)
+2026-12-15 17:47:20  Carpisma ayarlari: kendine-carpma=1, takim tipi=1, model=[0.0, 0.0, 0.0, 0.0, 0.0, 0.0], hassasiyet=3
+2026-12-15 17:47:20  Kontrolcu: state=2, mode=0, error=0, warn=0
+2026-12-15 17:47:20  Uc: x=390.0 y=-176.5 z=205.0  rpy=(-180.0, -0.0, -0.0)
+2026-12-15 17:47:20  On kontrol: 1 durak
+2026-12-15 17:47:20    ok  hedef              x=  300.0 y= -176.5 z= 205.0 r=  348  eklemler=[-30.6, 34.3, 89.5, -0.6, 55.3, -30.3]
+2026-12-15 17:47:20  On kontrol tamam. En buyuk tek eklem hareketi: 62 derece.
+2026-12-15 17:47:20  [set_state], xArm is not ready to move
+2026-12-15 17:47:21  [motion_enable], xArm is not ready to move
+2026-12-15 17:47:21  [set_state], xArm is ready to move
+2026-12-15 17:47:21  Kontrolcu sifirlandi (kuru calistirma): state=2, tamam
+2026-12-15 17:47:27  Yeni uc: x=300.0 y=-176.5 z=205.0
+2026-12-15 17:47:37  foto ust: C:\Users\as050640\OneDrive - ozyegin.edu.tr\otosentez\robot\adim_kayit\174727_cekil1_ust.png
+2026-12-15 17:47:37  foto yan: C:\Users\as050640\OneDrive - ozyegin.edu.tr\otosentez\robot\adim_kayit\174727_cekil1_yan.png
+2026-12-15 17:47:38  [clean_error], xArm is ready to move
+2026-12-15 17:47:39  Takim yuku: 0.277 kg, agirlik merkezi [0.0, 0.0, 30.0] mm (degistirilmeyecek)
+2026-12-15 17:47:39  Carpisma ayarlari: kendine-carpma=1, takim tipi=1, model=[0.0, 0.0, 0.0, 0.0, 0.0, 0.0], hassasiyet=3
+2026-12-15 17:47:39  Kontrolcu: state=2, mode=0, error=0, warn=0
+2026-12-15 17:47:39  Uc: x=300.0 y=-176.5 z=205.0  rpy=(-180.0, -0.0, -0.0)
+2026-12-15 17:47:39  On kontrol: 1 durak
+2026-12-15 17:47:39    ok  hedef              x=  230.0 y= -260.0 z= 230.0 r=  347  eklemler=[-48.6, 32.5, 92.9, -0.6, 60.4, -48.3]
+2026-12-15 17:47:39  On kontrol tamam. En buyuk tek eklem hareketi: 18 derece.
+2026-12-15 17:47:39  [set_state], xArm is not ready to move
+2026-12-15 17:47:39  [motion_enable], xArm is not ready to move
+2026-12-15 17:47:39  [set_state], xArm is ready to move
+2026-12-15 17:47:39  Kontrolcu sifirlandi (kuru calistirma): state=2, tamam
+2026-12-15 17:47:45  Yeni uc: x=230.0 y=-260.0 z=230.0
+2026-12-15 17:47:55  foto ust: C:\Users\as050640\OneDrive - ozyegin.edu.tr\otosentez\robot\adim_kayit\174745_park_ust.png
+2026-12-15 17:47:55  foto yan: C:\Users\as050640\OneDrive - ozyegin.edu.tr\otosentez\robot\adim_kayit\174745_park_yan.png
+2026-12-15 17:48:25  ControllerWarning, code: 14
+2026-12-15 17:49:06  ControllerWarning, code: 14
+2026-12-15 17:49:06  [clean_error], xArm is ready to move
+2026-12-15 17:49:06  ControllerWarning had clean
+2026-12-15 17:49:07  Takim yuku: 0.277 kg, agirlik merkezi [0.0, 0.0, 30.0] mm (degistirilmeyecek)
+2026-12-15 17:49:07  Carpisma ayarlari: kendine-carpma=1, takim tipi=1, model=[0.0, 0.0, 0.0, 0.0, 0.0, 0.0], hassasiyet=3
+2026-12-15 17:49:07  Kontrolcu: state=2, mode=0, error=0, warn=0
+2026-12-15 17:49:07  Uc: x=230.0 y=-260.0 z=230.0  rpy=(-180.0, -0.0, -0.0)
+2026-12-15 17:49:07  On kontrol: 1 durak
+2026-12-15 17:49:07    ok  hedef              x=  390.0 y= -176.5 z= 195.0 r=  428  eklemler=[-24.3, 69.4, 144.9, -0.7, 75.5, -24.2]
+2026-12-15 17:49:07  On kontrol tamam. En buyuk tek eklem hareketi: 52 derece.
+2026-12-15 17:49:07  [set_state], xArm is not ready to move
+2026-12-15 17:49:08  [motion_enable], xArm is not ready to move
+2026-12-15 17:49:08  [set_state], xArm is ready to move
+2026-12-15 17:49:08  Kontrolcu sifirlandi (kuru calistirma): state=2, tamam
+2026-12-15 17:49:17  Yeni uc: x=390.0 y=-176.5 z=195.0
+2026-12-15 17:49:28  foto ust: C:\Users\as050640\OneDrive - ozyegin.edu.tr\otosentez\robot\adim_kayit\174917_s_195_ust.png
+2026-12-15 17:49:28  foto yan: C:\Users\as050640\OneDrive - ozyegin.edu.tr\otosentez\robot\adim_kayit\174917_s_195_yan.png
+2026-12-15 17:49:35  [clean_error], xArm is ready to move
+2026-12-15 17:49:36  Takim yuku: 0.277 kg, agirlik merkezi [0.0, 0.0, 30.0] mm (degistirilmeyecek)
+2026-12-15 17:49:36  Carpisma ayarlari: kendine-carpma=1, takim tipi=1, model=[0.0, 0.0, 0.0, 0.0, 0.0, 0.0], hassasiyet=3
+2026-12-15 17:49:36  Kontrolcu: state=2, mode=0, error=0, warn=0
+2026-12-15 17:49:36  Uc: x=390.0 y=-176.5 z=195.0  rpy=(-180.0, -0.0, -0.0)
+2026-12-15 17:49:36  On kontrol: 1 durak
+2026-12-15 17:49:36    ok  hedef              x=  390.0 y= -176.5 z= 172.5 r=  428  eklemler=[-24.3, 68.1, 137.2, -0.7, 69.1, -24.2]
+2026-12-15 17:49:36  On kontrol tamam. En buyuk tek eklem hareketi: 8 derece.
+2026-12-15 17:49:36  [set_state], xArm is not ready to move
+2026-12-15 17:49:37  [motion_enable], xArm is not ready to move
+2026-12-15 17:49:37  [set_state], xArm is ready to move
+2026-12-15 17:49:37  Kontrolcu sifirlandi (kuru calistirma): state=2, tamam
+2026-12-15 17:49:44  Yeni uc: x=390.0 y=-176.5 z=172.5
+2026-12-15 17:49:55  foto ust: C:\Users\as050640\OneDrive - ozyegin.edu.tr\otosentez\robot\adim_kayit\174944_s_172_ust.png
+2026-12-15 17:49:55  foto yan: C:\Users\as050640\OneDrive - ozyegin.edu.tr\otosentez\robot\adim_kayit\174944_s_172_yan.png
+2026-12-15 17:49:55  [clean_error], xArm is ready to move
+2026-12-15 17:49:56  Takim yuku: 0.277 kg, agirlik merkezi [0.0, 0.0, 30.0] mm (degistirilmeyecek)
+2026-12-15 17:49:56  Carpisma ayarlari: kendine-carpma=1, takim tipi=1, model=[0.0, 0.0, 0.0, 0.0, 0.0, 0.0], hassasiyet=3
+2026-12-15 17:49:56  Kontrolcu: state=2, mode=0, error=0, warn=0
+2026-12-15 17:49:56  Uc: x=390.0 y=-176.5 z=172.5  rpy=(-180.0, -0.0, -0.0)
+2026-12-15 17:49:56  On kontrol: 1 durak
+2026-12-15 17:49:56    ok  hedef              x=  396.0 y= -176.5 z= 172.5 r=  434  eklemler=[-24.0, 73.5, 146.8, -0.7, 73.3, -23.9]
+2026-12-15 17:49:56  On kontrol tamam. En buyuk tek eklem hareketi: 10 derece.
+2026-12-15 17:49:56  [set_state], xArm is not ready to move
+2026-12-15 17:49:57  [motion_enable], xArm is not ready to move
+2026-12-15 17:49:57  [set_state], xArm is ready to move
+2026-12-15 17:49:57  Kontrolcu sifirlandi (kuru calistirma): state=2, tamam
+2026-12-15 17:49:59  Yeni uc: x=396.0 y=-176.5 z=172.5
+2026-12-15 17:50:09  foto ust: C:\Users\as050640\OneDrive - ozyegin.edu.tr\otosentez\robot\adim_kayit\174959_s_x396_ust.png
+2026-12-15 17:50:09  foto yan: C:\Users\as050640\OneDrive - ozyegin.edu.tr\otosentez\robot\adim_kayit\174959_s_x396_yan.png
+2026-12-15 17:50:32  [clean_error], xArm is ready to move
+2026-12-15 17:50:33  Takim yuku: 0.277 kg, agirlik merkezi [0.0, 0.0, 30.0] mm (degistirilmeyecek)
+2026-12-15 17:50:33  Carpisma ayarlari: kendine-carpma=1, takim tipi=1, model=[0.0, 0.0, 0.0, 0.0, 0.0, 0.0], hassasiyet=3
+2026-12-15 17:50:33  Kontrolcu: state=2, mode=0, error=0, warn=0
+2026-12-15 17:50:33  Kavrama noktasi: x=396.0 y=-176.5 z=172.5
+2026-12-15 17:50:33  On kontrol: 4 durak
+2026-12-15 17:50:33    ok  kaldir             x=  396.0 y= -176.5 z= 185.0 r=  434  eklemler=[-23.9, 77.7, 157.3, -0.7, 79.7, -24.0]
+2026-12-15 17:50:33  ON KONTROL UYARI: hedefin ustu: bir eklem 120 derece donuyor (konfigurasyon degisimi)
+2026-12-15 17:50:33    ok  hedefin ustu       x=    0.0 y= -200.0 z= 185.0 r=  200  eklemler=[-90.2, -4.6, 37.2, -0.5, 41.7, -89.8]
+2026-12-15 17:50:33    ok  koy                x=    0.0 y= -200.0 z= 175.5 r=  200  eklemler=[-90.2, -3.1, 36.1, -0.5, 39.1, -89.7]
+2026-12-15 17:50:33    ok  cekil              x=    0.0 y= -200.0 z= 230.0 r=  200  eklemler=[-90.1, -9.8, 43.9, -0.4, 53.7, -89.8]
+2026-12-15 17:50:33  On kontrol tamam. En buyuk tek eklem hareketi: 120 derece.
+2026-12-15 17:50:33  [set_state], xArm is not ready to move
+2026-12-15 17:50:33  [motion_enable], xArm is not ready to move
+2026-12-15 17:50:33  [set_state], xArm is ready to move
+2026-12-15 17:50:33  Kontrolcu sifirlandi (kuru calistirma): state=2, tamam
+2026-12-15 17:50:33  UYARI: kuru calistirma atlandi: kontrolcu 3 derecelik zararsiz bir hareketi bile reddediyor (check=24) (yalnizca IK on kontrolu yapildi)
+2026-12-15 17:50:33  Tutucu: kapat (kod 0)
+2026-12-15 17:50:41  foto yan: C:\Users\as050640\OneDrive - ozyegin.edu.tr\otosentez\robot\adim_kayit\175041_kt_kapali_yan.png
+2026-12-15 17:50:41  Takim yuku -> 0.647 kg, CG [0.0, 0.0, 135.8] (kod 0)
+2026-12-15 17:50:44  Kalkti: z=185.0
+2026-12-15 17:50:51  foto yan: C:\Users\as050640\OneDrive - ozyegin.edu.tr\otosentez\robot\adim_kayit\175051_kt_kalkti_yan.png
+2026-12-15 17:50:51  Kapak yan kamerada 29 px kalkti (beklenen ~29)
+2026-12-15 17:51:08  Tutucu: ac (kod 0)
+2026-12-15 17:51:10  Takim yuku geri alindi: [0.277, [0.0, 0.0, 30.0]]
+2026-12-15 17:51:16  foto yan: C:\Users\as050640\OneDrive - ozyegin.edu.tr\otosentez\robot\adim_kayit\175116_kt_birakti_yan.png
+2026-12-15 17:51:22  Bitti: x=-0.0 y=-200.0 z=230.0
+2026-12-15 17:51:32  foto ust: C:\Users\as050640\OneDrive - ozyegin.edu.tr\otosentez\robot\adim_kayit\175122_kt_son_ust.png
+2026-12-15 17:51:32  foto yan: C:\Users\as050640\OneDrive - ozyegin.edu.tr\otosentez\robot\adim_kayit\175122_kt_son_yan.png

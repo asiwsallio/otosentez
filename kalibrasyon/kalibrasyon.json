@@ -1,0 +1,204 @@
+{
+  "aciklama": "p_robot_mm = T @ [p_kamera_m, 1]  (kamera: RealSense renk optik cercevesi, metre)",
+  "T_kamera_m_to_robot_mm": [
+    [
+      -999.854487,
+      10.766142,
+      -13.232338,
+      297.821439
+    ],
+    [
+      10.691956,
+      999.926795,
+      5.664428,
+      -353.42111
+    ],
+    [
+      13.292354,
+      5.522124,
+      -999.896404,
+      1041.444574
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "R_robot_from_kamera": [
+    [
+      -0.99985449,
+      0.01076614,
+      -0.01323234
+    ],
+    [
+      0.01069196,
+      0.9999268,
+      0.00566443
+    ],
+    [
+      0.01329235,
+      0.00552212,
+      -0.9998964
+    ]
+  ],
+  "robot_orijini_kamerada_m": [
+    0.287714,
+    0.344438,
+    1.047279
+  ],
+  "masa_duzlemi_kamerada": {
+    "n": [
+      0.01329235,
+      0.00552212,
+      -0.9998964
+    ],
+    "d": 1.0507795738746615,
+    "rms_mm": 2.17,
+    "kamera_egimi_deg": 0.82,
+    "inlier": 23736
+  },
+  "masa_z_robot_mm": -9.335,
+  "robot_dogrulama": {
+    "tcp_okunan_mm": [
+      -0.144,
+      -200.155,
+      -9.335
+    ],
+    "J1_deg": -91.41,
+    "not": "TCP izgarada; J1=-91.4 -> kol tabandan -Y yonune bakiyor, goruntude yukari. Buna gore +Y goruntude asagi, +X goruntude sola, +Z kameraya dogru."
+  },
+  "referans": {
+    "piksel": [
+      1318.95,
+      725.12
+    ],
+    "robot_mm": [
+      -0.144,
+      -200.155,
+      -9.335
+    ],
+    "kamera_m_duzlemden": [
+      0.28559,
+      0.14424,
+      1.05548
+    ],
+    "ham_derinlik_m": 1.0630000829696655,
+    "duzlem_derinligi_m": 1.055481662073565
+  },
+  "eksen_cizgisi": {
+    "nokta_sayisi": 82,
+    "uzunluk_mm": 152.33321228618814,
+    "rms_sapma_mm": 0.7721902548323785,
+    "referansin_cizgiye_uzakligi_mm": -0.49
+  },
+  "izgara_cizgi_araliklari_mm": {
+    "dikey": [
+      21.8,
+      22.6
+    ],
+    "yatay": [
+      8.9,
+      9.2
+    ]
+  },
+  "kontrol_taban_vidalari_robot_mm": {
+    "sol_ust": [
+      44.7,
+      -54.2,
+      -5.6
+    ],
+    "sag_ust": [
+      -65.3,
+      -59.4,
+      4.8
+    ],
+    "sol_alt": [
+      42.9,
+      59.3,
+      -8.0
+    ]
+  },
+  "kontrol_taban_merkezi_tahmini_robot_mm": [
+    -11.2,
+    -0.1,
+    -1.6
+  ],
+  "isaretler": [
+    {
+      "piksel": [
+        1115,
+        487
+      ],
+      "robot_mm": [
+        155.5,
+        -385.9,
+        -9.3
+      ],
+      "alan_px": 212
+    },
+    {
+      "piksel": [
+        1303,
+        487
+      ],
+      "robot_mm": [
+        10.6,
+        -384.1,
+        -9.3
+      ],
+      "alan_px": 143
+    },
+    {
+      "piksel": [
+        1511,
+        478
+      ],
+      "robot_mm": [
+        -151.0,
+        -389.8,
+        -9.3
+      ],
+      "alan_px": 136
+    },
+    {
+      "piksel": [
+        1318,
+        640
+      ],
+      "robot_mm": [
+        0.1,
+        -265.6,
+        -9.3
+      ],
+      "alan_px": 67
+    }
+  ],
+  "intrinsics": {
+    "width": 1920,
+    "height": 1080,
+    "fx": 1366.56396484375,
+    "fy": 1366.9652099609375,
+    "ppx": 949.187255859375,
+    "ppy": 538.3109130859375,
+    "model": "distortion.inverse_brown_conrady",
+    "coeffs": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "depth_scale": 0.0010000000474974513,
+    "serial": "244222075034",
+    "frames": 20
+  },
+  "varsayimlar": [
+    "Izgaranin orta kesisimi robotta (-0.144,-200.155,-9.335) mm (robottan okundu)",
+    "Robot XY duzlemi masaya paralel, masa yuzeyi robot z=-9.3 mm",
+    "Kesisimden tabana inen kirmizi cizgi robot Y ekseni (x=0), +Y tabana dogru",
+    "Robot cercevesi sag elli, Z yukari: X = Y x Z"
+  ],
+  "durum": "ON KALIBRASYON - tek nokta + varsayimlar; refine.py ile en az 3-4 nokta ciftiyle dogrulayin"
+}

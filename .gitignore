@@ -1,0 +1,10 @@
+# Makale PDF'leri (telif) - kunyeleri README'de
+*.pdf
+# Python
+__pycache__/
+*.pyc
+# refine.py --kaydet yedegi
+kalibrasyon/kalibrasyon.yedek.json
+# OneDrive / Windows
+desktop.ini
+Thumbs.db
