@@ -232,6 +232,33 @@ Tutucu dik ve `yaw 0` iken IK taraması:
 
   Bu kontrol 17:41 ve 17:45'teki iki kaymayı güvenle yakaladı.
 
+### 6.1 Aşama 1–2: iki kamera ve kendi kendine kavrama hesapları (18.12.2026, robotta denenmedi)
+
+Bu bölümdeki kodun hesap kısmı sentetik verilerle ve 15 Aralık kayıtlarıyla test edildi (`tests/test_asama1_2.py`). **Hiçbiri robotta ya da kameralarla denenmedi.** Görüntü işleyen kısımlar (tahta ve etiket algılama) yalnızca `opencv-python` ister; ArUco/ChArUco 4.7'den beri ana pakette, `opencv-contrib-python` gerekmez.
+
+| Dosya | Ne yapar | Durum |
+|---|---|---|
+| `robot/geometri.py` | Kamera modeli (bozulma dahil), piksel → ışın, iki ışından üçgenleme, bilinen yükseklikte konum, üst + yan kamerayla kapak yüksekliği | Test edildi; mevcut `kalibrasyon.json` referansı 0,5 px içinde tutuyor |
+| `kalibrasyon/el_goz.py` | Robot–dünya el–göz çözümü (T_g·Y = X·T_c), 25 güvenli kalibrasyon pozu | Sentetik veriyle test edildi |
+| `kalibrasyon/iki_kamera_kalibre.py` | `plan`, `cek --calistir`, `coz KLASOR`: ChArUco tahtasıyla iki kamerayı birlikte kalibre eder, `kalibrasyon/iki_kamera.json` yazar | `plan` çalışıyor; `cek` ve `coz` donanım bekliyor |
+| `robot/oz_denetim.py` | Açılışta masa etiketiyle kamera kayması denetimi; RealSense ısınma izleyicisi | Sentetik veriyle test edildi |
+| `robot/etiket.py`, `veri/kap_katalogu.json` | Kapaktaki ArUco 4x4 etiketinden kabı bulma, alma sırası (kameraya en yakın önce, önü kapalıysa sonra) | Geometri test edildi; algılama denenmedi |
+| `robot/kavrama.py` | Tutucu yönü (kapanma yönü yan kameraya dik), duraklar, yan kamerayla kapalı döngü düzeltme | Sentetik veriyle test edildi |
+| `robot/otonom_plan.py` | Tek kabın planını yazdırır ve ilk deneme için `adim.py` komutlarını verir; robota bağlanmaz | Çalışıyor |
+
+Donanımda ilk doğrulanacaklar:
+
+1. **Yaw işareti:** `adim.py git ... --yaw 45` ile parmakların x = −y çizgisinde kapandığı gözle doğrulanmalı. Ters ise `kavrama.YAW_ISARETI = -1`.
+2. **Yan kamera konumu:** önerilen yer robotun karşısı, masadan ≈ 300 mm yukarıda, 12° aşağı eğik (ayrıntı raporda). Takılınca canlı görüntüyle kapsama denetlenmeli.
+3. **Kalibrasyon çekimi:** ilk `cek --calistir` düşük hızla (`--hiz 15`), acil durdurma elde.
+4. **Etiket boyutu:** 20 mm'lik 4x4 etiket üst kamerada ≈ 26 piksel eder; algılama gerçek görüntüyle denenmeli.
+
+```
+python kalibrasyon/iki_kamera_kalibre.py plan
+python robot/otonom_plan.py --ust-piksel 1310 640 --tip 1
+python -m unittest discover -s tests
+```
+
 ---
 
 ## 7. Betikler ve kullanım
