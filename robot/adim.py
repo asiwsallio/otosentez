@@ -11,6 +11,9 @@ Her adim icin ayri baglanti; her harekette IK + FK on kontrolu ve check-only kur
   python adim.py konum
 
 Fotograflar: robot/adim_kayit/<zaman>_ust.png (RealSense) ve _yan.png (yan webcam).
+
+Guvenlik (Asama 0): kuru calistirma yapilamazsa adim atilmaz; bilerek devam icin --kuru-atla "SEBEP".
+Calisma hacmi robot/guvenlik.py'den gelir (varsayilan r < 400 mm, --max-r ile en fazla 420).
 """
 import argparse
 import os
@@ -23,6 +26,8 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import beher_tasi as bt   # noqa: E402
+import guvenlik as gv     # noqa: E402
+import kayit              # noqa: E402
 
 YAN_KAMERA = 1            # DirectShow sirasi: 0 = RealSense RGB, 1 = A4tech yan kamera
 KAYIT = os.path.join(HERE, "adim_kayit")
@@ -73,14 +78,15 @@ def main():
     ap.add_argument("--hiz", type=float, default=20.0)
     ap.add_argument("--etiket", default="adim")
     ap.add_argument("--max-r", type=float, default=None,
-                    help="erisim siniri (mm); varsayilan beher_tasi.MAX_YARICAP, en fazla 435")
+                    help="erisim siniri (mm); varsayilan guvenlik.MAX_YARICAP (400), en fazla 420")
     ap.add_argument("--yaw", type=float, default=None,
                     help="tutucunun bilek acisi (derece); verilmezse beher_tasi.ORI (-90)")
+    gv.arguman_ekle(ap)
     a = ap.parse_args()
     if a.yaw is not None:
         bt.ORI = [180.0, 0.0, float(a.yaw)]
     if a.max_r is not None:
-        bt.MAX_YARICAP = min(a.max_r, 435.0)
+        bt.MAX_YARICAP = min(a.max_r, gv.MAX_YARICAP_UST)
 
     if a.komut == "foto":
         foto(a.etiket)
@@ -88,7 +94,7 @@ def main():
 
     from xarm.wrapper import XArmAPI
     arm = XArmAPI(bt.ARM_IP, is_radian=False)
-    t = bt.Tasiyici(arm)
+    t = bt.Tasiyici(arm, kayit=kayit.KosuKaydi("adim", ek={"komut": a.komut, "arg": a.arg}))
     try:
         if not t.init():
             return 3
@@ -101,11 +107,8 @@ def main():
         else:
             x, y, z = [float(v) for v in a.arg[:3]]
             hiz = min(a.hiz, MAX_HIZ)
-            if (x * x + y * y) ** 0.5 > bt.MAX_YARICAP:
-                bt.log("Erisim disinda.")
-                return 2
             st = [("git", "hedef", (x, y), z, hiz, None)]
-            if not t.preflight(st) or not t.dry_run(st):
+            if not t.guvenli_kontrol(st, kuru_atla=a.kuru_atla, max_yaricap=bt.MAX_YARICAP):
                 bt.log("Kontrol gecmedi, kol hareket etmedi.")
                 return 4
             ok = t.move("hedef", (x, y), z, hiz)

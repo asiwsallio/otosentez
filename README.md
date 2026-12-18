@@ -215,6 +215,13 @@ Tutucu dik ve `yaw 0` iken IK taraması:
 2. **Kuru çalıştırma (`dry_run`).** Kontrolcünün check-only modunda (`set_only_check_type(1)`, sonra `3`) bütün hareketler kol kıpırdamadan planlatılır. Ardından kontrolcü **sert sıfırlanır** (`set_state(4)` ve yeniden etkinleştirme). Bu, TITRABOT'taki 12.11.2026 hatasının dersidir.
 3. **Koşu.** Her komut hata kodu döndürürse kurtarma denenir ve hız yarıya indirilerek tekrar edilir. `state = 4` (acil durdurma) yakalanır.
 4. **Yük.** Takım yükü, kontrolcüde tanımlı tutucu yükünün **üstüne** eklenir ve bırakınca eski değerine döner.
+5. **Aşama 0 eklemeleri (18.12.2026).** Sınırlar ve kurallar artık tek dosyada, `robot/guvenlik.py`. Bütün betikler `Tasiyici.guvenli_kontrol()` üzerinden geçer:
+   - **Çalışma hacmi:** r < 400 mm (`--max-r` ile en fazla 420), tabandan en az 120 mm, 15 ≤ z ≤ 400 mm. Dışındaki bir hedef robota hiç gönderilmez.
+   - **Kuru çalıştırma yapılamazsa koşu durur.** 15 Aralık'ta denemelerin çoğunda sessizce atlanmıştı. Bilerek devam etmek için `--kuru-atla "SEBEP"` gerekir; sebep olay kaydına yazılır.
+   - **Yük sınırı:** tutucu + nesne 600 g'ı aşarsa nesneli koşu başlamaz, tutucu kapanmaz. Bilerek aşmak için `--yuk-asimi-izni "SEBEP"`.
+   - **Olay kaydı:** her çalışma `robot/kayitlar/<tarih>/<saat>_<betik>.jsonl` dosyasına satır satır yazılır: ön kontrol, kuru çalıştırma sonucu, her komutun hedefi ve hata kodu, tutucu, yük.
+   - **Deneme kaydı:** `robot/kayit.py` içindeki `DenemeKaydi`, her kavrama denemesini `veri/denemeler/<tarih>/<deneme_id>/deneme.json` olarak görüntüleriyle saklar (şema dosyanın başında). Görüntüler git'e girmez ve GitHub'a yüklenmez, çünkü yan kamera laboratuvardaki insanları da görebilir.
+   - **Testler:** `python -m unittest discover -s tests -v`. Sahte bir kol (`tests/sahte_kol.py`) ile robotsuz çalışır.
 
 `kaldir_test.py` buna iki katman daha ekler:
 
@@ -268,9 +275,10 @@ Kol kavrama yüksekliğinde ve tutucu açık olmalı.
 
 ```bash
 # yerinde 20 mm kaldır-koy
-python robot/kaldir_test.py --kg 0.37 --nesne-cg 215 --kalk 20
-# başka yere taşı (17:50'de kullanılan komut)
-python robot/kaldir_test.py --kg 0.37 --nesne-cg 215 --hedef 0 -200 --tasima-z 185 --pay 3 --yan-px-mm 2.33
+python robot/kaldir_test.py --kg 0.30 --nesne-cg 215 --kalk 20
+# başka yere taşı (17:50'deki komut; 0.37 kg'lık şişe 600 g sınırını aştığı için artık izin gerekir)
+python robot/kaldir_test.py --kg 0.37 --nesne-cg 215 --hedef 0 -200 --tasima-z 185 --pay 3 --yan-px-mm 2.33 \
+    --yuk-asimi-izni "eski sise, tek kisa tasima"
 ```
 
 ### İşe yarayan kavrama tarifi (yaw 0, yan kamera ile)

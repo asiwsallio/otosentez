@@ -8,3 +8,7 @@ kalibrasyon/kalibrasyon.yedek.json
 # OneDrive / Windows
 desktop.ini
 Thumbs.db
+# Asama 0 deneme goruntuleri: git'e ve GitHub'a girmez (yan kamera insanlari gorebilir)
+veri/denemeler/**/*.png
+veri/denemeler/**/*.jpg
+veri/denemeler/**/*.npy
