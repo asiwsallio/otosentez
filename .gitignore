@@ -12,3 +12,4 @@ Thumbs.db
 veri/denemeler/**/*.png
 veri/denemeler/**/*.jpg
 veri/denemeler/**/*.npy
+veri/kalibrasyon_cekimi/
