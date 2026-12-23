@@ -249,7 +249,7 @@ Bu bölümdeki kodun hesap kısmı sentetik verilerle ve 15 Aralık kayıtlarıy
 Donanımda ilk doğrulanacaklar:
 
 1. **Yaw işareti:** `adim.py git ... --yaw 45` ile parmakların x = −y çizgisinde kapandığı gözle doğrulanmalı. Ters ise `kavrama.YAW_ISARETI = -1`.
-2. **Yan kamera konumu:** önerilen yer robotun karşısı, masadan ≈ 300 mm yukarıda, 12° aşağı eğik (ayrıntı raporda). Takılınca canlı görüntüyle kapsama denetlenmeli.
+2. **Yan kamera konumu:** önerilen yer robotun karşısı, masadan ≈ 300 mm yukarıda, 12° aşağı eğik; robota göre yaklaşık (0, −900) mm'de, iş bölgesinin ortasına (0, −260) nişanlı. Yer yoksa 800 mm de yeter. Takılınca canlı görüntüyle kapsama denetlenmeli.
 3. **Kalibrasyon çekimi:** ilk `cek --calistir` düşük hızla (`--hiz 15`), acil durdurma elde.
 4. **Etiket boyutu:** 20 mm'lik 4x4 etiket üst kamerada ≈ 26 piksel eder; algılama gerçek görüntüyle denenmeli.
 
