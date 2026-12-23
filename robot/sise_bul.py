@@ -18,15 +18,18 @@ import kavrama
 import yan_kamera as yk
 
 MAVI_HSV = ((100, 120, 40), (130, 255, 255))
+# Yan kamera kapağı daha soluk ve koyu görüyor. 23 Aralık'ta 6 gerçek karede kapağın doygunluğu 75-140
+# (ortanca ~105), parlaklığı 40-95 çıktı; 120 eşiği kapağı parçalıyor, kalkış bu yüzden ölçülemiyordu.
+YAN_MAVI_HSV = ((105, 80, 30), (135, 255, 255))
 PARMAK_ACIKLIK = 39.0        # açık tutucu, parmak iç kenarları arası (mm)
 PARMAK_BOY_GORUNEN = 25.0    # parmak ucundan yukarı görünen kısım (mm)
 KOYU_ESIK = 70               # gri seviye; parmaklar siyah
 
 
-def _mavi_maske(img):
+def _mavi_maske(img, aralik=MAVI_HSV):
     import cv2
     hsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)
-    m = cv2.inRange(hsv, *MAVI_HSV)
+    m = cv2.inRange(hsv, *aralik)
     return cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((7, 7), np.uint8))
 
 
@@ -81,7 +84,7 @@ def yan_kapak(img, yan, kapak_ust_xyz, cap=31.0, boy=10.5, pencere=120):
     u0, v0 = yan.izdusum(geo.kapak_ust_noktasi(c, yan, cap / 2))
     ua, va = yan.izdusum(kapak_alt_noktasi(c, yan, cap / 2, boy))
     w0 = cap / yan.mm_piksel(c)
-    m = _mavi_maske(img)
+    m = _mavi_maske(img, YAN_MAVI_HSV)
     H, W = m.shape
     x0, x1 = int(max(0, u0 - pencere)), int(min(W, u0 + pencere))
     y0, y1 = int(max(0, v0 - pencere)), int(min(H, va + pencere))

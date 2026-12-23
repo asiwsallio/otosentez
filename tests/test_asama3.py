@@ -213,6 +213,30 @@ class SiseBulma(unittest.TestCase):
             self.assertTrue(b["tutarli"])
             self.assertLess(np.linalg.norm(np.asarray(b["xyz"]) - xyz), 1.0)
 
+    def test_soluk_kapakta_kalkis(self):
+        """23 Aralık 19:38: yan kamera kapağı soluk gördü (S ~105), eski eşik (120) kalkışı ölçemedi."""
+        import cv2
+        import deneme_dongusu as dd
+        import sentetik as sn
+        import sise_bul
+        xyz = np.array([176.1, -320.4, 181.9])
+
+        def kare(z, seed):
+            img = sn.isle(self.yan, self.cfg, sise={"xyz": xyz + [0, 0, z]}, seed=seed)
+            hsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)
+            m = sise_bul._mavi_maske(img) > 0
+            rng = np.random.default_rng(seed)
+            n = int(m.sum())
+            hsv[m] = np.c_[rng.integers(114, 124, n), rng.integers(85, 118, n), rng.integers(42, 95, n)]
+            return cv2.cvtColor(hsv, cv2.COLOR_HSV2BGR)
+
+        masada, havada = kare(0, 1), kare(20, 2)
+        k = dd.kalkis_olcumu(masada, havada, self.yan, xyz, 20.0)
+        self.assertIsNotNone(k["oran"])
+        self.assertAlmostEqual(k["oran"], 1.0, delta=0.1)
+        k = dd.kalkis_olcumu(masada, kare(0, 3), self.yan, xyz, 20.0)      # kalkmayan şişe: kalkış yok
+        self.assertLess(abs(k["oran"]), 0.1)
+
     def test_parmak_kapanma_hatasi(self):
         import deneme_dongusu as dd
         import sentetik as sn

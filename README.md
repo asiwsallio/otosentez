@@ -309,6 +309,8 @@ Tutucuya takılı tahta yöntemi bırakıldı (bağlantı tanımı tahtayı tutu
 
 **Hedefe bırakma:** `deneme_dongusu.py --calistir --kaldir --kg KÜTLE --hedef sag-alt` (ya da `--hedef X Y`) tek deneme yapar: kalkış yan kamerada doğrulanırsa şişeyi 230 mm yükseklikte hedefe götürüp bırakır, doğrulanmazsa eski yerine koyar. Bütün yol, kol oynamadan önce kuru çalıştırmadan geçer. Şişenin altı taşınırken masadan ~5,5 cm yukarıdadır: hedefin ve aradaki düz yolun boş olduğunu operatör denetler.
 
+**İlk gerçek kaldırma (23 Aralık 19:38):** şişe kapağından tutuldu ve 2 cm kalktı (fotoğrafta 46 px, beklenen 46 px), ama program yan kamerada soluk görünen kapağı bulamadığı için taşımayıp yerine koydu. Yan kameranın mavi aralığı (`YAN_MAVI_HSV`) o günün 6 karesine göre genişletildi; kapak hepsinde bulunuyor, alt kenarı beklenenden en çok 1,5 px farklı.
+
 **Çarpışma:** `dokun` ve `deneme_dongusu` çarpışma (31) ya da güvenlik sınırı (35) hatasında kolu olduğu yerde bırakır; hareket kendiliğinden tekrarlanmaz, devam kararı operatörün.
 
 **Yaw işareti:** `python robot/yaw_denetle.py --calistir` (KOL HAREKET EDER, tutucu boş) kolu (0, −260, 230)'a yaw −90 ve 45 ile götürüp fotoğraf çeker; operatörün cevabı `kalibrasyon/yaw_isareti.json`'a yazılır. Bu kayıt olmadan `deneme_dongusu.py --calistir` kavramaz.
