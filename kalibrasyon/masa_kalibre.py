@@ -203,6 +203,7 @@ def dokun(a, giris=input, arm=None, log=print):
         from xarm.wrapper import XArmAPI
         arm = XArmAPI(bt.ARM_IP, is_radian=False)
     t = bt.Tasiyici(arm, kayit=kayit.KosuKaydi("masa_dokun"))
+    t.carpismada_dur = True              # kalem masaya bastırırsa kendiliğinden tekrar denenmez
     try:
         if not t.init():
             return 3
@@ -223,13 +224,13 @@ def dokun(a, giris=input, arm=None, log=print):
             log("Ön kontrol geçmedi, kol hareket etmedi.")
             return 4
         log("Masadaki şişeyi ve damaların üstündeki her şeyi kaldırın. Acil durdurma elinizde olsun.")
-        if giris("Tutucu açılacak. Hazır mısınız? (e/h) ").strip().lower() != "e":
-            return 0
-        t.grip("ac")
-        giris("Kalemi parmakların arasına koyun (ucu parmaklardan 3-4 cm aşağıda, yana en fazla 3 cm), Enter: ")
-        t.grip("kapat")
-        if giris("Kalem sağlam ve sabit mi? (e/h) ").strip().lower() != "e":
-            t.grip("ac")
+        # Tamamen kapalı parmaklar arasında ~21 mm kalıyor (README): tutucu kalemi sıkıştıramaz.
+        # Kalem TEK parmağın iç yüzüne bantlanır; betik tutucuya hiç komut göndermez. Kuru çalıştırma
+        # kontrolcüyü durdurup yeniden başlattı (set_state 4), bandı etkilemez ama yine de elle denetletiyoruz.
+        log("Kalem tek parmağın iç yüzüne dik bantlanmış olmalı: ucu parmak ucundan 3-4 cm aşağıda, "
+            "yana 20 mm kadar kaçık olması normal. Betik tutucuyu açıp kapatmaz.")
+        if giris("Kalem bantlı, sıkı (elle oynatınca kımıldamıyor) ve ucu aşağı bakıyor mu? (e/h) ").strip().lower() != "e":
+            log("Kalemi bantlayıp dokunuşu yeniden başlatın. Kol hareket etmedi.")
             return 0
         if not t.move("guvenli yukseklik", (p[0], p[1]), max(p[2], GUVENLI_Z), GECIS_HIZI):
             return 5
@@ -246,6 +247,10 @@ def dokun(a, giris=input, arm=None, log=print):
             if z_dokunus is not None and not t.move("kose yaklasma", tuple(tcp), z_bas, INIS_HIZI, yaw):
                 return 5
             ok = el_ile_in(t, bt, arm, tcp, yaw, z_bas, tcp if kacik is not None else k, kutu, giris, log)
+            if ok is None and t.carpisma:
+                log("Çarpışma (kod {}) algılandı: kol durdu ve kendiliğinden kalkmayacak. Kalemi ve kolu kontrol edin; "
+                    "devam kararı sizin (UFACTORY Studio'dan yavaşça yukarı alın).".format(t.carpisma))
+                return 6
             if ok is None:
                 t.move("vazgec", tuple(tcp), GUVENLI_Z, GECIS_HIZI, yaw)
                 log("Dokunuş yarıda bırakıldı; kaydedilenler yazılıyor.")
@@ -273,7 +278,8 @@ def dokun(a, giris=input, arm=None, log=print):
         log("\n{} köşe kaydedildi: {}".format(len(sonuc["dokunuslar"]), md.DOKUNUS_JSON))
         for s in sonuc["uyarilar"]:
             log("UYARI:", s)
-        log("Kalemi çıkarın ('python robot/adim.py tutucu ac'). Sonra: python kalibrasyon/masa_kalibre.py tara ve coz")
+        log("Kolu park yerine alın (python robot/adim.py git 0 -130 300 --yaw -90 --hiz 15), kalemin bandını "
+            "çözüp çıkarın. Sonra: python kalibrasyon/masa_kalibre.py tara ve coz")
         return 0
     finally:
         t.close()

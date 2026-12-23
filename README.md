@@ -249,7 +249,7 @@ Bu bölümdeki kodun hesap kısmı sentetik verilerle ve 15 Aralık kayıtlarıy
 
 Donanımda ilk doğrulanacaklar:
 
-1. **Yaw işareti:** `adim.py git ... --yaw 45` ile parmakların x = −y çizgisinde kapandığı gözle doğrulanmalı. Ters ise `kavrama.YAW_ISARETI = -1`.
+1. **Yaw işareti:** `python robot/yaw_denetle.py --calistir` ile parmakların x = −y çizgisinde kapandığı gözle doğrulanır; cevap `kalibrasyon/yaw_isareti.json`'a yazılır ve `kavrama.YAW_ISARETI` oradan okunur.
 2. **Yan kamera konumu:** 23 Aralık'ta takıldı ve ölçüldü (§6.2). Kalibrasyona kadar kamera yerinden oynatılmamalı.
 3. **Kalibrasyon çekimi:** ilk `cek --calistir` düşük hızla (`--hiz 15`), acil durdurma elde.
 4. **Etiket boyutu:** 20 mm'lik 4x4 etiket üst kamerada ≈ 26 piksel eder; algılama gerçek görüntüyle denenmeli.
@@ -299,10 +299,14 @@ Tutucuya takılı tahta yöntemi bırakıldı (bağlantı tanımı tahtayı tutu
 
 **Kabul sınırları (aşılırsa kalibrasyon yazılmaz):** üst kamera ≤ 1,0 px, yan ≤ 1,5 px; dokunuşlar damalarla rms ≤ 1,5 mm, en büyük ≤ 3 mm; kare ölçüsü cetvelden ≤ %2 farklı; üstte ≥ 40, yanda ≥ 30 köşe.
 
-**Dokunulacak köşeler:** damaların uzak köşeleri 400 mm erişim sınırının dışında kalıyor. Her damada kolun rahat eriştiği (tabandan 175–345 mm) ve birbirinden en uzak 4 iç köşe seçildi: SAĞ 18, 28, 42, 52; SOL 32, 35, 48, 53. Her köşeye yaw −90 ve +90 ile dokunulur; ortalama kalemin eksenden kaçıklığını siler (kalem yana 3 cm'ye kadar kaçık olabilir, ucu parmaklardan 3–4 cm aşağıda olmalı, çünkü `MIN_Z` = 15 mm TCP'ye uygulanır).
+**Dokunulacak köşeler:** damaların uzak köşeleri 400 mm erişim sınırının dışında kalıyor. Her damada kolun rahat eriştiği (tabandan 175–345 mm) ve birbirinden en uzak 4 iç köşe seçildi: SAĞ 18, 28, 42, 52; SOL 32, 35, 48, 53. Her köşeye yaw −90 ve +90 ile dokunulur; ortalama kalemin eksenden kaçıklığını siler. Kapalı parmaklar arasında ~21 mm kaldığı için tutucu kalemi sıkıştıramaz: kalem **tek parmağın iç yüzüne dik bantlanır**, betik tutucuyu hiç açıp kapatmaz. Ucu parmaklardan 3–4 cm aşağıda olmalı (`MIN_Z` = 15 mm TCP'ye uygulanır); yana ~20 mm kaçıklık normaldir.
+
+**Çarpışma:** `dokun` ve `deneme_dongusu` çarpışma (31) ya da güvenlik sınırı (35) hatasında kolu olduğu yerde bırakır; hareket kendiliğinden tekrarlanmaz, devam kararı operatörün.
+
+**Yaw işareti:** `python robot/yaw_denetle.py --calistir` (KOL HAREKET EDER, tutucu boş) kolu (0, −260, 230)'a yaw −90 ve 45 ile götürüp fotoğraf çeker; operatörün cevabı `kalibrasyon/yaw_isareti.json`'a yazılır. Bu kayıt olmadan `deneme_dongusu.py --calistir` kavramaz.
 
 **Deneme döngüsünün kuralları:**
-- Fotoğraflar kol park yerindeyken çekilir (döngü başındaki konum). Önerilen park: (0, −130, 300), yaw −90: yan kameranın karesinde değil, üst kamerada damaların dışında kalıyor.
+- Fotoğraflar kol park yerindeyken çekilir (döngü başındaki konum). Parmaklar yan karede bu park karesine göre **koyulaşan** koyu leke olarak aranır (damaların siyah kareleri iki karede aynı olduğu için elenir); lekenin boyu, eni ve iki ucun arası açık tutucuya uymazsa parmak "görülmedi" sayılır ve düzeltme yapılmaz. Önerilen park: (0, −130, 300), yaw −90: yan kameranın karesinde değil, üst kamerada damaların dışında kalıyor.
 - Her denemenin bütün durakları ön kontrol + kuru çalıştırmadan geçer; yaklaşmadaki her küçük düzeltme de.
 - Kapalı döngü yalnız kapanma yönünü düzeltir (en fazla 4 tur, adım ≤ 5 mm, toplam ≤ 15 mm); yükseklik iki kameradan ≈ 0,3 mm bulunduğu için düşey düzeltme yapılmaz (parmak ucunun düşey ölçümü ~2 mm sapıyor).
 - Kalibrasyon düzeltmesi (`kalibrasyon/duzeltme.json`): kapalı döngünün bulduğu kaçıklığın yarısı; adım ≤ 1,5 mm, toplam ≤ 5 mm. Güvenlik sınırları, hızlar ve kuru çalıştırma kuralı hiçbir düzeltmeyle değişmez. Kod değişikliğini betik yapmaz.
@@ -311,7 +315,7 @@ Tutucuya takılı tahta yöntemi bırakıldı (bağlantı tanımı tahtayı tutu
 
 **Robotsuz ve kamerasız denenebilenler:** `python -m unittest discover -s tests`; `masa_kalibre.py tara|denetle --goruntu UST.png YAN.png`; `deneme_dongusu.py --goruntu UST.png YAN.png` (plan modu).
 
-**Denenmeyenler:** robot ve gerçek kamerayla hiçbir adım; kalem dokunuşu yalnız sahte kolla; parmakların gerçek görüntüde bulunması (23 Aralık karelerinde görünmediler); yaw işareti (`kavrama.YAW_ISARETI`) hâlâ doğrulanmadı ve kavramadan önce denetlenmeli; masa yüksekliği −9,335 mm varsayılıyor.
+**Denenmeyenler:** robot ve gerçek kamerayla hiçbir adım; kalem dokunuşu yalnız sahte kolla; parmakların gerçek görüntüde bulunması (23 Aralık karelerinde görünmediler); yaw işareti henüz robotta doğrulanmadı (`yaw_denetle.py`); masa yüksekliği −9,335 mm varsayılıyor.
 
 ---
 

@@ -74,6 +74,7 @@ LOG_FILE = os.environ.get("BEHER_TASI_LOG",
 # ======================================================================
 
 RECOVERABLE = {10, 11, 12, 13, 14, 15, 16, 17, 24, 25, 31, 35}
+CARPISMA_KODLARI = {31, 35}      # carpismada_dur=True iken bunlar kendiliginden temizlenip tekrarlanmaz
 ERROR_HINTS = {
     21: "kinematik hata: hedefe mevcut durustan ulasilamiyor",
     22: "kendine carpma: kol kendisine carpacak",
@@ -181,6 +182,8 @@ class Tasiyici:
         self.dry_run_skipped = None
         self._base_kg = 0.0
         self._cg = [0.0, 0.0, 0.0]
+        self.carpismada_dur = False   # True: carpisma (31) ya da guvenlik siniri (35) kosuyu durdurur, tekrar yok
+        self.carpisma = None
 
     def _olay(self, tur, **veri):
         if self.kayit is not None:
@@ -248,6 +251,12 @@ class Tasiyici:
         return self.alive and a.connected and a.error_code == 0 and (self._ignore_stop or a.state < 4)
 
     def _recover(self):
+        if self.carpismada_dur and self.arm.error_code in CARPISMA_KODLARI:
+            self.carpisma = self.arm.error_code
+            log("!!! CARPISMA/SINIR (kod {}): {}. Kendiliginden tekrar denenmiyor; kol durdu, "
+                "ne yapilacagina operator karar verir.".format(self.arm.error_code, ERROR_HINTS.get(self.arm.error_code)))
+            self._olay("carpisma_durdu", kod=self.arm.error_code)
+            return False
         if self.arm.error_code not in RECOVERABLE:
             return False
         log("Kurtarma: hata {} temizleniyor".format(self.arm.error_code))

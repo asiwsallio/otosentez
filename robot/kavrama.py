@@ -19,7 +19,21 @@ import numpy as np
 
 import guvenlik as gv
 
-YAW_ISARETI = +1                 # donanımda doğrulanacak, yukarıya bakın
+YAW_ISARETI_JSON = __import__("pathlib").Path(__file__).resolve().parents[1] / "kalibrasyon" / "yaw_isareti.json"
+
+
+def yaw_dogrulamasi():
+    """robot/yaw_denetle.py'nin yazdığı kayıt ya da None (henüz robotta doğrulanmadı)."""
+    import json
+    try:
+        k = json.loads(YAW_ISARETI_JSON.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    return k if k.get("dogrulandi") and k.get("isaret") in (1, -1) else None
+
+
+_d = yaw_dogrulamasi()
+YAW_ISARETI = _d["isaret"] if _d else +1   # doğrulanmadıysa +1 varsayılır; deneme döngüsü kavramaz
 KAVRAMA_DERINLIGI = 9.5          # parmak ucu kapak üstünün bu kadar altında (README §4)
 YAKLASMA_PAYI = 30.0             # kapalı döngü ölçümü kapak üstünün 30 mm üstünde
 KALDIRMA = 20.0                  # doğrulama için kaldırma

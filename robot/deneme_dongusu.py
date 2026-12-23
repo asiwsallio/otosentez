@@ -117,7 +117,7 @@ def duraklari_kaydir(st, dxy, anahtarlar):
 
 
 # --- ölçüm ---------------------------------------------------------------------------
-def yaklasma_olcumu(yan_img, yan, kapak_xyz, tcp_xyz, yaw):
+def yaklasma_olcumu(yan_img, yan, kapak_xyz, tcp_xyz, yaw, arka=None):
     """Yaklaşmada parmak-kapak farkı. Döner: sözlük (parmak_goruldu, du, dv, kapanma_mm, dusey_mm) ."""
     out = {"parmak_goruldu": False, "kapak_goruldu": False}
     k = sise_bul.yan_kapak(yan_img, yan, kapak_xyz)
@@ -125,8 +125,9 @@ def yaklasma_olcumu(yan_img, yan, kapak_xyz, tcp_xyz, yaw):
         return out
     out["kapak_goruldu"] = True
     out["kapak"] = k
-    p = sise_bul.parmaklar(yan_img, yan, tcp_xyz, yaw)
+    p = sise_bul.parmaklar(yan_img, yan, tcp_xyz, yaw, arka=arka)
     if p is None:
+        out["parmak_sebep"] = sise_bul.parmaklar.son_sebep
         return out
     out["parmak_goruldu"] = True
     out["parmak"] = p
@@ -184,7 +185,8 @@ def analiz(bulma, olcumler, kalkis, kaldirildi, kayma_mm, dongu_toplam):
         if not son.get("kapak_goruldu"):
             sebepler.append("yaklaşmada yan kamerada kapak görülmedi")
         elif not son.get("parmak_goruldu"):
-            sebepler.append("yaklaşmada parmaklar görülmedi: kapanma yönü hatası ölçülemedi")
+            sebepler.append("yaklaşmada parmaklar görülmedi ({}): kapanma yönü hatası ölçülemedi".format(
+                son.get("parmak_sebep") or "sebep yok"))
         else:
             if abs(son["kapanma_mm"]) > KAPANMA_PAYI:
                 sebepler.append("kapanma yönünde {:+.1f} mm kaçık (pay ±{:.1f} mm)".format(son["kapanma_mm"], KAPANMA_PAYI))
@@ -269,7 +271,8 @@ class Deneyici:
             if tur == 0:
                 self._goruntu(d, "yaklasma", {"yan": yimg})
             tcp = np.r_[xy, S["yaklas"][3]]
-            o = yaklasma_olcumu(yimg, yan, np.r_[xy, xyz[2]], tcp, yaw) if yimg is not None else {}
+            # arka plan: kol park yerindeyken çekilen "once" yan karesi (damaların siyah kareleri elensin)
+            o = yaklasma_olcumu(yimg, yan, np.r_[xy, xyz[2]], tcp, yaw, arka=k0.get("yan")) if yimg is not None else {}
             o["kapanma_yonu"] = kavrama.kapanma_yonu(yaw).tolist()
             olcumler.append(o)
             if not o.get("parmak_goruldu"):
@@ -419,6 +422,10 @@ def main():
     if not iyi:
         print("Kalibrasyon denetimi geçmedi; deneme yapılmadı.")
         return 4
+    if kavrama.yaw_dogrulamasi() is None:
+        print("Yaw işareti robotta doğrulanmadı (kalibrasyon/yaw_isareti.json yok); kavramaya geçilmez. "
+              "Tutucuyu boşaltıp şunu çalıştırın: python robot/yaw_denetle.py --calistir")
+        return 4
     import beher_tasi as bt
     import kayit
     from xarm.wrapper import XArmAPI
@@ -426,6 +433,7 @@ def main():
     kosu = kayit.KosuKaydi("deneme_dongusu", ek={"n": a.n, "kaldir": a.kaldir, "kg": a.kg})
     t = bt.Tasiyici(arm, kayit=kosu)
     t.yuk_izni = gv.izin_sebebi(a.yuk_asimi_izni)
+    t.carpismada_dur = True          # kalem masaya ya da parmak şişeye bastırırsa tekrar denenmez
     try:
         if not t.init():
             return 5
@@ -447,6 +455,9 @@ def main():
             r = de.tek(duz, kosu_id=kosu.kosu_id)
             if isinstance(r, tuple):
                 print("DUR:", r[1])
+                if t.carpisma:
+                    print("Çarpışma (kod {}) algılandı; kol olduğu yerde durdu. Ne yapılacağına siz karar verin "
+                          "(UFACTORY Studio'dan yavaşça yukarı alın).".format(t.carpisma))
                 ozet.append(("dur", r[1]))
                 break
             ozet.append((r["etiket"], "; ".join(r["sebepler"])))

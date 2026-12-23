@@ -15,3 +15,5 @@ veri/denemeler/**/*.npy
 veri/kalibrasyon_cekimi/
 # Masa damalari taramalari (yan kamera insanlari gorebilir)
 veri/masa_kalibrasyon/
+# Yeni adim fotograflari (yan kamera insanlari gorebilir); eskiler depoda kaliyor
+robot/adim_kayit/*.png

@@ -183,29 +183,85 @@ def parmak_noktalari(tcp_xyz, yaw_deg, aciklik=PARMAK_ACIKLIK):
     return t + c * aciklik / 2, t - c * aciklik / 2
 
 
-def parmaklar(img, yan, tcp_xyz, yaw_deg, pencere=45):
-    """Yan kamerada iki parmağın uçları. Döner {'uclar': [(u,v),(u,v)], 'orta': (u,v), 'beklenen_orta'} ya da None."""
+PARMAK_KALINLIK = 6.0        # kapanma yönünde (mm), kaba
+PARMAK_GENISLIK = 22.0       # kapanmaya dik (mm), kaba
+FARK_ESIK = 30               # arka plan karesine göre en az bu kadar koyulaşan piksel "değişmiş" sayılır
+
+
+def _parmak_kutusu_px(yan, p, c):
+    """Bir parmağın görünen kutusunun izdüşüm sınırları (u0, v0, u1, v1)."""
+    d = np.array([-c[1], c[0], 0.0])
+    pts = []
+    for sc in (0.0, PARMAK_KALINLIK):
+        for sd in (-PARMAK_GENISLIK / 2, PARMAK_GENISLIK / 2):
+            for sz in (0.0, PARMAK_BOY_GORUNEN):
+                pts.append(yan.izdusum(p + c * sc + d * sd + [0, 0, sz]))
+    pts = np.asarray(pts, float)
+    return pts[:, 0].min(), pts[:, 1].min(), pts[:, 0].max(), pts[:, 1].max()
+
+
+def parmaklar(img, yan, tcp_xyz, yaw_deg, arka=None, pencere=45):
+    """Yan kamerada iki parmağın uçları.
+
+    arka: aynı denemede kol park yerindeyken çekilen yan kare. Yalnız ona göre KOYULAŞAN koyu pikseller
+    parmak adayı olur; masadaki damaların siyah kareleri iki karede de aynı olduğu için elenir.
+    Aday lekenin boyu, eni ve iki ucun arası açık tutucuya (39 mm) uymalı. Şüphede None döner;
+    sebebi parmaklar.son_sebep'te. Döner {'uclar', 'orta', 'beklenen_orta'}.
+    """
     import cv2
+    parmaklar.son_sebep = None
+
+    def yok(sebep):
+        parmaklar.son_sebep = sebep
+        return None
+
+    if arka is None:
+        return yok("arka plan karesi yok (kol park yerindeyken çekilen yan kare gerekli)")
     gri = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY) if img.ndim == 3 else img
+    gri0 = cv2.cvtColor(arka, cv2.COLOR_BGR2GRAY) if arka.ndim == 3 else arka
+    if gri.shape != gri0.shape:
+        return yok("arka plan karesinin boyutu farklı")
     H, W = gri.shape
+    maske = ((gri < KOYU_ESIK) & ((gri0.astype(np.int16) - gri.astype(np.int16)) > FARK_ESIK)).astype(np.uint8)
+    maske = cv2.morphologyEx(maske, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
+    c = np.r_[kavrama.kapanma_yonu(yaw_deg), 0.0]
     uclar, beklenen = [], []
-    for p in parmak_noktalari(tcp_xyz, yaw_deg):
+    for isaret, p in zip((1, -1), parmak_noktalari(tcp_xyz, yaw_deg)):
         a = yan.izdusum(p)
-        b = yan.izdusum(p + [0, 0, PARMAK_BOY_GORUNEN])
         beklenen.append(a)
-        x0 = int(max(0, min(a[0], b[0]) - pencere)); x1 = int(min(W, max(a[0], b[0]) + pencere))
-        y0 = int(max(0, min(a[1], b[1]) - pencere)); y1 = int(min(H, max(a[1], b[1]) + pencere))
+        u0, v0, u1, v1 = _parmak_kutusu_px(yan, p, c * isaret)
+        bw, bh = u1 - u0, v1 - v0
+        x0 = int(max(0, u0 - pencere)); x1 = int(min(W, u1 + pencere))
+        y0 = int(max(0, v0 - pencere)); y1 = int(min(H, v1 + pencere))
         if x1 - x0 < 5 or y1 - y0 < 5:
-            return None
-        koyu = (gri[y0:y1, x0:x1] < KOYU_ESIK).astype(np.uint8)
-        n, lab, st, ce = cv2.connectedComponentsWithStats(koyu)
-        aday = [i for i in range(1, n) if st[i, cv2.CC_STAT_AREA] > 40]
+            return yok("parmak görüntünün dışında")
+        # siyah parmak siyah karenin önündeyken fark görünmez: parça parça kalan parmağı düşeyde birleştir
+        k = max(5, int(0.2 * bh))
+        parca = cv2.morphologyEx(maske[y0:y1, x0:x1], cv2.MORPH_CLOSE, np.ones((k, 3), np.uint8))
+        n, lab, st, ce = cv2.connectedComponentsWithStats(parca)
+        aday = [i for i in range(1, n) if st[i, cv2.CC_STAT_AREA] >= max(40, 0.15 * bw * bh)]
         if not aday:
-            return None
+            return yok("parmak görülmedi (kola göre değişen koyu leke yok)")
         i = max(aday, key=lambda j: st[j, cv2.CC_STAT_AREA])
         ys, xs = np.where(lab == i)
+        if ys.max() >= y1 - y0 - 1:
+            return yok("parmak lekesi pencerenin altına taşıyor")
+        if st[i, cv2.CC_STAT_WIDTH] > 1.8 * bw + 6:
+            return yok("leke parmak için fazla geniş ({} px, beklenen ~{:.0f})".format(st[i, cv2.CC_STAT_WIDTH], bw))
+        if st[i, cv2.CC_STAT_HEIGHT] < 0.6 * bh:          # yarısı örtülü parmağın ucu yanlış ölçülür
+            return yok("leke parmak için fazla kısa ({} px, beklenen ~{:.0f})".format(st[i, cv2.CC_STAT_HEIGHT], bh))
         alt = ys >= np.percentile(ys, 90)                 # en alttaki %10: parmak ucu
-        uclar.append((float(xs[alt].mean()) + x0, float(ys[alt].mean()) + y0))
+        uc = (float(xs[alt].mean()) + x0, float(ys[alt].mean()) + y0)
+        if np.hypot(uc[0] - a[0], uc[1] - a[1]) > max(12.0, 0.3 * bh):
+            return yok("parmak ucu beklenen yerden çok uzak")
+        uclar.append(uc)
+    olc = np.hypot(uclar[0][0] - uclar[1][0], uclar[0][1] - uclar[1][1])
+    bek = np.hypot(beklenen[0][0] - beklenen[1][0], beklenen[0][1] - beklenen[1][1])
+    if olc < 5 or not (0.6 <= olc / max(bek, 1e-6) <= 1.5):
+        return yok("iki parmak ucunun arası açık tutucuya uymuyor ({:.0f} px, beklenen ~{:.0f})".format(olc, bek))
     orta = ((uclar[0][0] + uclar[1][0]) / 2, (uclar[0][1] + uclar[1][1]) / 2)
     bo = ((beklenen[0][0] + beklenen[1][0]) / 2, (beklenen[0][1] + beklenen[1][1]) / 2)
     return {"uclar": uclar, "orta": orta, "beklenen_orta": bo}
+
+
+parmaklar.son_sebep = None

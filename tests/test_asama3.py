@@ -193,11 +193,61 @@ class SiseBulma(unittest.TestCase):
         yaw = kavrama.yaw_sec(xyz, self.yan.merkez)
         c = np.r_[kavrama.kapanma_yonu(yaw), 0]
         tcp = xyz + [0, 0, 30]
+        arka = sn.isle(self.yan, self.cfg, sise={"xyz": xyz}, seed=5)
         for kayma in (0.0, 2.0, -3.0):
             img = sn.isle(self.yan, self.cfg, sise={"xyz": xyz}, parmak={"tcp": tcp + kayma * c, "yaw": yaw})
-            o = dd.yaklasma_olcumu(img, self.yan, xyz, tcp, yaw)
+            o = dd.yaklasma_olcumu(img, self.yan, xyz, tcp, yaw, arka=arka)
             self.assertTrue(o["parmak_goruldu"])
             self.assertAlmostEqual(o["kapanma_mm"], kayma, delta=0.8)
+
+
+    def test_dama_onunde_parmak(self):
+        """Kısa kapta damanın siyah kareleri parmak penceresine giriyor: eski yöntem kareyi parmak sanıyordu."""
+        import cv2
+        import sentetik as sn
+        import sise_bul
+        xyz = np.array([-150.0, -250.0, 90.0])
+        yaw = kavrama.yaw_sec(xyz, self.yan.merkez)
+        tcp = xyz + [0, 0, 30]
+        arka = sn.isle(self.yan, self.cfg, sise={"xyz": xyz}, parmak={"tcp": [0.0, -130.0, 300.0], "yaw": -90.0}, seed=1)
+        bos = sn.isle(self.yan, self.cfg, sise={"xyz": xyz}, seed=2)
+        dolu = sn.isle(self.yan, self.cfg, sise={"xyz": xyz}, parmak={"tcp": tcp, "yaw": yaw}, seed=3)
+
+        def eski(img):                                   # 23 Aralık sürümü: pencerede en büyük koyu leke
+            gri = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+            uc, bek = [], []
+            for p in sise_bul.parmak_noktalari(tcp, yaw):
+                a = self.yan.izdusum(p); b = self.yan.izdusum(p + [0, 0, sise_bul.PARMAK_BOY_GORUNEN])
+                bek.append(a)
+                x0, x1 = int(min(a[0], b[0]) - 45), int(max(a[0], b[0]) + 45)
+                y0, y1 = int(min(a[1], b[1]) - 45), int(max(a[1], b[1]) + 45)
+                n, lab, st, _ = cv2.connectedComponentsWithStats((gri[y0:y1, x0:x1] < 70).astype(np.uint8))
+                ad = [i for i in range(1, n) if st[i, cv2.CC_STAT_AREA] > 40]
+                if not ad:
+                    return None
+                ys, xs = np.where(lab == max(ad, key=lambda j: st[j, cv2.CC_STAT_AREA]))
+                al = ys >= np.percentile(ys, 90)
+                uc.append((xs[al].mean() + x0, ys[al].mean() + y0))
+            return np.subtract(np.mean(uc, 0), np.mean(bek, 0))
+
+        self.assertIsNotNone(eski(bos))                  # parmak yokken bile bir "parmak" buluyordu
+        self.assertGreater(np.linalg.norm(eski(dolu)), 20.0)
+        self.assertIsNone(sise_bul.parmaklar(bos, self.yan, tcp, yaw, arka=arka))
+        r = sise_bul.parmaklar(dolu, self.yan, tcp, yaw, arka=arka)
+        self.assertIsNotNone(r, sise_bul.parmaklar.son_sebep)
+        self.assertLess(abs(r["orta"][0] - r["beklenen_orta"][0]), 1.5)   # kapanma yönü (yatay) doğru
+        self.assertLess(np.linalg.norm(np.subtract(r["orta"], r["beklenen_orta"])), 4.0)
+        # arka plan karesi yoksa şüphe: None ve sebep
+        self.assertIsNone(sise_bul.parmaklar(dolu, self.yan, tcp, yaw))
+        self.assertIn("arka plan", sise_bul.parmaklar.son_sebep)
+        # tek parmak görünüyorsa (öbürü kapalı/yok) aralık denetimi reddeder
+        c = np.r_[kavrama.kapanma_yonu(yaw), 0.0]
+        p2 = sise_bul.parmak_noktalari(tcp, yaw)[1]
+        u0, v0, u1, v1 = [int(round(x)) for x in sise_bul._parmak_kutusu_px(self.yan, p2, -c)]
+        for kes in (v0 - 15, (v0 + v1) // 2):           # öbür parmak tamamen yok / yalnız üst yarısı görünüyor
+            tek = dolu.copy()
+            tek[kes:v1 + 15, u0 - 20:u1 + 20] = arka[kes:v1 + 15, u0 - 20:u1 + 20]
+            self.assertIsNone(sise_bul.parmaklar(tek, self.yan, tcp, yaw, arka=arka))
 
 
 class DonguKarar(unittest.TestCase):
@@ -287,7 +337,7 @@ class Dokunus(unittest.TestCase):
         md.DOKUNUS_JSON = type(md.DOKUNUS_JSON)(os.path.join(tmp, "dokunus.json"))
         cfg = md.oku()
         g = gercek_masa(cfg)
-        kalem = np.array([12.0, -20.0])                       # yaw −90'da kalem ucu TCP'ye göre
+        kalem = np.array([20.0, -8.0])                        # bantlı kalem: yana ~20 mm kaçık olabilir
         kol = SahteKol()
         kol.konum = [0.0, -200.0, 200.0, 180.0, 0.0, -90.0]
         durum = {"yaw": -90.0}
@@ -299,13 +349,16 @@ class Dokunus(unittest.TestCase):
             return eski(**kw)
 
         kol.set_position = set_position
+        tutucu = []
+        kol.open_lite6_gripper = lambda *x, **k: tutucu.append("ac") or 0
+        kol.close_lite6_gripper = lambda *x, **k: tutucu.append("kapat") or 0
         hedefler = {}
         for ad in g["tahtalar"]:
             for i in cfg["dokunulacak_koseler"][ad]:
                 hedefler[(ad, i)] = md.kose_robot(g, ad, [i])[0, :2]
         kose_sirasi = [(ad, i) for ad, i, _, _, _ in mk.dokunus_plani(cfg)]
         sayac = {"n": 0}
-        cevaplar = iter(["e", "", "e"])
+        cevaplar = iter(["e"])                               # yalnız "kalem bantlı ve sıkı mı?"
         adim = {"v": 1.0}
 
         def giris(soru):
@@ -331,11 +384,70 @@ class Dokunus(unittest.TestCase):
         a = types.SimpleNamespace(kuru_atla=None)
         sonuc = mk.dokun(a, giris=giris, arm=kol, log=lambda *x: None)
         self.assertEqual(sonuc, 0)
+        self.assertEqual(tutucu, [])                          # bantlı kalem: tutucuya hiç komut yok
         d = json.loads(Path(md.DOKUNUS_JSON).read_text(encoding="utf-8"))
         self.assertEqual(len(d["dokunuslar"]), 8)
         self.assertLess(np.linalg.norm(np.asarray(d["kalem_kacikligi_yaw_eksi90"]) - kalem), 0.3)
         for x in d["dokunuslar"]:
             self.assertLess(np.linalg.norm(np.asarray(x["xy"]) - hedefler[(x["tahta"], x["id"])]), 0.3)
+
+
+    def test_carpismada_durur_tekrar_etmez(self):
+        """Kalem masaya bastırınca (hata 31) dokunuş durur; hareket kendiliğinden tekrarlanmaz."""
+        import beher_tasi as bt
+        import kayit
+        import masa_kalibre as mk
+        from sahte_kol import SahteKol
+        bt.log = lambda *a: None
+        tmp = tempfile.mkdtemp()
+        kayit.KOSU_KLASORU = tmp
+        md.DOKUNUS_JSON = type(md.DOKUNUS_JSON)(os.path.join(tmp, "dokunus.json"))
+        kol = SahteKol()
+        kol.konum = [0.0, -200.0, 200.0, 180.0, 0.0, -90.0]
+        eski = kol.set_position
+        gercek_komut = []
+
+        def set_position(**kw):
+            if kol._only_check_type:
+                return eski(**kw)
+            gercek_komut.append(kw.get("z"))
+            if kw.get("z") is not None and kw["z"] < 60.0:   # 60 mm altına inişte kalem masaya değdi
+                kol.error_code = 31
+                return 31
+            return eski(**kw)
+
+        kol.set_position = set_position
+        cevaplar = iter(["e"])
+
+        def giris(soru):
+            if not soru.startswith("  [x="):
+                return next(cevaplar)
+            return "z-"
+
+        a = types.SimpleNamespace(kuru_atla=None)
+        sonuc = mk.dokun(a, giris=giris, arm=kol, log=lambda *x: None)
+        self.assertEqual(sonuc, 6)
+        self.assertEqual(sum(1 for z in gercek_komut if z is not None and z < 60.0), 1)
+        self.assertFalse(Path(md.DOKUNUS_JSON).exists())
+
+
+class YawIsareti(unittest.TestCase):
+    def test_kayit_olmadan_dogrulanmamis(self):
+        import yaw_denetle
+        tmp = tempfile.mkdtemp()
+        eski = kavrama.YAW_ISARETI_JSON
+        try:
+            kavrama.YAW_ISARETI_JSON = Path(tmp) / "yaw_isareti.json"
+            self.assertIsNone(kavrama.yaw_dogrulamasi())
+            yaw_denetle.kaydet(-1, "test", yol=kavrama.YAW_ISARETI_JSON)
+            self.assertEqual(kavrama.yaw_dogrulamasi()["isaret"], -1)
+            kavrama.YAW_ISARETI_JSON.write_text('{"dogrulandi": false, "isaret": 1}', encoding="utf-8")
+            self.assertIsNone(kavrama.yaw_dogrulamasi())
+        finally:
+            kavrama.YAW_ISARETI_JSON = eski
+
+    def test_depoda_kayit_yok(self):
+        self.assertFalse(kavrama.YAW_ISARETI_JSON.exists())
 
 
 if __name__ == "__main__":
