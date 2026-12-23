@@ -410,7 +410,7 @@ class Dokunus(unittest.TestCase):
         kol.close_lite6_gripper = lambda *x, **k: tutucu.append("kapat") or 0
         hedefler = {}
         for ad in g["tahtalar"]:
-            for i in cfg["dokunulacak_koseler"][ad]:
+            for i in mk.DOKUNULACAK[ad]:
                 hedefler[(ad, i)] = md.kose_robot(g, ad, [i])[0, :2]
         kose_sirasi = [(ad, i) for ad, i, _, _, _ in mk.dokunus_plani(cfg)]
         sayac = {"n": 0}
@@ -447,6 +447,37 @@ class Dokunus(unittest.TestCase):
         for x in d["dokunuslar"]:
             self.assertLess(np.linalg.norm(np.asarray(x["xy"]) - hedefler[(x["tahta"], x["id"])]), 0.3)
 
+
+    def test_bilek_donusu_sinirda_kalir(self):
+        """Hicbir gecis 180 derece degil; J6 = J1 - yaw siniri asmaz ve koseler tekillikten uzak."""
+        import math
+        import beher_tasi as bt
+        import kayit
+        import masa_kalibre as mk
+        from sahte_kol import SahteKol
+        bt.log = lambda *a: None
+        kayit.KOSU_KLASORU = tempfile.mkdtemp()
+        kol = SahteKol()
+        kol.konum = [0.0, -200.0, 200.0, 180.0, 0.0, 0.0]
+        poz, eski = [], kol.set_position
+
+        def set_position(**kw):
+            if kol._only_check_type:
+                poz.append((kw["x"], kw["y"], kw["yaw"]))
+            return eski(**kw)
+
+        kol.set_position = set_position
+        mk.dokun(types.SimpleNamespace(kuru_atla=None), giris=lambda s: "h", arm=kol, log=lambda *x: None)
+        self.assertEqual(len(poz), 1 + 16 * 4)
+        yon, onceki = 0.0, 0.0
+        for x, y, yaw in poz:
+            fark = (yaw - onceki + 180.0) % 360.0 - 180.0
+            self.assertLess(abs(fark), 135.0)
+            yon, onceki = yon + fark, yaw
+            self.assertLess(abs(math.degrees(math.atan2(y, x)) - yon), 330.0)
+        for x, y, _ in poz[1:]:
+            self.assertGreater(math.hypot(x, y), 262.0)
+            self.assertLess(math.hypot(x, y), 360.0)
 
     def test_carpismada_durur_tekrar_etmez(self):
         """Kalem masaya bastırınca (hata 31) dokunuş durur; hareket kendiliğinden tekrarlanmaz."""

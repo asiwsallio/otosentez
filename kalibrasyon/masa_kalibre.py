@@ -59,6 +59,12 @@ INIS_HIZI = 10.0
 EL_HIZI = 5.0              # klavyeyle adım
 ILK_KUTU_MM = 50.0         # ilk köşede kalem kaçıklığı bilinmiyor: TCP köşeden en fazla bu kadar uzaklaşır
 KUTU_MM = 20.0             # kaçıklık bilinince
+ARA_YAW = 0.0              # -90 ile +90 arasi donus hep buradan gecer: tam 180 derecede yon belirsiz,
+                           # robot hep ayni yone donup J6 sinirini asiyordu (23 Aralik, check=23)
+KURU_DOKUNUS_Z = 20.0      # kuru calistirmada denenen dokunus yuksekligi
+# Dokunulacak koseler (JSON'daki listenin yerine): tabandan 265-355 mm. Daha yakinda (r ~ 190-210) dokunus
+# yuksekliginde onkol dikeye gelir, J5 sifirdan gecer (bilek tekilligi) ve J4/J6 bir anda 150 derece doner.
+DOKUNULACAK = {"SAG": [18, 29, 32, 41], "SOL": [23, 32, 40, 48]}
 KALEM_TUTARLILIK_MM = 1.5  # köşeler arasında kalem kaçıklığı bundan fazla değişirse kalem oynamıştır
 
 
@@ -178,7 +184,7 @@ def dokunus_plani(cfg, kacik=None, yaw_ref=YAWLAR[0]):
     """[(tahta, id, köşe xy, yaw, TCP'nin gideceği xy)]. kacik: kalem ucunun yaw_ref'teki TCP'ye göre yeri (xy)."""
     plan = []
     for ad in cfg["tahtalar"]:
-        for i in cfg["dokunulacak_koseler"][ad]:
+        for i in DOKUNULACAK[ad]:
             k = md.kose_robot(cfg, ad, [i])[0, :2]
             for yaw in YAWLAR:
                 tcp = k if kacik is None else k - _dondur(kacik, yaw - yaw_ref)
@@ -263,8 +269,9 @@ def dokun(a, giris=input, arm=None, log=print):
         # kuru çalıştırma: köşelerin üstü (iki yaw) ve kalem ucu ~4 cm aşağıdaysa dokunuş yüksekliği
         duraklar = [("kalk", "kalk", (p[0], p[1]), max(p[2], GUVENLI_Z), GECIS_HIZI, None)]
         for ad, i, k, yaw, tcp in plan:
+            duraklar.append(("ara", "{} {} ara donus".format(ad, i), tuple(k), GUVENLI_Z, GECIS_HIZI, None, ARA_YAW))
             duraklar.append(("ust", "{} {} ustu yaw {:.0f}".format(ad, i, yaw), tuple(k), GUVENLI_Z, GECIS_HIZI, None, yaw))
-            duraklar.append(("alcak", "{} {} alcak yaw {:.0f}".format(ad, i, yaw), tuple(k), 40.0, INIS_HIZI, None, yaw))
+            duraklar.append(("alcak", "{} {} alcak yaw {:.0f}".format(ad, i, yaw), tuple(k), KURU_DOKUNUS_Z, INIS_HIZI, None, yaw))
             duraklar.append(("ust", "{} {} ustu yaw {:.0f}".format(ad, i, yaw), tuple(k), GUVENLI_Z, GECIS_HIZI, None, yaw))
         if not t.guvenli_kontrol(duraklar, kuru_atla=a.kuru_atla):
             log("Ön kontrol geçmedi, kol hareket etmedi.")
@@ -287,6 +294,8 @@ def dokun(a, giris=input, arm=None, log=print):
             ad, i, k, yaw, tcp = sira[j]
             kutu = ILK_KUTU_MM if kacik is None else KUTU_MM
             log("\n{} daması, köşe {} @ ({:.1f}, {:.1f}), bilek yaw {:.0f}".format(ad, i, k[0], k[1], yaw))
+            if not t.move("ara donus", tuple(tcp), GUVENLI_Z, GECIS_HIZI, ARA_YAW):
+                return 5
             if not t.move("kose ustu", tuple(tcp), GUVENLI_Z, GECIS_HIZI, yaw):
                 return 5
             z_bas = GUVENLI_Z if z_dokunus is None else z_dokunus + 8.0
