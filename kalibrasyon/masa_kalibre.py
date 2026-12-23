@@ -62,12 +62,44 @@ KUTU_MM = 20.0             # kaçıklık bilinince
 KALEM_TUTARLILIK_MM = 1.5  # köşeler arasında kalem kaçıklığı bundan fazla değişirse kalem oynamıştır
 
 
+# Her kamerada her damadan en az bu kadar köşe görülmeli; yoksa hiçbir şey yazılmaz.
+# (23 Aralık gerçek karede yan kamera SAĞ'da 31, SOL'da 54 köşe görüyordu.)
+EN_AZ_KOSE_TAHTA = {"ust": 20, "yan": 12}
+KAMERA_ADI = {"ust": "üst (RealSense)", "yan": "yan (A4tech)"}
+
+
+def _kare_yok(img):
+    return img is None or getattr(img, "size", 0) == 0
+
+
+def eksikler(tespit, cfg, kareler=None):
+    """Kalibrasyonu yazmayı engelleyen eksikler: görüntü vermeyen kamera, az köşeli dama. [str]"""
+    out = []
+    for kam in ("ust", "yan"):
+        if kareler is not None and _kare_yok(kareler.get(kam)):
+            out.append("{} kameradan görüntü gelmedi (kablo takılı mı, kamerayı başka bir program tutuyor mu?)".format(
+                KAMERA_ADI[kam]))
+            continue
+        for ad in cfg["tahtalar"]:
+            n = len((tespit.get(kam) or {}).get(ad) or [])
+            if n < EN_AZ_KOSE_TAHTA[kam]:
+                out.append("{} kamerada {} damasında {} köşe görüldü (en az {}): dama örtülü, karanlık ya da "
+                           "görüntünün dışında olabilir".format(KAMERA_ADI[kam], ad, n, EN_AZ_KOSE_TAHTA[kam]))
+    return out
+
+
+def _eksik_bildir(eks):
+    for e in eks:
+        print("EKSİK:", e)
+    print("Hiçbir kalibrasyon dosyası yazılmadı.")
+
+
 # --- tara ---------------------------------------------------------------------
 def tespit_et(kareler, cfg):
     out, sorunlar = {}, []
     for kam in ("ust", "yan"):
         img = kareler.get(kam)
-        if img is None:
+        if _kare_yok(img):
             sorunlar.append("{} kameradan görüntü yok".format(kam))
             out[kam] = {ad: [] for ad in cfg["tahtalar"]}
             continue
@@ -93,18 +125,32 @@ def tara(a):
     print("Köşeler:", tespit_ozeti(tespit, cfg))
     for s in sorunlar:
         print("SORUN:", s)
+    eks = eksikler(tespit, cfg, kareler)
     os.makedirs(TARAMA_KLASORU, exist_ok=True)
-    kayit = {"tarih": time.strftime("%Y-%m-%d %H:%M:%S"), "kareler": yollar, "tespit": tespit, "sorunlar": sorunlar}
-    for p in (klasor / "tarama.json", SON_TARAMA):
+    kayit = {"tarih": time.strftime("%Y-%m-%d %H:%M:%S"), "kareler": yollar, "tespit": tespit, "sorunlar": sorunlar,
+             "eksikler": eks}
+    # bu taramanın kendi klasörüne her zaman yazılır; son_tarama.json yalnız eksiksiz taramayla değişir
+    hedefler = [klasor / "tarama.json"] + ([] if eks else [SON_TARAMA])
+    for p in hedefler:
         os.makedirs(p.parent, exist_ok=True)
         p.write_text(json.dumps(kayit, ensure_ascii=False), encoding="utf-8")
     if any("iki kez" in s for s in sorunlar):
         print("Aynı işaret iki kez görüldü: fazladan damayı kaldırıp yeniden tarayın.")
+    if eks:
+        _eksik_bildir(eks)
+        print("son_tarama.json değiştirilmedi (eski tarama duruyor).")
         return 2
     ust, yan, _ = km.yukle()
-    c = md.Cozucu(cfg, tespit, geo.Kamera.ust_kamera_json(), yan)
+    ref = km.ust_referansi()
+    c = md.Cozucu(cfg, tespit, geo.Kamera.ust_kamera_json(), yan, referans=ref)
     r = c.coz()
-    print("Kabaca çözüm (üst kamera eski kalibrasyona bağlı, yalnızca dokunuş için ilk tahmin):")
+    print("Kabaca çözüm (15 Aralık masa noktasına bağlı, yalnızca dokunuş için ilk tahmin):")
+    if ref:
+        u, _ = c.kameralar()
+        print("  15 Aralık noktası: piksel ({:.1f}, {:.1f}) -> {:.2f} px uzakta".format(
+            *ref["piksel"], float(np.linalg.norm(u.izdusum(np.asarray(ref["robot_mm"], float)) - ref["piksel"]))))
+    else:
+        print("  UYARI: kalibrasyon.json'da 'referans' yok; üst kameranın eski pozuna bağlandı.")
     for k, v in r["kameralar"].items():
         print("  {} kamera: {} köşe, hata {:.2f} px (en büyük {:.2f})".format(k, v["kose"], v["rms_px"] or 0, v["max_px"] or 0))
     for ad, t in r["tahtalar"].items():
@@ -340,6 +386,11 @@ def coz(a):
         print("Önce: python kalibrasyon/masa_kalibre.py tara")
         return 2
     tarama = json.loads(Path(a.tarama or SON_TARAMA).read_text(encoding="utf-8"))
+    eks = eksikler(tarama["tespit"], cfg)
+    if eks:
+        print("Tarama ({}) eksik:".format(tarama.get("tarih")))
+        _eksik_bildir(eks)
+        return 2
     if not md.DOKUNUS_JSON.exists():
         print("Dokunuş kaydı yok: önce 'dokun --calistir'.")
         return 2
@@ -383,6 +434,10 @@ def yenile(a):
     print("Köşeler:", tespit_ozeti(tespit, cfg))
     for s in sorunlar:
         print("SORUN:", s)
+    eks = eksikler(tespit, cfg, kareler)
+    if eks:
+        _eksik_bildir(eks)
+        return 2
     c = md.Cozucu(cfg, tespit, ust0, yan0, sabit_tahtalar=True, yan_ic_sabit=True)
     r = c.coz()
     _rapor_yaz(r)
@@ -401,7 +456,11 @@ def yenile(a):
 
 
 def denetim(kareler, cfg=None):
-    """Şu anki kalibrasyonla köşelerin piksel hatası: {kamera: rms_px} ve sorunlar."""
+    """Şu anki kalibrasyonla köşelerin piksel hatası: {kamera: rms_px, kose, eksikler} ve sorunlar.
+
+    Eksik (görüntü vermeyen kamera, az köşeli dama) her zaman denetimi geçmez sayılmalı:
+    sonuc["eksikler"] boş değilse kullanmayın.
+    """
     cfg = cfg or md.oku()
     ust, yan, kaynak = km.yukle()
     tespit, sorunlar = tespit_et(kareler, cfg)
@@ -415,6 +474,7 @@ def denetim(kareler, cfg=None):
                 e.append(np.linalg.norm(k.izdusum(P) - v[:, 1:], axis=1))
         e = np.concatenate(e) if e else np.zeros(0)
         sonuc[kam] = {"kose": int(len(e)), "rms_px": float(np.sqrt((e ** 2).mean())) if len(e) else None}
+    sonuc["eksikler"] = eksikler(tespit, cfg, kareler)
     return sonuc, sorunlar, kaynak
 
 
@@ -422,7 +482,10 @@ def denetle(a):
     kareler = km.kareler(a.goruntu)
     sonuc, sorunlar, kaynak = denetim(kareler)
     print("Kalibrasyon:", kaynak)
-    kotu = False
+    eks = sonuc.pop("eksikler")
+    for e in eks:
+        print("EKSİK:", e)
+    kotu = bool(eks)
     for kam, s in sonuc.items():
         if s["rms_px"] is None:
             print("  {} kamera: köşe bulunamadı".format(kam))

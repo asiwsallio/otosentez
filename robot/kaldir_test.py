@@ -51,17 +51,10 @@ TASIMA_IVME = 100.0       # mm/s2; nesne kapaktan sarkiyor, sallanmasin
 def yan_foto(etiket):
     """Sadece yan kamera; kol yukteyken bekleme suresini kisa tutmak icin."""
     os.makedirs(adim.KAYIT, exist_ok=True)
-    cap = cv2.VideoCapture(adim.YAN_KAMERA, cv2.CAP_DSHOW)
-    if not cap.isOpened():
-        bt.log("yan kamera acilamadi")
-        return None, None
-    cap.set(cv2.CAP_PROP_FRAME_WIDTH, 1920)
-    cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 1080)
-    for _ in range(8):
-        cap.read()
-    ok, f = cap.read()
-    cap.release()
-    if not ok:
+    import kameralar as km
+    f = km.yan_kare(isinma=8, log=bt.log)
+    if f is None:
+        bt.log("yan kamera bulunamadi")
         return None, None
     p = os.path.join(adim.KAYIT, "{}_{}_yan.png".format(time.strftime("%H%M%S"), etiket))
     cv2.imwrite(p, f)

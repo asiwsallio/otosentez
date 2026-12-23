@@ -137,6 +137,13 @@ def damalari_bul(goruntu, cfg):
 
 
 # --- izdüşüm ve çözüm -------------------------------------------------------
+# dokunuşsuz ilk tahminde üst kameranın bağlandığı öncüller
+REF_SIGMA_MM = 1.0          # referans masa noktası
+REF_DIKEY_RAD = 0.01        # düşey eksen etrafında dönme
+REF_EGIM_RAD = 0.02         # eğim
+REF_YUKSEKLIK_MM = 20.0     # kamera yüksekliği
+
+
 def _rodrigues(r):
     th = np.linalg.norm(r)
     if th < 1e-12:
@@ -175,9 +182,17 @@ class Cozucu:
     sabit_tahtalar=True: damaların yeri ve kare ölçüsü cfg'den sabit (yenile); yalnız pozlar çözülür.
     """
 
-    def __init__(self, cfg, tespitler, ust0, yan0, dokunuslar=None, sabit_tahtalar=False, yan_ic_sabit=False):
+    def __init__(self, cfg, tespitler, ust0, yan0, dokunuslar=None, sabit_tahtalar=False, yan_ic_sabit=False,
+                 referans=None):
+        """referans: {"piksel": [u, v], "robot_mm": [x, y, z]}: üst kamerada bilinen bir masa noktası
+        (15 Aralık ölçümü, kalibrasyon.json "referans"). Dokunuş yokken robot çerçevesi buna bağlanır."""
         self.cfg, self.tespit = cfg, tespitler
         self.ust0, self.yan0 = ust0, yan0
+        self.referans = referans
+        if referans is not None:
+            P = np.asarray(referans["robot_mm"], float)
+            derinlik = float((P - ust0.merkez) @ ust0.bakis)
+            self._ref_sigma_px = REF_SIGMA_MM * ust0.fx / derinlik      # 1 mm masada kaç piksel
         self.dokunus = dokunuslar or []
         self.sabit_tahtalar, self.yan_ic_sabit = sabit_tahtalar, yan_ic_sabit
         self.adlar = list(cfg["tahtalar"])
@@ -247,9 +262,18 @@ class Cozucu:
             s = km.get("belirsizlik_mm", 0.1)
             r.append([(p["sx"] - km["x"]) / s, (p["sy"] - km["y"]) / s])
         if not self.dokunus and not self.sabit_tahtalar:
-            # dokunuş yok: robot çerçevesi üst kameranın eski pozuna bağlanır (yalnız ilk tahmin için)
-            r.append((p["ust_rv"] - _log(self.ust0.T[:3, :3])) / 0.002)
-            r.append((p["ust_C"] - self.ust0.merkez) / 2.0)
+            # Dokunuş yok (yalnız ilk tahmin): robot çerçevesi 15 Aralık'ta ölçülen masa noktasına bağlanır.
+            # Kameranın merkezini ve yönünü sıkıca eski pozda tutmak, köşelerin düzelttiği 0,6-1,2°'lik eğimle
+            # masa noktalarını ~10 mm kaydırıyordu.
+            if self.referans is not None:
+                P = np.asarray(self.referans["robot_mm"], float)[None, :]
+                r.append((self._izd(p, "ust", P)[0] - np.asarray(self.referans["piksel"], float)) / self._ref_sigma_px)
+                w = _log(_rodrigues(p["ust_rv"]) @ self.ust0.T[:3, :3].T)    # robot çerçevesinde dönme farkı
+                r.append([w[0] / REF_EGIM_RAD, w[1] / REF_EGIM_RAD, w[2] / REF_DIKEY_RAD])
+                r.append([(p["ust_C"][2] - self.ust0.merkez[2]) / REF_YUKSEKLIK_MM])
+            else:
+                r.append((p["ust_rv"] - _log(self.ust0.T[:3, :3])) / 0.002)
+                r.append((p["ust_C"] - self.ust0.merkez) / 2.0)
         r.append([(p["yan_f"] - 1450.0) / 300.0, p["yan_k1"] / 0.3])
         if ayri:
             return ayr, dok

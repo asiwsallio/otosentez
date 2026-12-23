@@ -88,6 +88,33 @@ class MasaKalibrasyonHesap(unittest.TestCase):
         self.assertTrue(1380 < y["f_px"] < 1480)
         self.assertAlmostEqual(y["asagi_egim_deg"], 26.8, delta=0.6)
 
+    def test_gercek_koselerle_referansa_bagli(self):
+        """Dokunuşsuz ilk tahmin 15 Aralık masa noktasına bağlı: nokta 1,5 mm, damalar eski masa yerlerinden 4 mm içinde.
+
+        Eski öncül (üst kamera merkezi 2 mm, yönü 0,002 rad sabit) damaları ~10 mm kaydırıyordu.
+        """
+        import kameralar as km
+        cfg = md.oku()
+        K = json.loads(Path(GERCEK_KOSELER).read_text(encoding="utf-8"))
+        t = {"ust": {"SAG": K["UST SAG"], "SOL": K["UST SOL"]}, "yan": {"SAG": K["YAN SAG"], "SOL": K["YAN SOL"]}}
+        ref = km.ust_referansi()
+        self.assertIsNotNone(ref)
+        c = md.Cozucu(cfg, t, geo.Kamera.ust_kamera_json(), yk.tahmin(), referans=ref)
+        r = c.coz()
+        self.assertEqual(r["sorunlar"], [])
+        self.assertLess(r["kameralar"]["ust"]["rms_px"], 0.4)
+        u, _ = c.kameralar()
+        o, d = u.isin(*ref["piksel"])
+        P = o + d * (ref["robot_mm"][2] - o[2]) / d[2]
+        self.assertLess(np.linalg.norm(P[:2] - ref["robot_mm"][:2]), 1.5)
+        eski_masa = {"SAG": (-84.2, -297.9), "SOL": (210.1, -295.1)}     # 16:44 köşeleri, eski kalibrasyonla masada
+        for ad, m in eski_masa.items():
+            self.assertLess(np.linalg.norm(np.subtract(r["tahtalar"][ad]["merkez"], m)), 4.0, ad)
+        # eski öncül bu veride 4 mm'yi aşıyordu
+        r0 = md.Cozucu(cfg, t, geo.Kamera.ust_kamera_json(), yk.tahmin()).coz()
+        self.assertGreater(max(np.linalg.norm(np.subtract(r0["tahtalar"][ad]["merkez"], m))
+                               for ad, m in eski_masa.items()), 8.0)
+
     def test_dokunuslu_ortak_cozum_dogru(self):
         """Sentetik sahne: kare ölçüsü, damaların yeri ve iki kamera birlikte; kapak hizasında %95 hata < 1 mm."""
         cfg = md.oku()
@@ -285,7 +312,7 @@ class DonguKarar(unittest.TestCase):
 class DonguSahteDunya(unittest.TestCase):
     """Sahte kol + sentetik kameralarla tam deneme (her biri ~20 s)."""
 
-    def _dene(self, kacik, parmak=True):
+    def _dene(self, kacik, parmak=True, yan_yok=None):
         import beher_tasi as bt
         import deneme_dongusu as dd
         import etiket
@@ -301,8 +328,22 @@ class DonguSahteDunya(unittest.TestCase):
         t.init()
         t.yuk_izni = "test"
         a = types.SimpleNamespace(kaldir=True, kg=0.27, tip=1, kuru_atla=None, yuk_asimi_izni="test")
+        kare_al, yan_kare_al = w.kareler, w.yan_kare
+        if yan_yok == "once":
+            kare_al = lambda: dict(w.kareler(), yan=None)          # noqa: E731
+        if yan_yok == "yaklasma":
+            yan_kare_al = lambda: None                              # noqa: E731
+        w.gercek_hareket = 0
+        eski_set = w.set_position
+
+        def say(**kw):
+            if not w._only_check_type:
+                w.gercek_hareket += 1
+            return eski_set(**kw)
+
+        w.set_position = say
         de = dd.Deneyici(t, w, ust, yan, etiket.katalog_oku(), a, ((0.0, -160.0), 230.0, -90.0),
-                         kare_al=w.kareler, yan_kare_al=w.yan_kare, log=lambda *x: None)
+                         kare_al=kare_al, yan_kare_al=yan_kare_al, log=lambda *x: None)
         r = de.tek({"dx": kacik[0], "dy": kacik[1], "dz": 0.0})
         kayitlar = [os.path.join(dp, f) for dp, _, fs in os.walk(tmp) for f in fs if f == "deneme.json"]
         self.assertEqual(len(kayitlar), 1)
@@ -317,6 +358,21 @@ class DonguSahteDunya(unittest.TestCase):
             self.assertIn(an, k["goruntuler"])
         self.assertFalse(w.tutuyor)
         self.assertEqual(w.tutucu[-1], "ac")
+
+    def test_kamera_yoksa_kol_hareket_etmez(self):
+        r, k, w = self._dene((0.0, 0.0), yan_yok="once")
+        self.assertEqual(r[0], "dur")
+        self.assertEqual(k["sonuc"]["etiket"], "iptal")
+        self.assertIn("görüntü gelmedi", json.dumps(k, ensure_ascii=False))
+        self.assertEqual(w.gercek_hareket, 0)
+
+    def test_yaklasmada_kamera_giderse_park_yerine_doner(self):
+        r, k, w = self._dene((0.0, 0.0), yan_yok="yaklasma")
+        self.assertEqual(r[0], "dur")
+        self.assertEqual(k["sonuc"]["etiket"], "iptal")
+        self.assertIn("yan kameradan görüntü gelmedi", json.dumps(k, ensure_ascii=False))
+        self.assertNotIn("kapat", w.tutucu)
+        self.assertLess(np.linalg.norm(np.array(w.konum[:3]) - [0.0, -160.0, 230.0]), 1.0)
 
     def test_parmak_gorunmezse_iska_ve_sebep(self):
         r, k, w = self._dene((3.0, -2.5), parmak=False)
@@ -448,6 +504,159 @@ class YawIsareti(unittest.TestCase):
 
     def test_depoda_kayit_yok(self):
         self.assertFalse(kavrama.YAW_ISARETI_JSON.exists())
+
+
+
+@unittest.skipUnless(CV2, "opencv yok")
+class EksikKare(unittest.TestCase):
+    """Kamera görüntü vermezse ya da bir dama az köşeliyse hiçbir kalibrasyon dosyası yazılmaz."""
+
+    @classmethod
+    def setUpClass(cls):
+        import sentetik as sn
+        cls.cfg = md.oku()
+        cls.ust, cls.yan = kameralar_gercek()          # damalar tam kayıtlı yerinde: denetim geçmeli
+        cls.k_ust = sn.isle(cls.ust, cls.cfg)
+        cls.k_yan = sn.isle(cls.yan, cls.cfg)
+        cls.g = cls.cfg
+
+    def setUp(self):
+        import kameralar as km
+        import masa_kalibre as mk
+        self.mk, self.km = mk, km
+        self.tmp = Path(tempfile.mkdtemp())
+        self._eski = (mk.SON_TARAMA, mk.TARAMA_KLASORU, md.yaz, mk._yaz_iki_kamera, km.kareler, md.oku, km.yukle)
+        mk.TARAMA_KLASORU = self.tmp / "tarama"
+        mk.SON_TARAMA = mk.TARAMA_KLASORU / "son_tarama.json"
+        mk.TARAMA_KLASORU.mkdir()
+        mk.SON_TARAMA.write_text('{"eski": true}', encoding="utf-8")
+        self.yazilan = []
+        md.yaz = lambda *a, **k: self.yazilan.append("masa_damalari.json")
+        mk._yaz_iki_kamera = lambda *a, **k: self.yazilan.append("iki_kamera.json")
+        self.kare = {}
+        km.kareler = lambda *a, **k: dict(self.kare)
+
+    def tearDown(self):
+        (self.mk.SON_TARAMA, self.mk.TARAMA_KLASORU, md.yaz, self.mk._yaz_iki_kamera, self.km.kareler,
+         md.oku, self.km.yukle) = self._eski
+
+    def _ns(self, **k):
+        d = dict(goruntu=None, guncelle=True, tarama=None)
+        d.update(k)
+        return types.SimpleNamespace(**d)
+
+    def _ortulu(self, img, kam, ad):
+        """Bir damanın üstünü gri boyar (dama yokmuş gibi)."""
+        k = self.ust if kam == "ust" else self.yan
+        uv = k.izdusum(md.kose_robot(self.g, ad, list(range(md.kose_sayisi(self.cfg))))).astype(int)
+        x0, y0 = np.maximum(uv.min(0) - 60, 0)
+        x1, y1 = uv.max(0) + 60
+        out = img.copy()
+        out[y0:y1, x0:x1] = 128
+        return out
+
+    def test_tara_kamera_yok(self):
+        for kare, beklenen in (({"ust": None, "yan": None}, ["üst", "yan"]),
+                               ({"ust": self.k_ust, "yan": None}, ["yan"]),
+                               ({"ust": np.zeros((0, 0, 3), np.uint8), "yan": self.k_yan}, ["üst"])):
+            self.kare = kare
+            self.assertEqual(self.mk.tara(self._ns()), 2)
+            self.assertEqual(self.yazilan, [])
+            self.assertEqual(self.mk.SON_TARAMA.read_text(encoding="utf-8"), '{"eski": true}')
+            eks = self.mk.eksikler(self.mk.tespit_et(kare, self.cfg)[0], self.cfg, kare)
+            for b in beklenen:
+                self.assertTrue(any(e.startswith(b) and "görüntü gelmedi" in e for e in eks), eks)
+
+    def test_tara_dama_ortulu(self):
+        self.kare = {"ust": self.k_ust, "yan": self._ortulu(self.k_yan, "yan", "SOL")}
+        self.assertEqual(self.mk.tara(self._ns()), 2)
+        self.assertEqual(self.yazilan, [])
+        eks = self.mk.eksikler(self.mk.tespit_et(self.kare, self.cfg)[0], self.cfg, self.kare)
+        self.assertEqual(len(eks), 1)
+        self.assertIn("yan", eks[0]); self.assertIn("SOL", eks[0])
+        # eksiksiz taramada son_tarama.json yenilenir
+        self.kare = {"ust": self.k_ust, "yan": self.k_yan}
+        self.assertEqual(self.mk.tara(self._ns(guncelle=False)), 0)
+        self.assertIn("tespit", json.loads(self.mk.SON_TARAMA.read_text(encoding="utf-8")))
+
+    def test_coz_bos_tarama(self):
+        self.mk.SON_TARAMA.write_text(json.dumps({"tarih": "x", "tespit": {"ust": {"SAG": [], "SOL": []},
+                                                                           "yan": {"SAG": [], "SOL": []}}}),
+                                      encoding="utf-8")
+        self.assertEqual(self.mk.coz(self._ns()), 2)
+        self.assertEqual(self.yazilan, [])
+
+    def test_yenile_ve_denetle_kamera_yok(self):
+        cfg = dict(self.cfg, dokunuslarla_cozuldu=True)
+        md.oku = lambda *a, **k: cfg
+        self.km.yukle = lambda: (self.ust, self.yan, "iki_kamera.json (test)")
+        for kare in ({"ust": self.k_ust, "yan": None}, {"ust": self._ortulu(self.k_ust, "ust", "SAG"), "yan": self.k_yan}):
+            self.kare = kare
+            self.assertEqual(self.mk.yenile(self._ns()), 2)
+            self.assertEqual(self.yazilan, [])
+            self.assertEqual(self.mk.denetle(self._ns()), 3)
+        self.kare = {"ust": self.k_ust, "yan": self.k_yan}
+        self.assertEqual(self.mk.denetle(self._ns()), 0)
+
+    def test_deneme_kalibrasyon_denetimi_kamera_yok(self):
+        import deneme_dongusu as dd
+        self.km.yukle = lambda: (self.ust, self.yan, "iki_kamera.json (test)")
+        iyi, satir = dd.kalibrasyon_denetimi({"ust": self.k_ust, "yan": None}, False)
+        self.assertFalse(iyi)
+        self.assertTrue(any("EKSİK" in s and "yan" in s for s in satir))
+        iyi, _ = dd.kalibrasyon_denetimi({"ust": self.k_ust, "yan": self.k_yan}, False)
+        self.assertTrue(iyi)
+
+
+
+@unittest.skipUnless(CV2, "opencv yok")
+class YanKameraSecimi(unittest.TestCase):
+    """Yan kamera DirectShow sırasıyla değil, damaları beklenen yerde görmesiyle seçilir."""
+
+    @classmethod
+    def setUpClass(cls):
+        import sentetik as sn
+        cls.cfg = md.oku()
+        ust, yan = kameralar_gercek()
+        cls.k_ust = sn.isle(ust, cls.cfg)
+        cls.k_yan = sn.isle(yan, cls.cfg)
+
+    def setUp(self):
+        import kameralar as km
+        self.km = km
+        km._yan_secilen.update(sira=None, boyut=None)
+
+    def tearDown(self):
+        self.km._yan_secilen.update(sira=None, boyut=None)
+
+    def test_realsense_karesi_yan_sayilmaz(self):
+        ok, msg = self.km.yan_dogrula(self.k_ust)
+        self.assertFalse(ok)
+        self.assertIn("beklenen yerde değil", msg)
+        self.assertTrue(self.km.yan_dogrula(self.k_yan)[0])
+        self.assertFalse(self.km.yan_dogrula(np.full_like(self.k_yan, 128))[0])     # damasız / başka kamera
+
+    def test_sira_degisince_dogru_kamera(self):
+        # RealSense çıkarılmış: A4tech sıra 0'da, sıra 1 yok
+        kameralar = {0: self.k_yan}
+        acilan = []
+        ac = lambda sira, isinma: acilan.append(sira) or kameralar.get(sira)      # noqa: E731
+        f = self.km.yan_kare(ac=ac, log=lambda *a: None)
+        self.assertIs(f, self.k_yan)
+        self.assertEqual(self.km._yan_secilen["sira"], 0)
+        # RealSense sıra 1'de RGB veriyor, A4tech sıra 2'de: RealSense karesi kullanılmaz
+        self.km._yan_secilen.update(sira=None, boyut=None)
+        kameralar = {0: None, 1: self.k_ust, 2: self.k_yan}
+        f = self.km.yan_kare(ac=lambda s, i: kameralar.get(s), log=lambda *a: None)
+        self.assertIs(f, self.k_yan)
+        self.assertEqual(self.km._yan_secilen["sira"], 2)
+
+    def test_yan_kamera_yoksa_none_ve_sebep(self):
+        satirlar = []
+        kameralar = {0: self.k_ust}
+        f = self.km.yan_kare(ac=lambda s, i: kameralar.get(s), log=lambda *a: satirlar.append(" ".join(map(str, a))))
+        self.assertIsNone(f)
+        self.assertTrue(any("YAN KAMERA BULUNAMADI" in x and "sıra 0" in x for x in satirlar))
 
 
 if __name__ == "__main__":

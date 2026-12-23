@@ -299,6 +299,12 @@ Tutucuya takılı tahta yöntemi bırakıldı (bağlantı tanımı tahtayı tutu
 
 **Kabul sınırları (aşılırsa kalibrasyon yazılmaz):** üst kamera ≤ 1,0 px, yan ≤ 1,5 px; dokunuşlar damalarla rms ≤ 1,5 mm, en büyük ≤ 3 mm; kare ölçüsü cetvelden ≤ %2 farklı; üstte ≥ 40, yanda ≥ 30 köşe.
 
+**Eksik tarama:** bir kamera görüntü vermezse ya da bir damada üst kamerada 20'den, yan kamerada 12'den az köşe görülürse `tara`, `coz`, `yenile` ve `denetle` hangi kamera ya da dama olduğunu söyleyip sıfırdan farklı kodla çıkar; `masa_damalari.json`, `iki_kamera.json` yazılmaz, `son_tarama.json` eskisi gibi kalır. `deneme_dongusu` da kamera görüntüsü yoksa kolu oynatmadan durur; yaklaşmada yan kamera giderse kavramadan park yerine döner.
+
+**Dokunuşsuz ilk tahmin:** `tara` damaların yerini 15 Aralık'ta ölçülen masa noktasına bağlar (`kalibrasyon.json` → `referans`: piksel (1318,95, 725,12) = robot (−0,1, −200,2, masa)); üst kameranın eğimi köşelerden serbestçe düzelir. Eski öncül (kamera merkezi ve yönü sabit) damaları ~10 mm kaydırıyordu.
+
+**Yan kamera seçimi:** DirectShow sırası kameralar takılıp çıkarıldıkça değişir (RealSense yokken A4tech 0 olur). `kameralar.yan_kare()` sıraları dener ve damaları yan kameradan beklenen yerde gören kamerayı seçer; RealSense'in tepeden karesi ya da başka bir kamera reddedilir, hiçbiri uymazsa sebepleriyle "YAN KAMERA BULUNAMADI" der.
+
 **Dokunulacak köşeler:** damaların uzak köşeleri 400 mm erişim sınırının dışında kalıyor. Her damada kolun rahat eriştiği (tabandan 175–345 mm) ve birbirinden en uzak 4 iç köşe seçildi: SAĞ 18, 28, 42, 52; SOL 32, 35, 48, 53. Her köşeye yaw −90 ve +90 ile dokunulur; ortalama kalemin eksenden kaçıklığını siler. Kapalı parmaklar arasında ~21 mm kaldığı için tutucu kalemi sıkıştıramaz: kalem **tek parmağın iç yüzüne dik bantlanır**, betik tutucuyu hiç açıp kapatmaz. Ucu parmaklardan 3–4 cm aşağıda olmalı (`MIN_Z` = 15 mm TCP'ye uygulanır); yana ~20 mm kaçıklık normaldir.
 
 **Çarpışma:** `dokun` ve `deneme_dongusu` çarpışma (31) ya da güvenlik sınırı (35) hatasında kolu olduğu yerde bırakır; hareket kendiliğinden tekrarlanmaz, devam kararı operatörün.

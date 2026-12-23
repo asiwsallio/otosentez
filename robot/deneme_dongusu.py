@@ -234,6 +234,10 @@ class Deneyici:
 
         k0 = self.kare_al()
         self._goruntu(d, "once", k0)
+        yok = [kam for kam in ("ust", "yan") if k0.get(kam) is None or getattr(k0[kam], "size", 0) == 0]
+        if yok:
+            return bitir("iptal", "{} kameradan görüntü gelmedi; kol hareket etmedi".format(" ve ".join(yok)),
+                         "kamera görüntüsü yok")
         b = sise_bul.bul(k0, self.ust, yan, self.katalog, a.tip)
         d.algilama = b
         if b.get("sorun"):
@@ -268,6 +272,11 @@ class Deneyici:
         xy = np.array(S["yaklas"][2], float)
         for tur in range(dongu.max_tur + 1):
             yimg = self.yan_kare_al()
+            if yimg is None or getattr(yimg, "size", 0) == 0:
+                d.uygulanan = {"duzeltmeler": uygulanan, "olcumler": olcumler}
+                geri = t.move("geri", tuple(xy), S["ust"][3], INIS_HIZI, yaw) and git("park")
+                return bitir("iptal", "yaklaşmada yan kameradan görüntü gelmedi; kavramadan {}".format(
+                    "park yerine dönüldü" if geri else "durdu (geri çekilme başarısız)"), "kamera görüntüsü yok")
             if tur == 0:
                 self._goruntu(d, "yaklasma", {"yan": yimg})
             tcp = np.r_[xy, S["yaklas"][3]]
@@ -362,7 +371,9 @@ def kalibrasyon_denetimi(kareler, izin_eski):
     import masa_kalibre
     sonuc, sorunlar, kaynak = masa_kalibre.denetim(kareler)
     satirlar = ["Kalibrasyon: " + kaynak]
-    iyi = True
+    eks = sonuc.pop("eksikler")
+    satirlar += ["EKSİK: " + e for e in eks]
+    iyi = not eks                    # görüntü vermeyen kamera ya da az köşeli dama: denemeye geçilmez
     for kam, s in sonuc.items():
         if s["rms_px"] is None:
             satirlar.append("  {} kamera: dama köşesi görülmedi".format(kam))

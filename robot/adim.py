@@ -29,7 +29,7 @@ import beher_tasi as bt   # noqa: E402
 import guvenlik as gv     # noqa: E402
 import kayit              # noqa: E402
 
-YAN_KAMERA = 1            # DirectShow sirasi: 0 = RealSense RGB, 1 = A4tech yan kamera
+YAN_KAMERA = 1            # eski sabit sira; foto() artik kameralar.yan_kare() ile kamerayi dogrulayarak secer
 KAYIT = os.path.join(HERE, "adim_kayit")
 MAX_HIZ = 30.0
 
@@ -54,18 +54,12 @@ def foto(etiket):
         out["ust"] = p
     except Exception as e:
         bt.log("RealSense foto alinamadi: {}".format(e))
-    cap = cv2.VideoCapture(YAN_KAMERA, cv2.CAP_DSHOW)
-    if cap.isOpened():
-        cap.set(cv2.CAP_PROP_FRAME_WIDTH, 1920)
-        cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 1080)
-        for _ in range(12):
-            ok, f = cap.read()
-        ok, f = cap.read()
-        cap.release()
-        if ok:
-            p = os.path.join(KAYIT, "{}_{}_yan.png".format(zaman, etiket))
-            cv2.imwrite(p, f)
-            out["yan"] = p
+    import kameralar as km                       # sıra değil, damaları beklenen yerde gören kamera
+    f = km.yan_kare(log=bt.log)
+    if f is not None:
+        p = os.path.join(KAYIT, "{}_{}_yan.png".format(zaman, etiket))
+        cv2.imwrite(p, f)
+        out["yan"] = p
     for k_, v in out.items():
         bt.log("foto {}: {}".format(k_, v))
     return out

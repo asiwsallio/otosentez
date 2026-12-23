@@ -18,7 +18,10 @@ import yan_kamera as yk
 
 KOK = Path(__file__).resolve().parents[1]
 IKI_KAMERA_JSON = KOK / "kalibrasyon" / "iki_kamera.json"
-YAN_KAMERA_SIRASI = 1          # DirectShow: 0 = RealSense RGB, 1 = A4tech yan kamera
+YAN_KAMERA_ADAYLARI = (1, 0, 2, 3)   # DirectShow sıraları; RealSense çıkınca A4tech 0 olur, sıraya güvenilmez
+YAN_ESLESME_PX = 120.0               # yan kamera tahminine göre damaların beklenen yerinden en fazla (medyan)
+YAN_EN_AZ_KOSE = 8                   # doğrulamak için en az bir damada bu kadar köşe
+_yan_secilen = {"sira": None, "boyut": None}
 
 
 def yukle(yol=IKI_KAMERA_JSON):
@@ -56,20 +59,94 @@ def ust_kare(isinma=20):
         pipe.stop()
 
 
-def yan_kare(isinma=12):
+def _yan_ac(sira, isinma):
     import cv2
-    cap = cv2.VideoCapture(YAN_KAMERA_SIRASI, cv2.CAP_DSHOW)
+    cap = cv2.VideoCapture(sira, cv2.CAP_DSHOW)
     if not cap.isOpened():
         return None
     try:
         cap.set(cv2.CAP_PROP_FRAME_WIDTH, 1920)
         cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 1080)
-        f = None
+        ok, f = False, None
         for _ in range(isinma + 1):
             ok, f = cap.read()
-        return f if ok else None
+        return f if ok and f is not None and f.size else None
     finally:
         cap.release()
+
+
+def yan_dogrula(img, yan=None, cfg=None):
+    """Bu kare yan kameranın mı? Damalar, yan kameranın bilinen yerinden beklenen piksellerde görülmeli.
+
+    RealSense (tepeden bakan) ya da başka bir kamera bu denetimi geçmez. Döner (tamam, açıklama).
+    """
+    import masa_damalari as md
+    cfg = cfg or md.oku()
+    if yan is None:
+        yan = yukle()[1]
+    if img is None or not getattr(img, "size", 0):
+        return False, "görüntü yok"
+    if (img.shape[1], img.shape[0]) != (yan.genislik, yan.yukseklik):
+        return False, "çözünürlük {}x{}, yan kamera {}x{} bekleniyor".format(img.shape[1], img.shape[0],
+                                                                            yan.genislik, yan.yukseklik)
+    r = md.damalari_bul(img, cfg)
+    sapma, gorulen = {}, 0
+    for ad, v in r["koseler"].items():
+        if len(v) < YAN_EN_AZ_KOSE:
+            continue
+        v = np.asarray(v, float)
+        P = md.kose_robot(cfg, ad, v[:, 0].astype(int))
+        sapma[ad] = float(np.median(np.linalg.norm(yan.izdusum(P) - v[:, 1:], axis=1)))
+        gorulen += len(v)
+    if not sapma:
+        return False, "damalar görülmedi (bu kamera yan kamera değil ya da damalar örtülü)"
+    kotu = {ad: d for ad, d in sapma.items() if d > YAN_ESLESME_PX}
+    if kotu:
+        return False, "damalar yan kameradan beklenen yerde değil ({}): bu kamera yan kamera değil ya da yan "\
+                      "kamera yerinden oynamış".format(", ".join("{} {:.0f} px".format(a, d) for a, d in kotu.items()))
+    return True, "damalar beklenen yerde ({})".format(", ".join("{} {:.0f} px".format(a, d) for a, d in sapma.items()))
+
+
+def yan_kare(isinma=12, adaylar=None, ac=None, log=print):
+    """Yan kamera (A4tech) karesi ya da None.
+
+    DirectShow sırası kameralar takılıp çıkarıldıkça değişir (RealSense yokken A4tech 0 olur). Bu yüzden
+    sıra, ilk çağrıda karede damaların yan kameradan beklenen yerde görülmesiyle seçilir (yan_dogrula);
+    RealSense'in tepeden karesi ya da başka bir kamera reddedilir. Seçilen sıra bu çalıştırma boyunca
+    tutulur; sonraki karelerde (kol damaların önünde olabilir) yalnız boyut denetlenir.
+    """
+    ac = ac or _yan_ac
+    if _yan_secilen["sira"] is not None:
+        f = ac(_yan_secilen["sira"], isinma)
+        if f is not None and f.shape == _yan_secilen["boyut"]:
+            return f
+        log("Yan kamera (sıra {}) görüntü vermedi; yeniden aranıyor.".format(_yan_secilen["sira"]))
+        _yan_secilen["sira"] = None
+    sebepler = []
+    for sira in (adaylar or YAN_KAMERA_ADAYLARI):
+        f = ac(sira, isinma)
+        if f is None:
+            sebepler.append("sıra {}: açılmadı".format(sira))
+            continue
+        ok, msg = yan_dogrula(f)
+        if ok:
+            _yan_secilen.update(sira=sira, boyut=f.shape)
+            if sira != YAN_KAMERA_ADAYLARI[0]:
+                log("Yan kamera DirectShow sırası {}: {}".format(sira, msg))
+            return f
+        sebepler.append("sıra {}: {}".format(sira, msg))
+    log("YAN KAMERA BULUNAMADI, yan görüntü kullanılmayacak. " + "; ".join(sebepler))
+    return None
+
+
+def ust_referansi(yol=None):
+    """15 Aralık ölçümü: üst kamerada bir pikselin masadaki robot noktası (kalibrasyon.json "referans")."""
+    yol = yol or (KOK / "kalibrasyon" / "kalibrasyon.json")
+    try:
+        r = json.loads(Path(yol).read_text(encoding="utf-8"))["referans"]
+        return {"piksel": [float(v) for v in r["piksel"]], "robot_mm": [float(v) for v in r["robot_mm"]]}
+    except (OSError, KeyError, ValueError, TypeError):
+        return None
 
 
 def kareler(goruntu_yollari=None):
@@ -93,7 +170,7 @@ def kaydet(kareler_, klasor, on_ek):
     os.makedirs(klasor, exist_ok=True)
     yollar = {}
     for ad, img in kareler_.items():
-        if img is None:
+        if img is None or getattr(img, "size", 0) == 0:
             continue
         p = os.path.join(klasor, "{}_{}_{}.png".format(time.strftime("%H%M%S"), on_ek, ad))
         cv2.imwrite(p, img)
