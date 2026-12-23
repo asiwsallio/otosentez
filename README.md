@@ -215,6 +215,13 @@ Tutucu dik ve `yaw 0` iken IK taraması:
 2. **Kuru çalıştırma (`dry_run`).** Kontrolcünün check-only modunda (`set_only_check_type(1)`, sonra `3`) bütün hareketler kol kıpırdamadan planlatılır. Ardından kontrolcü **sert sıfırlanır** (`set_state(4)` ve yeniden etkinleştirme). Bu, TITRABOT'taki 12.11.2026 hatasının dersidir.
 3. **Koşu.** Her komut hata kodu döndürürse kurtarma denenir ve hız yarıya indirilerek tekrar edilir. `state = 4` (acil durdurma) yakalanır.
 4. **Yük.** Takım yükü, kontrolcüde tanımlı tutucu yükünün **üstüne** eklenir ve bırakınca eski değerine döner.
+5. **Aşama 0 eklemeleri (18.12.2026).** Sınırlar ve kurallar artık tek dosyada, `robot/guvenlik.py`. Bütün betikler `Tasiyici.guvenli_kontrol()` üzerinden geçer:
+   - **Çalışma hacmi:** r < 400 mm (`--max-r` ile en fazla 420), tabandan en az 120 mm, 15 ≤ z ≤ 400 mm. Dışındaki bir hedef robota hiç gönderilmez.
+   - **Kuru çalıştırma yapılamazsa koşu durur.** 15 Aralık'ta denemelerin çoğunda sessizce atlanmıştı. Bilerek devam etmek için `--kuru-atla "SEBEP"` gerekir; sebep olay kaydına yazılır.
+   - **Yük sınırı:** tutucu + nesne 600 g'ı aşarsa nesneli koşu başlamaz, tutucu kapanmaz. Bilerek aşmak için `--yuk-asimi-izni "SEBEP"`.
+   - **Olay kaydı:** her çalışma `robot/kayitlar/<tarih>/<saat>_<betik>.jsonl` dosyasına satır satır yazılır: ön kontrol, kuru çalıştırma sonucu, her komutun hedefi ve hata kodu, tutucu, yük.
+   - **Deneme kaydı:** `robot/kayit.py` içindeki `DenemeKaydi`, her kavrama denemesini `veri/denemeler/<tarih>/<deneme_id>/deneme.json` olarak görüntüleriyle saklar (şema dosyanın başında). Görüntüler git'e girmez ve GitHub'a yüklenmez, çünkü yan kamera laboratuvardaki insanları da görebilir.
+   - **Testler:** `python -m unittest discover -s tests -v`. Sahte bir kol (`tests/sahte_kol.py`) ile robotsuz çalışır.
 
 `kaldir_test.py` buna iki katman daha ekler:
 
@@ -224,6 +231,33 @@ Tutucu dik ve `yaw 0` iken IK taraması:
   - Ölçüm belirsizse kol nesneyi tutarak bekler ve karar operatöre bırakılır.
 
   Bu kontrol 17:41 ve 17:45'teki iki kaymayı güvenle yakaladı.
+
+### 6.1 Aşama 1–2: iki kamera ve kendi kendine kavrama hesapları (18.12.2026, robotta denenmedi)
+
+Bu bölümdeki kodun hesap kısmı sentetik verilerle ve 15 Aralık kayıtlarıyla test edildi (`tests/test_asama1_2.py`). **Hiçbiri robotta ya da kameralarla denenmedi.** Görüntü işleyen kısımlar (tahta ve etiket algılama) yalnızca `opencv-python` ister; ArUco/ChArUco 4.7'den beri ana pakette, `opencv-contrib-python` gerekmez.
+
+| Dosya | Ne yapar | Durum |
+|---|---|---|
+| `robot/geometri.py` | Kamera modeli (bozulma dahil), piksel → ışın, iki ışından üçgenleme, bilinen yükseklikte konum, üst + yan kamerayla kapak yüksekliği | Test edildi; mevcut `kalibrasyon.json` referansı 0,5 px içinde tutuyor |
+| `kalibrasyon/el_goz.py` | Robot–dünya el–göz çözümü (T_g·Y = X·T_c), 25 güvenli kalibrasyon pozu | Sentetik veriyle test edildi |
+| `kalibrasyon/iki_kamera_kalibre.py` | `plan`, `cek --calistir`, `coz KLASOR`: ChArUco tahtasıyla iki kamerayı birlikte kalibre eder, `kalibrasyon/iki_kamera.json` yazar | `plan` çalışıyor; `cek` ve `coz` donanım bekliyor |
+| `robot/oz_denetim.py` | Açılışta masa etiketiyle kamera kayması denetimi; RealSense ısınma izleyicisi | Sentetik veriyle test edildi |
+| `robot/etiket.py`, `veri/kap_katalogu.json` | Kapaktaki ArUco 4x4 etiketinden kabı bulma, alma sırası (kameraya en yakın önce, önü kapalıysa sonra) | Geometri test edildi; algılama denenmedi |
+| `robot/kavrama.py` | Tutucu yönü (kapanma yönü yan kameraya dik), duraklar, yan kamerayla kapalı döngü düzeltme | Sentetik veriyle test edildi |
+| `robot/otonom_plan.py` | Tek kabın planını yazdırır ve ilk deneme için `adim.py` komutlarını verir; robota bağlanmaz | Çalışıyor |
+
+Donanımda ilk doğrulanacaklar:
+
+1. **Yaw işareti:** `adim.py git ... --yaw 45` ile parmakların x = −y çizgisinde kapandığı gözle doğrulanmalı. Ters ise `kavrama.YAW_ISARETI = -1`.
+2. **Yan kamera konumu:** önerilen yer robotun karşısı, masadan ≈ 300 mm yukarıda, 12° aşağı eğik; robota göre yaklaşık (0, −900) mm'de, iş bölgesinin ortasına (0, −260) nişanlı. Yer yoksa 800 mm de yeter. Takılınca canlı görüntüyle kapsama denetlenmeli.
+3. **Kalibrasyon çekimi:** ilk `cek --calistir` düşük hızla (`--hiz 15`), acil durdurma elde.
+4. **Etiket boyutu:** 20 mm'lik 4x4 etiket üst kamerada ≈ 26 piksel eder; algılama gerçek görüntüyle denenmeli.
+
+```
+python kalibrasyon/iki_kamera_kalibre.py plan
+python robot/otonom_plan.py --ust-piksel 1310 640 --tip 1
+python -m unittest discover -s tests
+```
 
 ---
 
@@ -268,9 +302,10 @@ Kol kavrama yüksekliğinde ve tutucu açık olmalı.
 
 ```bash
 # yerinde 20 mm kaldır-koy
-python robot/kaldir_test.py --kg 0.37 --nesne-cg 215 --kalk 20
-# başka yere taşı (17:50'de kullanılan komut)
-python robot/kaldir_test.py --kg 0.37 --nesne-cg 215 --hedef 0 -200 --tasima-z 185 --pay 3 --yan-px-mm 2.33
+python robot/kaldir_test.py --kg 0.30 --nesne-cg 215 --kalk 20
+# başka yere taşı (17:50'deki komut; 0.37 kg'lık şişe 600 g sınırını aştığı için artık izin gerekir)
+python robot/kaldir_test.py --kg 0.37 --nesne-cg 215 --hedef 0 -200 --tasima-z 185 --pay 3 --yan-px-mm 2.33 \
+    --yuk-asimi-izni "eski sise, tek kisa tasima"
 ```
 
 ### İşe yarayan kavrama tarifi (yaw 0, yan kamera ile)

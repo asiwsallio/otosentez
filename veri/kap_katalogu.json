@@ -1,0 +1,15 @@
+{
+  "aciklama": "Etiket id -> kap tipi. Olculer 15 Aralik kayitlarindan (README, veri/olcumler.json). Yeni kap tipi icin bir satir ekleyin; kapak_ustu_masadan_mm bilinmiyorsa yan kamerayla olculur. Etiket kenari ve kalinligi etiket basilinca guncellenmeli.",
+  "kaplar": {
+    "1": {
+      "ad": "0,5 L PET sise, mavi kapak",
+      "kapak_ustu_masadan_mm": 191.7,
+      "kapak_capi_mm": 31.0,
+      "kapak_yuksekligi_mm": 10.5,
+      "kutle_kg": 0.37,
+      "etiket_kenar_mm": 20.0,
+      "etiket_kalinligi_mm": 0.2,
+      "not": "kapak ustu robot z = 182.4 (yan kamera), masa z = -9.3; etiket olculeri taslak"
+    }
+  }
+}

@@ -8,6 +8,11 @@ Kullanim:
   python beher_tasi.py --hava        nesnesiz gercek hareket (ilk deneme bununla yapilir)
   python beher_tasi.py --calistir    nesneyle gercek tasima (yuk bildirilir)
 
+Guvenlik (Asama 0, robot/guvenlik.py):
+  Kuru calistirma yapilamazsa kosu DURUR. Bilerek devam etmek icin:  --kuru-atla "SEBEP"
+  Tutucu + nesne 600 g'i asarsa nesneli kosu baslamaz. Bilerek asmak icin:  --yuk-asimi-izni "SEBEP"
+  Her calisma robot/kayitlar/<tarih>/ altina JSONL olay kaydi yazar.
+
 Konum secenekleri (mm, robot tabani cercevesi; varsayilanlar asagidaki PARAMETRELER'de):
   --kaynak X Y | --kaynak-piksel U V     U V: kamera pikseli, kalibrasyon/ ile cevrilir
   --hedef  X Y | --hedef-piksel  U V
@@ -28,6 +33,9 @@ import os
 import sys
 import time
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import guvenlik as gv     # noqa: E402
+
 try:
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 except Exception:
@@ -46,8 +54,8 @@ YAKLASMA_PAYI = 60.0             # kavrama noktasinin ustunde yavas dikey inisin
 TASIMA_Z = 180.0                 # mutlak (mm): masadaki her seyin ustunde seyahat yuksekligi
 ORI = [180.0, 0.0, -90.0]        # roll, pitch, yaw: tutucu asagi, su anki bilek yonu
 
-MIN_Z = 15.0                     # mutlak zemin; altindaki her hedef kosuyu durdurur (TITRABOT kurali)
-MAX_YARICAP = 420.0              # tabandan erisim siniri (Lite 6: 440 mm, pay birakildi)
+MIN_Z = gv.MIN_Z                 # mutlak zemin; altindaki her hedef kosuyu durdurur (TITRABOT kurali)
+MAX_YARICAP = gv.MAX_YARICAP     # tabandan erisim siniri (guvenlik.py; eskiden 420, veri r<400 gosterdi)
 
 TCP_SPEED, TCP_ACC = 50.0, 300.0         # duz cizgi hareketler (mm/s, mm/s2) - ilk deneme icin dusuk
 INIS_SPEED = 20.0                        # son yaklasma ve kavrama inisi (mm/s)
@@ -61,7 +69,8 @@ JOINT_LIMITS_DEG = [(-360, 360), (-150, 150), (-3.5, 300), (-360, 360), (-124, 1
 JOINT_LIMIT_MARGIN_DEG = 5.0
 JOINT_JUMP_WARN_DEG = 90.0
 
-LOG_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "beher_tasi.log")
+LOG_FILE = os.environ.get("BEHER_TASI_LOG",
+                          os.path.join(os.path.dirname(os.path.abspath(__file__)), "beher_tasi.log"))
 # ======================================================================
 
 RECOVERABLE = {10, 11, 12, 13, 14, 15, 16, 17, 24, 25, 31, 35}
@@ -87,6 +96,10 @@ def log(*a):
 
 class FloorViolation(Exception):
     pass
+
+
+class KuruCalistirmaAtlandi(Exception):
+    """Kuru calistirma yapilamadi ve devam icin acik izin (--kuru-atla SEBEP) verilmedi."""
 
 
 def piksel_to_robot(u, v):
@@ -153,14 +166,23 @@ def wrist_variants(a):
 
 
 class Tasiyici:
-    def __init__(self, arm):
+    def __init__(self, arm, kayit=None):
         self.arm = arm
+        self.kayit = kayit            # kayit.KosuKaydi ya da None
+        self.yuk_izni = None          # --yuk-asimi-izni sebebi
         self.alive = True
         self._ignore_stop = False
         self._check_only = False
         self.dry_run_skipped = None
         self._base_kg = 0.0
         self._cg = [0.0, 0.0, 0.0]
+
+    def _olay(self, tur, **veri):
+        if self.kayit is not None:
+            try:
+                self.kayit.olay(tur, **veri)
+            except Exception as e:      # kayit hatasi hareketi durdurmasin, ama gorunsun
+                log("UYARI: kayit yazilamadi: {}".format(e))
 
     # ---- baglanti ve durum ------------------------------------------
     def init(self):
@@ -188,6 +210,8 @@ class Tasiyici:
         a.register_error_warn_changed_callback(self._on_error)
         a.register_state_changed_callback(self._on_state)
         log("Kontrolcu: state={}, mode={}, error={}, warn={}".format(a.state, a.mode, a.error_code, a.warn_code))
+        self._olay("baglanti", state=a.state, mode=a.mode, error=a.error_code, warn=a.warn_code,
+                   takim_kg=self._base_kg, takim_cg=self._cg)
         if a.error_code != 0 or a.state >= 4:
             log("UYARI: kontrolcu hazir degil (acil durdurma basili olabilir).")
             return False
@@ -204,6 +228,9 @@ class Tasiyici:
         if d and d.get("error_code"):
             c = d["error_code"]
             log("KONTROLCU HATASI {}: {}".format(c, ERROR_HINTS.get(c, "servo/diger, uFactory hata listesine bakin")))
+            self._olay("kontrolcu_hatasi", kod=c, aciklama=ERROR_HINTS.get(c))
+        if d and d.get("warn_code"):
+            self._olay("kontrolcu_uyarisi", kod=d["warn_code"])
 
     def _on_state(self, d):
         if not self._ignore_stop and d and d.get("state") == 4:
@@ -251,6 +278,11 @@ class Tasiyici:
         attempt = 0
         while True:
             code = func(**kw)
+            hedef = {k: kw[k] for k in ("x", "y", "z", "roll", "pitch", "yaw", "speed") if k in kw}
+            self._olay("komut", etiket=label, kuru=self._check_only, deneme=attempt, kod=code,
+                       error=self.arm.error_code, state=self.arm.state,
+                       check_result=getattr(self.arm, "only_check_result", None) if self._check_only else None,
+                       **hedef)
             if code == 0 and self.arm.error_code == 0:
                 return True
             if self._check_only or attempt >= MAX_RETRY or not self._recover():
@@ -283,14 +315,31 @@ class Tasiyici:
         f = self.arm.close_lite6_gripper if action == "kapat" else self.arm.open_lite6_gripper
         code = f()
         log("Tutucu: {} (kod {})".format(action, code))
+        self._olay("tutucu", eylem=action, kod=code)
         time.sleep(GRIP_PAUSE)
         return code == 0
+
+    def yuk_denetle(self, kg):
+        """Tutucu + nesne 600 g sinirini asiyor mu? Asiyorsa ve izin yoksa False (hicbir sey gonderilmez)."""
+        sorunlar = gv.yuk_sorunlari(self._base_kg, kg)
+        if not sorunlar:
+            return True
+        if self.yuk_izni:
+            log("!!! YUK SINIRI BILEREK ASILIYOR: {} | sebep: {}".format(sorunlar[0], self.yuk_izni))
+            self._olay("yuk_asimi_izinli", sorun=sorunlar[0], sebep=self.yuk_izni)
+            return True
+        log("YUK SINIRI: {}. Bilerek asmak icin --yuk-asimi-izni \"SEBEP\".".format(sorunlar[0]))
+        self._olay("yuk_reddedildi", sorun=sorunlar[0])
+        return False
 
     def payload(self, kg):
         """Nesne kutlesini takim yukunun USTUNE ekler; kg=0 takim yukune geri doner."""
         if self._check_only:
             return
+        if kg > 0 and not self.yuk_denetle(kg):
+            raise gv.GuvenlikHatasi("yuk siniri asiliyor; run() oncesinde yuk_denetle cagrilmaliydi")
         self.arm.set_tcp_load(self._base_kg + kg, self._cg)
+        self._olay("yuk", nesne_kg=kg, toplam_kg=self._base_kg + kg)
         self.arm.set_state(0)
         time.sleep(0.2)
 
@@ -332,6 +381,7 @@ class Tasiyici:
             best = self._best_ik(pose, ref)
             if best is None:
                 log("ON KONTROL BASARISIZ: {} icin cozum yok, poz={}".format(label, [round(v, 1) for v in pose]))
+                self._olay("on_kontrol", etiket=label, poz=pose, sonuc="ik_yok")
                 return False
             jump, ang = best
             fcode, back = self.arm.get_forward_kinematics(ang)
@@ -339,6 +389,7 @@ class Tasiyici:
                 off = max(abs(a - b) for a, b in zip(pose[:3], back[:3]))
                 if off > 2.0:
                     log("ON KONTROL BASARISIZ: {}: IK cozumu {:.1f} mm uzaga dusuyor".format(label, off))
+                    self._olay("on_kontrol", etiket=label, poz=pose, sonuc="fk_uyusmuyor", sapma_mm=off)
                     return False
             for i, (v, (lo, hi)) in enumerate(zip(ang, JOINT_LIMITS_DEG)):
                 if min(v - lo, hi - v) < JOINT_LIMIT_MARGIN_DEG:
@@ -346,6 +397,7 @@ class Tasiyici:
             if jump > JOINT_JUMP_WARN_DEG:
                 log("ON KONTROL UYARI: {}: bir eklem {:.0f} derece donuyor (konfigurasyon degisimi)".format(label, jump))
             worst = max(worst, jump)
+            self._olay("on_kontrol", etiket=label, poz=pose, sonuc="tamam", eklemler=ang, en_buyuk_eklem_hareketi=jump)
             log("  ok  {:18s} x={:7.1f} y={:7.1f} z={:6.1f} r={:5.0f}  eklemler={}".format(
                 label, pose[0], pose[1], pose[2], math.hypot(pose[0], pose[1]), [round(v, 1) for v in ang]))
             ref = ang
@@ -353,6 +405,19 @@ class Tasiyici:
         return True
 
     def dry_run(self, stations):
+        """Kontrolcunun check-only modunda butun kosuyu kol hareket etmeden planlar.
+
+        Donus: False = kontrolcu bir hareketi reddetti. True = ya kabul etti ya da kuru calistirma
+        YAPILAMADI (o zaman self.dry_run_skipped sebebi tutar). Atlamayi karara baglamak icin
+        guvenli_kontrol() kullanin; tek basina True 'yollar denetlendi' demek degildir.
+        """
+        self.dry_run_skipped = None
+        sonuc = self._dry_run(stations)
+        self._olay("kuru_calistirma", sonuc="red" if not sonuc else ("atlandi" if self.dry_run_skipped else "tamam"),
+                   atlama_sebebi=self.dry_run_skipped)
+        return sonuc
+
+    def _dry_run(self, stations):
         setter = getattr(self.arm, "set_only_check_type", None)
         if setter is None:
             self.dry_run_skipped = "SDK check-only modunu desteklemiyor"
@@ -392,8 +457,45 @@ class Tasiyici:
             log("Kuru calistirma tamam: kontrolcu butun hareketleri kabul ediyor.")
         return ok
 
+    def guvenli_kontrol(self, stations, kuru_atla=None, max_yaricap=None):
+        """Hareketten once butun kontroller, tek yerde (Asama 0):
+
+          1. calisma hacmi (guvenlik.py): yaricap, MIN_Z, MAX_Z
+          2. her durak icin IK + FK on kontrolu
+          3. kontrolcuda kuru calistirma
+          4. kuru calistirma YAPILAMADIYSA kosu durur; kuru_atla icinde gecerli bir sebep varsa
+             (en az 5 karakter) devam edilir ve sebep loga yazilir.
+
+        Donus: True = hareket edilebilir. False = kol hareket ettirilmemeli.
+        """
+        sorunlar = gv.duraklar_sorunlari(stations, max_yaricap)
+        for s in sorunlar:
+            log("CALISMA HACMI: " + s)
+        if sorunlar:
+            self._olay("calisma_hacmi", sonuc="red", sorunlar=sorunlar)
+            return False
+        if not self.preflight(stations):
+            return False
+        if not self.dry_run(stations):
+            return False
+        if self.dry_run_skipped:
+            sebep = gv.izin_sebebi(kuru_atla)
+            if sebep is None:
+                log("!!! KURU CALISTIRMA YAPILAMADI: {}. Kosu durduruldu, kol hareket etmedi. "
+                    "Yollar denetlenmeden devam etmek icin --kuru-atla \"SEBEP\" verin.".format(self.dry_run_skipped))
+                self._olay("kuru_calistirma_karari", karar="dur", atlama_sebebi=self.dry_run_skipped)
+                return False
+            log("!!! KURU CALISTIRMA YAPILAMADI: {}. Operator izniyle devam: {}".format(self.dry_run_skipped, sebep))
+            self._olay("kuru_calistirma_karari", karar="izinle_devam", atlama_sebebi=self.dry_run_skipped,
+                       operator_sebebi=sebep)
+        return True
+
     # ---- kosu -------------------------------------------------------
-    def run(self, stations, with_object):
+    def run(self, stations, with_object, yuk_kg=None):
+        kg = YUK_KG if yuk_kg is None else yuk_kg
+        if with_object and not self.yuk_denetle(kg):
+            log("Yuk siniri nedeniyle kosu baslamadi. Kol hareket etmedi.")
+            return False
         if not self.grip("ac"):
             return False
         for key, label, xy, z, sp, after in stations:
@@ -407,7 +509,7 @@ class Tasiyici:
                 if not self.grip("kapat"):
                     return False
                 if with_object:
-                    self.payload(YUK_KG)
+                    self.payload(kg)
             elif after == "ac":
                 if not self.grip("ac"):
                     return False
@@ -429,6 +531,7 @@ def main():
     ap.add_argument("--hedef-piksel", nargs=2, type=float)
     ap.add_argument("--kavrama-yuksekligi", type=float)
     ap.add_argument("--ip", default=ARM_IP)
+    gv.arguman_ekle(ap)
     args = ap.parse_args()
 
     global KAVRAMA_YUKSEKLIGI
@@ -453,9 +556,12 @@ def main():
         log("Plan modu: robota baglanilmadi. --kontrol ile on kontrol yapin.")
         return 0
 
+    import kayit as kayit_mod
     from xarm.wrapper import XArmAPI
     arm = XArmAPI(args.ip, is_radian=False)
-    t = Tasiyici(arm)
+    t = Tasiyici(arm, kayit=kayit_mod.KosuKaydi("beher_tasi", ek={"mod": mod, "kaynak": kaynak, "hedef": hedef}))
+    t.yuk_izni = gv.izin_sebebi(args.yuk_asimi_izni)
+    log("Olay kaydi: {}".format(t.kayit.yol))
     try:
         if not t.init():
             return 3
@@ -465,14 +571,12 @@ def main():
             return 3
         log("Uc su an: x={:.1f} y={:.1f} z={:.1f}".format(*pos[:3]))
         stations = duraklar(kaynak, hedef, (pos[0], pos[1]))
-        if not t.preflight(stations):
-            log("On kontrol nedeniyle birakildi. Kol hareket etmedi.")
+        if not t.guvenli_kontrol(stations, kuru_atla=args.kuru_atla):
+            log("Guvenlik kontrolu gecmedi. Kol hareket etmedi.")
             return 4
-        if not t.dry_run(stations):
-            log("Kuru calistirma nedeniyle birakildi. Kol hareket etmedi.")
+        if mod == "calistir" and not t.yuk_denetle(YUK_KG):
+            log("Yuk siniri nedeniyle birakildi. Kol hareket etmedi.")
             return 5
-        if t.dry_run_skipped:
-            log("!!! KURU CALISTIRMA YAPILAMADI: {} - yollar kontrol edilmedi, sadece duraklar.".format(t.dry_run_skipped))
         if mod == "kontrol":
             log("Kontrol modu: her sey hazir, kol hareket ettirilmedi.")
             return 0
@@ -481,6 +585,7 @@ def main():
             log("   {}".format(i))
             time.sleep(1)
         ok = t.run(stations, with_object=(mod == "calistir"))
+        t._olay("kosu_bitti", basarili=ok)
         return 0 if ok else 6
     except FloorViolation as e:
         log("DURDU - ZEMIN: {}".format(e))

@@ -16,6 +16,10 @@ Sira:
 
   python kaldir_test.py --kg 0.37 --nesne-cg 215 --kalk 20                     (yerinde kaldir-koy)
   python kaldir_test.py --kg 0.37 --nesne-cg 215 --hedef 0 -200 --tasima-z 215 (tasi)
+
+Guvenlik (Asama 0): kuru calistirma yapilamazsa tutucu kapanmaz, kosu durur (--kuru-atla "SEBEP").
+Tutucu + nesne 600 g'i asarsa kosu baslamaz (--yuk-asimi-izni "SEBEP"). Ornekteki 0.37 kg
+sise, 0.277 kg'lik tutucuyla 0.647 kg eder: izin olmadan artik calismaz.
 """
 import argparse
 import os
@@ -29,6 +33,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import beher_tasi as bt   # noqa: E402
 import adim               # noqa: E402
+import guvenlik as gv     # noqa: E402
+import kayit              # noqa: E402
 
 TCP_FLANS_MM = 85.0       # TCP'nin flanstan uzakligi (kontrolcudeki tcp_offset z)
 YAN_PX_MM = 3.4           # yan kamerada, sisenin durdugu uzaklikta yaklasik olcek
@@ -94,6 +100,7 @@ def main():
                     help="yan kamerada nesnenin uzakliginda px/mm (kalkis dogrulamasi icin)")
     ap.add_argument("--zmax-kavrama", type=float, default=190.0,
                     help="kol bu z'nin ustundeyse kavrama yuksekliginde degil sayilir, calismaz")
+    gv.arguman_ekle(ap)
     a = ap.parse_args()
     hiz = min(a.hiz, 10.0)
     bt.ORI = [180.0, 0.0, float(a.yaw)]
@@ -101,7 +108,8 @@ def main():
 
     from xarm.wrapper import XArmAPI
     arm = XArmAPI(bt.ARM_IP, is_radian=False)
-    t = bt.Tasiyici(arm)
+    t = bt.Tasiyici(arm, kayit=kayit.KosuKaydi("kaldir_test", ek={"kg": a.kg, "hedef": a.hedef}))
+    t.yuk_izni = gv.izin_sebebi(a.yuk_asimi_izni)
     yuk_degisti = False
     birakti = False
     try:
@@ -126,11 +134,12 @@ def main():
             st.append(("tasi", "hedefin ustu", (hx, hy), tz, TASIMA_HIZ, None))
         st += [("koy", "koy", (hx, hy), z0 + pay, hiz, "ac"),
                ("geri", "cekil", (hx, hy), a.geri, 10.0, None)]
-        if not t.preflight(st) or not t.dry_run(st):
+        if not t.yuk_denetle(a.kg):
+            bt.log("Yuk siniri nedeniyle kosu baslamadi; tutucu kapanmadi, kol hareket etmedi.")
+            return 4
+        if not t.guvenli_kontrol(st, kuru_atla=a.kuru_atla):
             bt.log("Kontrol gecmedi, kol hareket etmedi.")
             return 4
-        if t.dry_run_skipped:
-            bt.log("UYARI: kuru calistirma atlandi: {} (yalnizca IK on kontrolu yapildi)".format(t.dry_run_skipped))
 
         if not t.grip("kapat"):
             return 6

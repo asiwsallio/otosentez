@@ -30,6 +30,8 @@ KAL = os.path.join(HERE, "..", "kalibrasyon")
 sys.path.insert(0, HERE)
 sys.path.insert(0, KAL)
 import beher_tasi as bt                      # noqa: E402
+import guvenlik as gv                        # noqa: E402
+import kayit                                 # noqa: E402
 from robot_koordinat import Kalibrasyon      # noqa: E402
 
 # ======================================================================
@@ -123,6 +125,7 @@ def main():
     ap.add_argument("--kontrol", action="store_true")
     ap.add_argument("--kaydir", nargs=2, type=float, default=[0.0, 70.0])
     ap.add_argument("--renk", default="mavi", choices=sorted(RENKLER))
+    gv.arguman_ekle(ap)
     args = ap.parse_args()
     bt.log("===== sise_tut  mod={} =====".format("kontrol" if args.kontrol else "gercek"))
 
@@ -153,7 +156,8 @@ def main():
 
     from xarm.wrapper import XArmAPI
     arm = XArmAPI(bt.ARM_IP, is_radian=False)
-    t = bt.Tasiyici(arm)
+    t = bt.Tasiyici(arm, kayit=kayit.KosuKaydi("sise_tut", ek={"sise": s, "hedef": hedef}))
+    t.yuk_izni = gv.izin_sebebi(args.yuk_asimi_izni)
     bt.YUK_KG = SISE_KG
     try:
         if not t.init():
@@ -176,14 +180,12 @@ def main():
         for _, label, xy, z, sp, after in st:
             bt.log("  plan {:18s} ({:7.1f}, {:7.1f}, {:6.1f}) hiz {:4.0f}{}".format(label, xy[0], xy[1], z, sp,
                                                                                   "  + tutucu " + after if after else ""))
-        if not t.preflight(st):
-            bt.log("On kontrol nedeniyle birakildi. Kol hareket etmedi.")
+        if not t.guvenli_kontrol(st, kuru_atla=args.kuru_atla):
+            bt.log("Guvenlik kontrolu gecmedi. Kol hareket etmedi.")
             return 4
-        if not t.dry_run(st):
-            bt.log("Kuru calistirma nedeniyle birakildi. Kol hareket etmedi.")
+        if not t.yuk_denetle(SISE_KG):
+            bt.log("Yuk siniri nedeniyle birakildi. Kol hareket etmedi.")
             return 5
-        if t.dry_run_skipped:
-            bt.log("!!! KURU CALISTIRMA YAPILAMADI: {}".format(t.dry_run_skipped))
         if args.kontrol:
             bt.log("Kontrol modu: kol hareket ettirilmedi.")
             return 0
