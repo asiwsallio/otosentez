@@ -17,7 +17,13 @@ Komutlar:
       Masa etiketini iki kamerayla görüp kalibrasyonun hâlâ geçerli olduğunu denetler.
 
 Tahta: 7 x 5 kare, kare 20 mm, işaret 15 mm, DICT_5X5_100 (kapak etiketleri 4x4,
-karışmasın diye). Sert bir plakaya basılır ve tutucuya 45° eğik bir parçayla takılır.
+karışmasın diye). Sert bir plakaya basılır ve tutucuya bir bağlantı parçasıyla takılır:
+tahta merkezi TCP'den tutucunun +x yönünde 60 mm ileride ve 40 mm yukarıda, yüzü tutucunun
++x yönüne bakar ve yataydan 35° kalkıktır (el_goz.TAHTA_* sabitleri). Yan kamera robotun −X
+tarafında, çapraz baktığı için pozlarda yaw tahtanın yüzü yan kameraya dönecek seçilir ve
+yalnızca tahtanın iki kamerada da tam göründüğü pozlar alınır (yan kamera konumu henüz
+tahmin: yan_kamera_tahmini.json). Yaw işareti (kavrama.YAW_ISARETI) bu çekimden ÖNCE
+donanımda denetlenmelidir.
 Masa etiketi: DICT_4X4_50, id 49, 40 mm.
 
 Durum: 'plan' ve 'coz'un hesap kısmı bu ortamda denetlendi (coz, sentetik verilerle;

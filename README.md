@@ -42,7 +42,7 @@ O gün yapılanlar:
 | Kontrolcü ayarları | TCP ofseti z = 85 mm (parmak uçları), takım yükü 0,277 kg, ağırlık merkezi (0, 0, 30) mm, dünya ofseti 0, çarpışma hassasiyeti 3. Kendine çarpma kontrolü açık ve takım tipi 1, ama **takım modeli tamamen 0**. |
 | Tutucu | Gripper Lite (LG1000): 5 N, konum geri bildirimi yok, L biçimli iki parmak. Ölçülenler: açıkken iç aralık ≈ 38–40 mm, tam kapalı ≈ 21 mm, parmak genişliği ≈ 22 mm, parmak kalınlığı ≈ 5 mm |
 | Üst kamera | Intel RealSense **D435i** (seri 244222075034). Masanın yaklaşık 1,05 m üstünde. Renk 1920×1080, derinlik 1280×720 renge hizalı. fx = 1366,56, fy = 1366,97, cx = 949,19, cy = 538,31, bozulma 0. Masada ≈ 1,29 px/mm |
-| Yan kamera | A4tech FHD 1080P webcam. DirectShow sırası **1**; 0, RealSense'in RGB akışı. Robotta yaklaşık (−370, −265) konumunda, masadan ≈ 90 mm yukarıda, +X yönüne bakıyor. Görüntüde sağ = −Y, yukarı = +Z. Ölçek x≈146'da ≈ 3,4 px/mm, x≈390'da ≈ 2,25 px/mm |
+| Yan kamera | A4tech FHD 1080P webcam. DirectShow sırası **1**; 0, RealSense'in RGB akışı. **23 Aralık'tan beri** robotun −X tarafında, robota göre ≈ (−436, −439) mm'de, masadan ≈ 347 mm yukarıda, 26,5° aşağı ve çapraz bakıyor (ayrıntı §6.2). 15 Aralık oturumunda (−370, −265)'te, masadan ≈ 90 mm yukarıda, +X yönüne yatay bakıyordu; o düzende görüntüde sağ = −Y, yukarı = +Z, ölçek x≈146'da ≈ 3,4 px/mm, x≈390'da ≈ 2,25 px/mm idi |
 | Bilgisayar | Windows 11, Python 3, `pyrealsense2`, `opencv-python`, `numpy`, `xarm-python-sdk` |
 
 Not: Windows Kamera uygulaması açıkken RealSense meşgul olur ("Device or resource busy").
@@ -90,10 +90,10 @@ Makale PDF'leri telif nedeniyle depoya konmadı (`.gitignore`); künyeleri [Böl
 - **Robot çerçevesi** (mm): robot tabanı orijinde, Z yukarı, sağ elli. Masa yüzeyi robotta **z ≈ −9,3 mm**.
 - **Üst kamera görüntüsünde** (robottan okunan verilerle doğrulandı): **+X sola**, **+Y aşağıya (robot tabanına doğru)**, **+Z kameraya doğru**.
 - **Operatörün tarifi** "kameraya göre sol −x, uzağa doğru +y, derine doğru −z" şeklindeydi. Bu tarif, görüntünün üst kenarı tarafında durup robota bakan biri için yukarıdakiyle aynıdır.
-- **Yan kamera görüntüsünde:** sağ = −Y, yukarı = +Z. Bakış yönü +X olduğu için **X'i (derinlik) göremez**.
+- **Yan kamera görüntüsünde (15 Aralık düzeni):** sağ = −Y, yukarı = +Z. Bakış yönü +X olduğu için **X'i (derinlik) göremez**. 23 Aralık'tan beri kamera çapraz baktığı için görüntü eksenleri robot eksenleriyle hizalı değil; dönüşüm `robot/yan_kamera.py`'de (§6.2).
 - **Tutucu yönü:** `ORI = [roll 180, pitch 0, yaw]`, yani tutucu dik aşağı bakar.
   - `yaw = −90` (beher_tasi varsayılanı): parmaklar X yönünde kapanır.
-  - `yaw = 0`: parmaklar **Y yönünde** kapanır. Kavramalarda bu kullanıldı, çünkü parmak açıklığı ancak bu yönde yan kamerada görünür.
+  - `yaw = 0`: parmaklar **Y yönünde** kapanır. 15 Aralık kavramalarında bu kullanıldı, çünkü parmak açıklığı o düzende ancak bu yönde yan kamerada görünüyordu. Yeni düzende yaw, `kavrama.yaw_sec` ile kabın yerine göre seçilir (iş alanında ≈ −172° ile −104° arası).
 
 ---
 
@@ -245,11 +245,12 @@ Bu bölümdeki kodun hesap kısmı sentetik verilerle ve 15 Aralık kayıtlarıy
 | `robot/etiket.py`, `veri/kap_katalogu.json` | Kapaktaki ArUco 4x4 etiketinden kabı bulma, alma sırası (kameraya en yakın önce, önü kapalıysa sonra) | Geometri test edildi; algılama denenmedi |
 | `robot/kavrama.py` | Tutucu yönü (kapanma yönü yan kameraya dik), duraklar, yan kamerayla kapalı döngü düzeltme | Sentetik veriyle test edildi |
 | `robot/otonom_plan.py` | Tek kabın planını yazdırır ve ilk deneme için `adim.py` komutlarını verir; robota bağlanmaz | Çalışıyor |
+| `robot/yan_kamera.py`, `kalibrasyon/yan_kamera_tahmini.json` | Yan kameranın konumu (kalibrasyon varsa `iki_kamera.json`, yoksa 23 Aralık tahmini) ve ondan çıkan ölçekler: kalkış px/mm, kapak arama bölgesi, kapak boy/en oranı (§6.2) | Test edildi; değerler kalibrasyona kadar tahmin |
 
 Donanımda ilk doğrulanacaklar:
 
 1. **Yaw işareti:** `adim.py git ... --yaw 45` ile parmakların x = −y çizgisinde kapandığı gözle doğrulanmalı. Ters ise `kavrama.YAW_ISARETI = -1`.
-2. **Yan kamera konumu:** önerilen yer robotun karşısı, masadan ≈ 300 mm yukarıda, 12° aşağı eğik; robota göre yaklaşık (0, −900) mm'de, iş bölgesinin ortasına (0, −260) nişanlı. Yer yoksa 800 mm de yeter. Takılınca canlı görüntüyle kapsama denetlenmeli.
+2. **Yan kamera konumu:** 23 Aralık'ta takıldı ve ölçüldü (§6.2). Kalibrasyona kadar kamera yerinden oynatılmamalı.
 3. **Kalibrasyon çekimi:** ilk `cek --calistir` düşük hızla (`--hiz 15`), acil durdurma elde.
 4. **Etiket boyutu:** 20 mm'lik 4x4 etiket üst kamerada ≈ 26 piksel eder; algılama gerçek görüntüyle denenmeli.
 
@@ -258,6 +259,29 @@ python kalibrasyon/iki_kamera_kalibre.py plan
 python robot/otonom_plan.py --ust-piksel 1310 640 --tip 1
 python -m unittest discover -s tests
 ```
+
+### 6.2 Yan kameranın yeni konumu (23 Aralık, TAHMİN)
+
+Kamera kablosu sol tarafa yetmediği için robotun önünde, sağ çaprazda sağlam bir tutucuya takıldı. Robotun sağı −X tarafı. Konum, iki kameranın da gördüğü 9 masa noktasından (üstte piksel → robot, yanda ölçülen piksel) çözüldü:
+
+| Büyüklük | Değer |
+|---|---|
+| Konum (robot) | ≈ (−436, −439) mm, masadan ≈ 347 mm yukarıda (şerit metre: 45,2 cm sağ, 37 cm ileri, 35 cm yukarı) |
+| Bakış | 26,5° aşağı, yatayda +X'ten +Y'ye 20,4°; optik eksen masayı ≈ (217, −196)'da keser; yuvarlanma ≈ −2,4° |
+| Odak | ≈ 1450 px (1400–1500 arası belirsiz; eski varsayım 1730 bu noktalara kötü uyuyor) |
+| Uyum | 9 noktada rms 2,2 px |
+
+Değerler `kalibrasyon/yan_kamera_tahmini.json`'dadır ve ChArUco kalibrasyonu (`kalibrasyon/iki_kamera.json`) yapılana kadar **tahmindir**. Kalibrasyon dosyası oluşunca `robot/yan_kamera.py` onu kullanır.
+
+Bu konumla (tahmin, f = 1400–1500 aralığında hepsi aynı sonucu veriyor):
+
+- **Kapsama:** 0,5 L şişenin kapağı iş alanının (tabandan 150–380 mm, y ≤ −120) ≈ %95'inde, 5 cm'lik şişelerin kapağı ≈ %87'sinde karede. Kapak hizasında 1 px ≈ 0,17–0,6 mm.
+- **Kol görüşü kapatmıyor:** yaklaşma durağında (parmak ucu kapağın 30 mm üstünde) basit kol modeliyle iş alanının hiçbir noktasında kol kapağı örtmüyor. Kavramada parmaklar kapağın sağında ve solunda kalır, çünkü kapanma yönü bakışa dik seçilir.
+- **Kalkış ölçeği:** kapak 1 mm kalkınca yan kamerada kabın yerine göre 1,8–5,2 px çıkar. Eski sabit 3,4 px/mm, kameraya uzak kaplarda iyi bir tutuşu "kalkmadı" gösterebilirdi; `kaldir_test.py` artık değeri kabın yerinden hesaplar (`--yan-px-mm` ile ezilebilir).
+- **Kapak bulma:** kapağın üst yüzü elips olarak görünür, boy/en oranı 0,5–0,85. Eski "boy < 0,7 × en" süzgeci ve sabit "satır < 700, sütun 500–1500" bölgesi kaldırıldı; bölge ve oran kamera konumundan hesaplanır (`kaldir_test.py`, `yan_olc.py`).
+- **Kavrama yönü:** `kavrama.yaw_sec` iş alanında yaw ≈ −172° ile −104° arası verir (bileğin şu anki −90°'sine en yakın eşdeğer). Bu yüzden yaw işareti denetimi (§6.1 madde 1) her şeyden önce yapılmalı.
+- **Kalibrasyon pozları:** tahta, yüzü yan kameraya dönecek şekilde tutulur. Bağlantı parçası şöyle yapılmalı: tahta merkezi TCP'den tutucunun +x yönünde 60 mm ileride ve 40 mm yukarıda, yüzü +x yönüne bakan ve yataydan **35°** kalkık (45° denendi: iki kameraya birden daha az pozda dönük kalıyor). `plan` 25 poz verir; hepsinde tahta iki kamerada da tam görünüyor, bakış açısı ≤ 60°. Tutucu z'si 100–180 mm (tahta daha yüksekte yan kameranın karesinden çıkıyor).
+- **Görülmeyenler:** 23 Aralık karelerinde tutucunun siyah parmakları görünmedi; kol kaba yaklaşınca karede olup olmadıkları denetlenmeli.
 
 ---
 
@@ -303,8 +327,9 @@ Kol kavrama yüksekliğinde ve tutucu açık olmalı.
 ```bash
 # yerinde 20 mm kaldır-koy
 python robot/kaldir_test.py --kg 0.30 --nesne-cg 215 --kalk 20
-# başka yere taşı (17:50'deki komut; 0.37 kg'lık şişe 600 g sınırını aştığı için artık izin gerekir)
-python robot/kaldir_test.py --kg 0.37 --nesne-cg 215 --hedef 0 -200 --tasima-z 185 --pay 3 --yan-px-mm 2.33 \
+# başka yere taşı (17:50'deki komut; 0.37 kg'lık şişe 600 g sınırını aştığı için artık izin gerekir).
+# 17:50'de --yan-px-mm 2.33 verilmişti; o eski kamera içindi, yeni düzende ölçek kabın yerinden hesaplanır.
+python robot/kaldir_test.py --kg 0.37 --nesne-cg 215 --hedef 0 -200 --tasima-z 185 --pay 3 \
     --yuk-asimi-izni "eski sise, tek kisa tasima"
 ```
 

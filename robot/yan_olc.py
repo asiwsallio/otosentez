@@ -1,11 +1,21 @@
 """Yan kamera goruntusunde parmaklari (koyu dikey seritler) ve mavi kapagi olcer.
 Kullanim: python yan_olc.py goruntu.png [goruntu2.png ...]
+
+Kapak arama bolgesi yan_kamera.py'deki kamera konumundan hesaplanir (eskiden yatay
+bakan kamera icin sutun 500-1500, satir < 700 sabitti). Yan kamera egik baktigi icin
+kapagin ust yuzu gorunur, boy/en orani 0,5-0,85 olur.
+Parmak olcumu 15 Aralik duzeni icin yazildi (parmaklar kapagin ustunde dikey seritler);
+yeni acida parmaklar 23 Aralik karelerinde gorunmedi, bu kisim donanimda yeniden denenmeli.
 """
+import os
 import sys
 import cv2
 import numpy as np
 
-X0, X1 = 500, 1500  # aranacak sutun araligi
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import yan_kamera as yk   # noqa: E402
+
+X0, X1, Y0, Y1 = yk.kapak_arama_bolgesi(yk.yan_kamera()[0])  # aranacak sutun ve satir araligi
 
 
 def gruplar(idx, bosluk=2):
@@ -25,12 +35,13 @@ def olc(yol):
     m = cv2.inRange(hsv, (100, 120, 40), (130, 255, 255))
     m[:, :X0] = 0
     m[:, X1:] = 0
-    m[700:] = 0
+    m[:Y0] = 0
+    m[Y1:] = 0
     m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((9, 9), np.uint8))
     n, lab, st, _ = cv2.connectedComponentsWithStats(m)
     adaylar = [i for i in range(1, n) if st[i, cv2.CC_STAT_AREA] > 1200
-               and 60 <= st[i, cv2.CC_STAT_WIDTH] <= 170
-               and st[i, cv2.CC_STAT_HEIGHT] < st[i, cv2.CC_STAT_WIDTH]]
+               and 40 <= st[i, cv2.CC_STAT_WIDTH] <= 200
+               and st[i, cv2.CC_STAT_HEIGHT] < 1.2 * st[i, cv2.CC_STAT_WIDTH]]
     en_ust = min(adaylar, key=lambda i: st[i, cv2.CC_STAT_TOP])
     m = np.where(lab == en_ust, 255, 0).astype(np.uint8)
     ys, xs = np.where(m > 0)
