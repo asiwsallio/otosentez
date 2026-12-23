@@ -3,3 +3,5 @@ numpy==2.4.6
 opencv-python==5.1.0.95
 pyrealsense2==2.59.2.11152
 xarm-python-sdk==1.18.4
+# 23 Aralik: masa damalariyla kalibrasyonun cozumu (robot/masa_damalari.py) icin
+scipy>=1.14
