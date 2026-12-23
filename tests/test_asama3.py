@@ -335,11 +335,13 @@ class DonguSahteDunya(unittest.TestCase):
         if yan_yok == "yaklasma":
             yan_kare_al = lambda: None                              # noqa: E731
         w.gercek_hareket = 0
+        w.ivmeler = []
         eski_set = w.set_position
 
         def say(**kw):
             if not w._only_check_type:
                 w.gercek_hareket += 1
+                w.ivmeler.append(kw.get("mvacc"))
             return eski_set(**kw)
 
         w.set_position = say
@@ -366,6 +368,7 @@ class DonguSahteDunya(unittest.TestCase):
         r, k, w = self._dene((0.0, 0.0), hedef=hedef)
         self.assertEqual(r["etiket"], "basari")
         self.assertTrue(k["uygulanan"]["tasindi"])
+        self.assertIn(dd.TASIMA_IVME, w.ivmeler)
         self.assertFalse(w.tutuyor)
         self.assertLess(np.linalg.norm(np.array(w.kapak[:2]) - hedef), 4.0)
 

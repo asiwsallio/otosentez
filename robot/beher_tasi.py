@@ -320,11 +320,11 @@ class Tasiyici:
             ori[2] = float(yaw)
         return [xy[0], xy[1], z] + ori
 
-    def move(self, label, xy, z, speed, yaw=None):
+    def move(self, label, xy, z, speed, yaw=None, ivme=None):
         """Tutucu asagi bakar (ORI); yaw verilirse yalniz bu hareket icin bilek yonu o olur."""
         p = self._pose(xy, z, yaw)
         return self._command(label, self.arm.set_position, x=p[0], y=p[1], z=p[2],
-                             roll=p[3], pitch=p[4], yaw=p[5], speed=speed, mvacc=TCP_ACC,
+                             roll=p[3], pitch=p[4], yaw=p[5], speed=speed, mvacc=ivme or TCP_ACC,
                              wait=not self._check_only, motion_type=0, timeout=MOVE_TIMEOUT)
 
     def grip(self, action):

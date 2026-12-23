@@ -57,6 +57,8 @@ DUZELTME_JSON = KOK / "kalibrasyon" / "duzeltme.json"
 
 GECIS_HIZI = 100.0           # bos tutucuyla gecis (operator istegi, 23 Aralik; once 25)
 TASIMA_HIZI = 50.0           # sise tutulurken yatay
+TASIMA_IVME = 100.0          # mm/s2: kapagindan asili sise sallanmasin
+BIRAKMA_PAYI = 3.0           # mm: masa ~2,4 mm egri; sise masaya bastirilmadan birakilir
 INIS_HIZI = 25.0
 KAVRAMA_HIZI = 10.0
 TASIMA_Z = 230.0
@@ -116,7 +118,7 @@ def tasima_duraklari(st, hedef, tasima_z=TASIMA_Z):
     ust = max(tasima_z, s["ust"][3])
     return [("tasi", "tasima yuksekligi", xy, ust, INIS_HIZI, None, yaw),
             ("hedef_ust", "hedefin ustu", tuple(hedef), ust, TASIMA_HIZI, None, yaw),
-            ("hedef_koy", "hedefe birak", tuple(hedef), z + 1.0, INIS_HIZI, "ac", yaw),
+            ("hedef_koy", "hedefe birak", tuple(hedef), z + BIRAKMA_PAYI, INIS_HIZI, "ac", yaw),
             ("hedef_geri", "hedeften cekil", tuple(hedef), ust, INIS_HIZI, None, yaw)]
 
 
@@ -376,7 +378,7 @@ class Deneyici:
         tasindi = False
         if birak_xy is not None and (kalkis.get("oran") or 0.0) >= KALKIS_BASARI:
             for s in tasima_duraklari(list(S.values()), birak_xy):
-                if not t.move(s[1], s[2], s[3], s[4], s[6]):
+                if not t.move(s[1], s[2], s[3], s[4], s[6], ivme=None if tasindi else TASIMA_IVME):
                     return bitir("iptal", "taşıma hareketi başarısız ({}); tutucu {}".format(
                         s[1], "AÇIK" if tasindi else "KAPALI, şişe tutuluyor olabilir"), "kol hatası")
                 if s[5] == "ac":
