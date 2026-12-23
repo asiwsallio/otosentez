@@ -1,4 +1,9 @@
-"""İki kameralı otomatik kalibrasyon: ChArUco tahtası tutucuda, üst + açılı yan kamera.
+"""[ESKİ YÖNTEM, cek KAPATILDI] İki kameralı kalibrasyon: ChArUco tahtası tutucuda.
+
+23 Aralık: tutucuya takılı tahta yöntemi bırakıldı (bağlantı geometrisi tutucu gövdesine
+çarpıyor). Yerine kalibrasyon/masa_kalibre.py (masaya yapıştırılmış iki A3 dama) kullanılır.
+kameralari_yukle ve el_goz hesapları kalıyor.
+
 
 Komutlar:
   python kalibrasyon/iki_kamera_kalibre.py plan
@@ -243,7 +248,11 @@ def main():
         plan()
         return 0
     if a.komut == "cek":
-        return cek(a)
+        print("KAPATILDI: tutucuya takılı tahta yöntemi kullanılmıyor. el_goz.TAHTA_* bağlantı tanımı tahtanın arka "
+              "kenarını tutucu gövdesinin içine koyuyor (eksenden ~3 mm, TCP'nin 80 mm üstü); bu pozlarla kol "
+              "tahtayı tutucuya çarpabilir. Kalibrasyon artık masaya yapıştırılmış damalarla yapılır: "
+              "python kalibrasyon/masa_kalibre.py (README §6.3).")
+        return 2
     if a.komut == "coz":
         if not a.klasor:
             ap.error("coz için çekim klasörü gerekir")

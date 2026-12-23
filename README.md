@@ -283,6 +283,36 @@ Bu konumla (tahmin, f = 1400–1500 aralığında hepsi aynı sonucu veriyor):
 - **Kalibrasyon pozları:** tahta, yüzü yan kameraya dönecek şekilde tutulur. Bağlantı parçası şöyle yapılmalı: tahta merkezi TCP'den tutucunun +x yönünde 60 mm ileride ve 40 mm yukarıda, yüzü +x yönüne bakan ve yataydan **35°** kalkık (45° denendi: iki kameraya birden daha az pozda dönük kalıyor). `plan` 25 poz verir; hepsinde tahta iki kamerada da tam görünüyor, bakış açısı ≤ 60°. Tutucu z'si 100–180 mm (tahta daha yüksekte yan kameranın karesinden çıkıyor).
 - **Görülmeyenler:** 23 Aralık karelerinde tutucunun siyah parmakları görünmedi; kol kaba yaklaşınca karede olup olmadıkları denetlenmeli.
 
+### 6.3 Masa damalarıyla kalibrasyon ve kendi kendine deneme döngüsü (23 Aralık, robotta denenmedi)
+
+Tutucuya takılı tahta yöntemi bırakıldı (bağlantı tanımı tahtayı tutucu gövdesine sokuyordu; `iki_kamera_kalibre.py cek` kapatıldı). Yerine masaya yapıştırılmış iki A3 ChArUco daması kullanılır.
+
+| Dosya | Ne yapar |
+|---|---|
+| `kalibrasyon/masa_damalari.json` | Damaların ölçüsü (kare 36,86 × 36,78 mm, cetvel: 258/7 ve 331/9), işaret aralıkları (SAĞ 0–34, SOL 35–69), yerleri ve dokunulacak köşeler. Sabit değil, veri |
+| `robot/masa_damalari.py` | Köşe bulma (aynı işaret iki kez görünürse sebebini yeriyle söyler), iki kamera + damaların yeri + kare ölçüsünün ortak çözümü, kabul sınırları, beklenen hata |
+| `kalibrasyon/masa_kalibre.py` | `tara`, `dokun`, `coz`, `yenile`, `denetle` |
+| `robot/kameralar.py` | İki kamerayı yükler (`iki_kamera.json` varsa onu) ve kare çeker |
+| `robot/sise_bul.py` | Şişeyi bulur: üstte kapaktaki etiket (yoksa mavi kapak), yanda kapağın **alt** kenarı (etiket eğik bakışta üst kenarı örtüyor); iki kameranın uyuşmasını denetler; yan kamerada açık parmakları ölçer |
+| `robot/deneme_dongusu.py` | Bul → planla → kuru çalıştır → yaklaş → ölç/düzelt → kavra → (kaldır) → bırak → kaydet → sebep → sınırlı kalibrasyon düzeltmesi |
+| `tests/test_asama3.py`, `tests/sentetik.py`, `tests/sahte_dunya.py` | Sentetik görüntülerle ve sahte kolla testler (~1 dakika) |
+
+**Kabul sınırları (aşılırsa kalibrasyon yazılmaz):** üst kamera ≤ 1,0 px, yan ≤ 1,5 px; dokunuşlar damalarla rms ≤ 1,5 mm, en büyük ≤ 3 mm; kare ölçüsü cetvelden ≤ %2 farklı; üstte ≥ 40, yanda ≥ 30 köşe.
+
+**Dokunulacak köşeler:** damaların uzak köşeleri 400 mm erişim sınırının dışında kalıyor. Her damada kolun rahat eriştiği (tabandan 175–345 mm) ve birbirinden en uzak 4 iç köşe seçildi: SAĞ 18, 28, 42, 52; SOL 32, 35, 48, 53. Her köşeye yaw −90 ve +90 ile dokunulur; ortalama kalemin eksenden kaçıklığını siler (kalem yana 3 cm'ye kadar kaçık olabilir, ucu parmaklardan 3–4 cm aşağıda olmalı, çünkü `MIN_Z` = 15 mm TCP'ye uygulanır).
+
+**Deneme döngüsünün kuralları:**
+- Fotoğraflar kol park yerindeyken çekilir (döngü başındaki konum). Önerilen park: (0, −130, 300), yaw −90: yan kameranın karesinde değil, üst kamerada damaların dışında kalıyor.
+- Her denemenin bütün durakları ön kontrol + kuru çalıştırmadan geçer; yaklaşmadaki her küçük düzeltme de.
+- Kapalı döngü yalnız kapanma yönünü düzeltir (en fazla 4 tur, adım ≤ 5 mm, toplam ≤ 15 mm); yükseklik iki kameradan ≈ 0,3 mm bulunduğu için düşey düzeltme yapılmaz (parmak ucunun düşey ölçümü ~2 mm sapıyor).
+- Kalibrasyon düzeltmesi (`kalibrasyon/duzeltme.json`): kapalı döngünün bulduğu kaçıklığın yarısı; adım ≤ 1,5 mm, toplam ≤ 5 mm. Güvenlik sınırları, hızlar ve kuru çalıştırma kuralı hiçbir düzeltmeyle değişmez. Kod değişikliğini betik yapmaz.
+- Dur: üst üste 2 başarısız deneme, şişe bulunamaz ya da 10 mm'den fazla kayarsa, kol hatası, damalarla denetim 3 px'i geçerse.
+- `--kaldir` için `--kg` zorunlu. Tutucu (≈ 0,277 kg) + şişe 0,6 kg'ı aşarsa `--yuk-asimi-izni "SEBEP"` gerekir; 0,27 kg'lık şişe sınırın içinde.
+
+**Robotsuz ve kamerasız denenebilenler:** `python -m unittest discover -s tests`; `masa_kalibre.py tara|denetle --goruntu UST.png YAN.png`; `deneme_dongusu.py --goruntu UST.png YAN.png` (plan modu).
+
+**Denenmeyenler:** robot ve gerçek kamerayla hiçbir adım; kalem dokunuşu yalnız sahte kolla; parmakların gerçek görüntüde bulunması (23 Aralık karelerinde görünmediler); yaw işareti (`kavrama.YAW_ISARETI`) hâlâ doğrulanmadı ve kavramadan önce denetlenmeli; masa yüksekliği −9,335 mm varsayılıyor.
+
 ---
 
 ## 7. Betikler ve kullanım

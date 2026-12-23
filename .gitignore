@@ -13,3 +13,5 @@ veri/denemeler/**/*.png
 veri/denemeler/**/*.jpg
 veri/denemeler/**/*.npy
 veri/kalibrasyon_cekimi/
+# Masa damalari taramalari (yan kamera insanlari gorebilir)
+veri/masa_kalibrasyon/

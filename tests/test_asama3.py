@@ -1,0 +1,342 @@
+"""Aşama 3 testleri: masa damalarıyla kalibrasyon, şişe bulma, kendi kendine deneme döngüsü.
+
+Robot ve kamera gerekmez. Görüntülü testler cv2 ister (yoksa atlanır) ve sentetik
+görüntü çizdiği için toplam ~1-2 dakika sürer.
+Çalıştırma: python -m unittest discover -s tests
+"""
+import copy
+import importlib.util
+import json
+import math
+import os
+import sys
+import tempfile
+import types
+import unittest
+from pathlib import Path
+
+import numpy as np
+
+KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(KOK, "robot"))
+sys.path.insert(0, os.path.join(KOK, "kalibrasyon"))
+sys.path.insert(0, os.path.join(KOK, "tests"))
+
+import geometri as geo  # noqa: E402
+import kavrama  # noqa: E402
+import masa_damalari as md  # noqa: E402
+import yan_kamera as yk  # noqa: E402
+
+CV2 = importlib.util.find_spec("cv2") is not None
+GERCEK_KOSELER = os.path.join(KOK, "veri", "ornek", "dama_koseleri_2026-12-23_1644.json")
+
+
+def kameralar_gercek():
+    """Testlerin 'gerçek' kameraları: üst eski kalibrasyondan biraz döndürülmüş, yan 23 Aralık ölçümüne yakın."""
+    u0 = geo.Kamera.ust_kamera_json()
+    T = u0.T.copy()
+    T[:3, :3] = md._rodrigues(np.radians([0.8, -0.5, 0.3])) @ T[:3, :3]
+    T[:3, 3] += [4.0, -3.0, 6.0]
+    ust = geo.Kamera(u0.fx, u0.fy, u0.cx, u0.cy, T, u0.bozulma, ad="ust")
+    yan = geo.Kamera(1428, 1428, 960, 540, yk.tahmin().T, [0.045, 0, 0, 0, 0], ad="yan")
+    return ust, yan
+
+
+def gercek_masa(cfg):
+    g = copy.deepcopy(cfg)
+    g["kare_mm"]["x"], g["kare_mm"]["y"] = 36.80, 36.70
+    g["tahtalar"]["SAG"].update(merkez=[-76.0, -293.0], aci_deg=0.4)
+    g["tahtalar"]["SOL"].update(merkez=[219.0, -291.5], aci_deg=0.6)
+    return g
+
+
+def dokunuslar(gercek, cfg, kalem=(12.0, -20.0), sd=0.4, seed=1):
+    rng = np.random.default_rng(seed)
+    out = []
+    for ad in gercek["tahtalar"]:
+        for i in cfg["dokunulacak_koseler"][ad]:
+            P = md.kose_robot(gercek, ad, [i])[0, :2]
+            w = np.asarray(kalem)
+            o = [{"x": P[0] - w[0] + rng.normal(0, sd), "y": P[1] - w[1] + rng.normal(0, sd), "z": 30.0},
+                 {"x": P[0] + w[0] + rng.normal(0, sd), "y": P[1] + w[1] + rng.normal(0, sd), "z": 30.0}]
+            xy, _, _ = md.dokunus_ortalamasi(o)
+            out.append({"tahta": ad, "id": i, "xy": xy.tolist()})
+    return out
+
+
+def ucgen_hatasi(ust_g, yan_g, ust, yan, z=182.4):
+    e = []
+    for p in yk.is_alani_noktalari(z, 6, 9):
+        a, b = ust_g.izdusum(p), yan_g.izdusum(p)
+        if ust_g.karede_mi(a, 10) and yan_g.karede_mi(b, 10):
+            m, _ = geo.ucgenle(ust, a, yan, b)
+            e.append(np.linalg.norm(m - p))
+    return np.array(e)
+
+
+class MasaKalibrasyonHesap(unittest.TestCase):
+    def test_gercek_koselerle_kaba_cozum(self):
+        """23 Aralık 16:44 gerçek köşeleri: dokunuşsuz çözüm 1 px'ten iyi tutuyor; yan kamera ölçümle uyumlu."""
+        cfg = md.oku()
+        K = json.loads(Path(GERCEK_KOSELER).read_text(encoding="utf-8"))
+        t = {"ust": {"SAG": K["UST SAG"], "SOL": K["UST SOL"]}, "yan": {"SAG": K["YAN SAG"], "SOL": K["YAN SOL"]}}
+        r = md.Cozucu(cfg, t, geo.Kamera.ust_kamera_json(), yk.tahmin()).coz()
+        self.assertEqual(r["sorunlar"], [])
+        self.assertLess(r["kameralar"]["ust"]["rms_px"], 1.0)
+        self.assertLess(r["kameralar"]["yan"]["rms_px"], 1.0)
+        y = r["kameralar"]["yan"]
+        self.assertTrue(1380 < y["f_px"] < 1480)
+        self.assertAlmostEqual(y["asagi_egim_deg"], 26.8, delta=0.6)
+
+    def test_dokunuslu_ortak_cozum_dogru(self):
+        """Sentetik sahne: kare ölçüsü, damaların yeri ve iki kamera birlikte; kapak hizasında %95 hata < 1 mm."""
+        cfg = md.oku()
+        g = gercek_masa(cfg)
+        ust_g, yan_g = kameralar_gercek()
+        rng = np.random.default_rng(3)
+        n = md.kose_sayisi(cfg)
+        t = {"ust": {}, "yan": {}}
+        for ad in ("SAG", "SOL"):
+            ids = np.arange(n)
+            P = md.kose_robot(g, ad, ids)
+            for kam, k in (("ust", ust_g), ("yan", yan_g)):
+                uv = k.izdusum(P) + rng.normal(0, 0.3, (n, 2))
+                m = np.array([k.karede_mi(q, 5) for q in uv])
+                t[kam][ad] = [[int(i), float(a), float(b)] for i, (a, b) in zip(ids[m], uv[m])]
+        c = md.Cozucu(cfg, t, geo.Kamera.ust_kamera_json(), yk.tahmin(), dokunuslar=dokunuslar(g, cfg))
+        r = c.coz()
+        self.assertEqual(r["sorunlar"], [])
+        self.assertAlmostEqual(r["kare_mm"]["x"], 36.80, delta=0.08)
+        self.assertAlmostEqual(r["kare_mm"]["y"], 36.70, delta=0.08)
+        ust, yan = c.kameralar()
+        e = ucgen_hatasi(ust_g, yan_g, ust, yan)
+        self.assertLess(np.percentile(e, 95), 1.0)
+        h = c.beklenen_hata(n=20)
+        self.assertLess(h["p95"], 2.0)
+
+    def test_kotu_dokunus_reddedilir(self):
+        cfg = md.oku()
+        g = gercek_masa(cfg)
+        ust_g, yan_g = kameralar_gercek()
+        n = md.kose_sayisi(cfg)
+        t = {"ust": {}, "yan": {}}
+        for ad in ("SAG", "SOL"):
+            P = md.kose_robot(g, ad, np.arange(n))
+            for kam, k in (("ust", ust_g), ("yan", yan_g)):
+                uv = k.izdusum(P)
+                t[kam][ad] = [[i, float(a), float(b)] for i, (a, b) in enumerate(uv) if k.karede_mi((a, b), 5)]
+        dok = dokunuslar(g, cfg)
+        dok[2]["xy"][0] += 8.0                     # yanlış köşeye dokunulmuş
+        r = md.Cozucu(cfg, t, geo.Kamera.ust_kamera_json(), yk.tahmin(), dokunuslar=dok).coz()
+        self.assertTrue(any("dokunuş" in s for s in r["sorunlar"]))
+
+    def test_kalem_kacikligi_ortalamayla_silinir(self):
+        o = [{"x": 100.0 - 12, "y": -300.0 + 20, "z": 30.0}, {"x": 100.0 + 12, "y": -300.0 - 20, "z": 30.1}]
+        xy, kac, z = md.dokunus_ortalamasi(o)
+        self.assertLess(np.linalg.norm(xy - [100, -300]), 1e-9)
+        self.assertLess(np.linalg.norm(-kac - [12, -20]), 1e-9)
+
+
+@unittest.skipUnless(CV2, "cv2 yok")
+class MasaKalibrasyonGoruntu(unittest.TestCase):
+    def test_goruntuden_kose_ve_tam_cozum(self):
+        import sentetik as sn
+        cfg = md.oku()
+        g = gercek_masa(cfg)
+        ust_g, yan_g = kameralar_gercek()
+        kareler = {"ust": sn.isle(ust_g, g), "yan": sn.isle(yan_g, g)}
+        tespit = {k: md.damalari_bul(im, cfg)["koseler"] for k, im in kareler.items()}
+        self.assertGreaterEqual(len(tespit["ust"]["SAG"]) + len(tespit["ust"]["SOL"]), 100)
+        self.assertGreaterEqual(len(tespit["yan"]["SOL"]), 45)
+        c = md.Cozucu(cfg, tespit, geo.Kamera.ust_kamera_json(), yk.tahmin(), dokunuslar=dokunuslar(g, cfg))
+        r = c.coz()
+        self.assertEqual(r["sorunlar"], [])
+        self.assertLess(r["kameralar"]["ust"]["rms_px"], 0.5)
+        ust, yan = c.kameralar()
+        self.assertLess(np.percentile(ucgen_hatasi(ust_g, yan_g, ust, yan), 95), 1.0)
+
+    def test_ayni_isaret_iki_kez(self):
+        """Masada eski küçük A4 dama (id 0-16) varsa sebebi yeriyle söylenir."""
+        import sentetik as sn
+        cfg = md.oku()
+        ust_g, _ = kameralar_gercek()
+        img = sn.isle(ust_g, cfg, ekstra_dama={"merkez": (-230.0, -420.0), "kare": 20.0, "ids_ilk": 0})
+        r = md.damalari_bul(img, cfg)
+        self.assertTrue(any("iki kez" in s and "SAG" in s for s in r["sorunlar"]))
+        self.assertEqual(r["koseler"]["SAG"], [])
+        self.assertGreater(len(r["koseler"]["SOL"]), 40)
+
+
+@unittest.skipUnless(CV2, "cv2 yok")
+class SiseBulma(unittest.TestCase):
+    def setUp(self):
+        import etiket
+        self.cfg = md.oku()
+        self.kat = etiket.katalog_oku()
+        self.ust, self.yan = kameralar_gercek()
+
+    def test_konum_ve_yukseklik(self):
+        import sentetik as sn
+        import sise_bul
+        for xyz in ([60.0, -280.0, 182.6], [-150.0, -250.0, 182.6]):
+            k = {"ust": sn.isle(self.ust, self.cfg, sise={"xyz": xyz}),
+                 "yan": sn.isle(self.yan, self.cfg, sise={"xyz": xyz})}
+            b = sise_bul.bul(k, self.ust, self.yan, self.kat)
+            self.assertIsNone(b["sorun"])
+            self.assertTrue(b["tutarli"])
+            self.assertLess(np.linalg.norm(np.asarray(b["xyz"]) - xyz), 1.0)
+
+    def test_parmak_kapanma_hatasi(self):
+        import deneme_dongusu as dd
+        import sentetik as sn
+        xyz = np.array([60.0, -280.0, 182.6])
+        yaw = kavrama.yaw_sec(xyz, self.yan.merkez)
+        c = np.r_[kavrama.kapanma_yonu(yaw), 0]
+        tcp = xyz + [0, 0, 30]
+        for kayma in (0.0, 2.0, -3.0):
+            img = sn.isle(self.yan, self.cfg, sise={"xyz": xyz}, parmak={"tcp": tcp + kayma * c, "yaw": yaw})
+            o = dd.yaklasma_olcumu(img, self.yan, xyz, tcp, yaw)
+            self.assertTrue(o["parmak_goruldu"])
+            self.assertAlmostEqual(o["kapanma_mm"], kayma, delta=0.8)
+
+
+class DonguKarar(unittest.TestCase):
+    def test_duzeltme_sinirli(self):
+        import deneme_dongusu as dd
+        d = {"dx": 0.0, "dy": 0.0, "dz": 0.0, "gecmis": []}
+        for _ in range(10):
+            d = dd.duzeltme_guncelle(d, [6.0, 0.0, 0.0], "test", yaz=False)
+        self.assertLessEqual(math.hypot(d["dx"], d["dy"]), dd.DUZ_TOPLAM + 1e-9)
+        d2 = dd.duzeltme_guncelle({"dx": 0.0, "dy": 0.0, "dz": 0.0}, [10.0, 0, 0], "test", yaz=False)
+        self.assertAlmostEqual(d2["dx"], dd.DUZ_ADIM)
+
+    def test_analiz_sebepleri(self):
+        import deneme_dongusu as dd
+        o = [{"kapak_goruldu": True, "parmak_goruldu": True, "kapanma_mm": 3.4, "dusey_mm": 0.0,
+              "kapanma_yonu": [0.0, 1.0]}]
+        a = dd.analiz({"tutarli": True}, o, {"oran": 0.05}, True, 1.0, None)
+        self.assertEqual(a["etiket"], "iska")
+        self.assertTrue(any("kapanma yönünde" in s for s in a["sebepler"]))
+        a = dd.analiz({"tutarli": True}, o, {"oran": 0.9}, True, 0.5, None)
+        self.assertEqual(a["etiket"], "basari")
+        a = dd.analiz({"tutarli": True}, [], {}, False, None, None)
+        self.assertEqual(a["etiket"], "dogrulanmadi")
+
+    def test_duraklar_guvenli_ve_park(self):
+        import deneme_dongusu as dd
+        import guvenlik as gv
+        st = dd.duraklar([60, -280, 182.6], -162.0, True, park=((0.0, -160.0), 230.0, -90.0))
+        self.assertEqual([s[0] for s in st], ["ust", "yaklas", "kavra", "kaldir", "koy", "geri", "park"])
+        self.assertEqual(gv.duraklar_sorunlari(st), [])
+        self.assertEqual(st[-1][6], -90.0)
+
+
+@unittest.skipUnless(CV2, "cv2 yok")
+class DonguSahteDunya(unittest.TestCase):
+    """Sahte kol + sentetik kameralarla tam deneme (her biri ~20 s)."""
+
+    def _dene(self, kacik, parmak=True):
+        import beher_tasi as bt
+        import deneme_dongusu as dd
+        import etiket
+        import kayit
+        from sahte_dunya import SahteDunya
+        bt.log = lambda *a: None
+        tmp = tempfile.mkdtemp()
+        kayit.DENEME_KLASORU = tmp
+        cfg = md.oku()
+        ust, yan = kameralar_gercek()
+        w = SahteDunya(cfg, ust, yan, [60.0, -280.0, 182.6], parmak_gorunur=parmak)
+        t = bt.Tasiyici(w)
+        t.init()
+        t.yuk_izni = "test"
+        a = types.SimpleNamespace(kaldir=True, kg=0.27, tip=1, kuru_atla=None, yuk_asimi_izni="test")
+        de = dd.Deneyici(t, w, ust, yan, etiket.katalog_oku(), a, ((0.0, -160.0), 230.0, -90.0),
+                         kare_al=w.kareler, yan_kare_al=w.yan_kare, log=lambda *x: None)
+        r = de.tek({"dx": kacik[0], "dy": kacik[1], "dz": 0.0})
+        kayitlar = [os.path.join(dp, f) for dp, _, fs in os.walk(tmp) for f in fs if f == "deneme.json"]
+        self.assertEqual(len(kayitlar), 1)
+        k = json.loads(Path(kayitlar[0]).read_text(encoding="utf-8"))
+        return r, k, w
+
+    def test_kacik_bulunan_konum_duzeltilip_tutulur(self):
+        r, k, w = self._dene((3.0, -2.5))
+        self.assertEqual(r["etiket"], "basari")
+        self.assertGreater(np.linalg.norm(r["duzeltme_onerisi"]), 1.5)    # sistematik kaçıklık öğrenildi
+        for an in ("once", "yaklasma", "kavra_once", "kapali", "kaldirma_sonrasi", "sonra"):
+            self.assertIn(an, k["goruntuler"])
+        self.assertFalse(w.tutuyor)
+        self.assertEqual(w.tutucu[-1], "ac")
+
+    def test_parmak_gorunmezse_iska_ve_sebep(self):
+        r, k, w = self._dene((3.0, -2.5), parmak=False)
+        self.assertEqual(r["etiket"], "iska")
+        self.assertTrue(any("parmaklar görülmedi" in s for s in r["sebepler"]))
+
+
+class Dokunus(unittest.TestCase):
+    def test_sahte_kolla_klavyeli_dokunus(self):
+        """Sahte kol ve otomatik 'operatör': 8 köşe x 2 yaw kaydedilir, kalem kaçıklığı bulunur."""
+        import beher_tasi as bt
+        import kayit
+        import masa_kalibre as mk
+        from sahte_kol import SahteKol
+        bt.log = lambda *a: None
+        tmp = tempfile.mkdtemp()
+        kayit.KOSU_KLASORU = tmp
+        md.DOKUNUS_JSON = type(md.DOKUNUS_JSON)(os.path.join(tmp, "dokunus.json"))
+        cfg = md.oku()
+        g = gercek_masa(cfg)
+        kalem = np.array([12.0, -20.0])                       # yaw −90'da kalem ucu TCP'ye göre
+        kol = SahteKol()
+        kol.konum = [0.0, -200.0, 200.0, 180.0, 0.0, -90.0]
+        durum = {"yaw": -90.0}
+        eski = kol.set_position
+
+        def set_position(**kw):
+            if not kol._only_check_type and kw.get("yaw") is not None:
+                durum["yaw"] = kw["yaw"]
+            return eski(**kw)
+
+        kol.set_position = set_position
+        hedefler = {}
+        for ad in g["tahtalar"]:
+            for i in cfg["dokunulacak_koseler"][ad]:
+                hedefler[(ad, i)] = md.kose_robot(g, ad, [i])[0, :2]
+        kose_sirasi = [(ad, i) for ad, i, _, _, _ in mk.dokunus_plani(cfg)]
+        sayac = {"n": 0}
+        cevaplar = iter(["e", "", "e"])
+        adim = {"v": 1.0}
+
+        def giris(soru):
+            if not soru.startswith("  [x="):
+                return next(cevaplar)
+            ad, i = kose_sirasi[sayac["n"]]
+            w = mk._dondur(kalem, durum["yaw"] + 90.0)
+            hedef = np.r_[hedefler[(ad, i)] - w, 30.0]
+            p = np.array(kol.konum[:3])
+            e = hedef - p
+            j = int(np.argmax(np.abs(e)))
+            if abs(e[j]) < 0.15:
+                sayac["n"] += 1
+                return "k"
+            for s in (10.0, 5.0, 1.0, 0.5, 0.2):
+                if abs(e[j]) >= s * 0.75:
+                    break
+            if s != adim["v"]:
+                adim["v"] = s
+                return str(s)
+            return "xyz"[j] + ("+" if e[j] > 0 else "-")
+
+        a = types.SimpleNamespace(kuru_atla=None)
+        sonuc = mk.dokun(a, giris=giris, arm=kol, log=lambda *x: None)
+        self.assertEqual(sonuc, 0)
+        d = json.loads(Path(md.DOKUNUS_JSON).read_text(encoding="utf-8"))
+        self.assertEqual(len(d["dokunuslar"]), 8)
+        self.assertLess(np.linalg.norm(np.asarray(d["kalem_kacikligi_yaw_eksi90"]) - kalem), 0.3)
+        for x in d["dokunuslar"]:
+            self.assertLess(np.linalg.norm(np.asarray(x["xy"]) - hedefler[(x["tahta"], x["id"])]), 0.3)
+
+
+if __name__ == "__main__":
+    unittest.main()

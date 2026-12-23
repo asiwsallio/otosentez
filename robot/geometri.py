@@ -59,7 +59,7 @@ class Kamera:
         self.fx, self.fy, self.cx, self.cy = float(fx), float(fy), float(cx), float(cy)
         self.T = np.asarray(T_robot_kamera, float)
         self.T_ters = ters_donusum(self.T)
-        b = list(bozulma or [])
+        b = [] if bozulma is None else list(bozulma)
         self.bozulma = np.array((b + [0.0] * 5)[:5], float)
         self.genislik, self.yukseklik, self.ad = int(genislik), int(yukseklik), ad
 

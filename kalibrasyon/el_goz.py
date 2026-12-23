@@ -154,7 +154,10 @@ def tahta_tutarliligi(Y1, Y2):
 
 
 # --- poz planı ----------------------------------------------------------
-# Tahtanın tutucuya takılışı (bağlantı parçası henüz yapılmadı; parça bu tanıma göre yapılmalı):
+# UYARI (23 Aralık): bu bağlantı tanımı tahtanın arka kenarını tutucu gövdesinin içine koyuyor
+# (eksenden ~3 mm, TCP'nin 80 mm üstü); yöntem bırakıldı, iki_kamera_kalibre.py cek kapatıldı.
+# Kalibrasyon masa damalarıyla yapılır (masa_kalibre.py). Aşağıdakiler yalnız eski testler için.
+# Tahtanın tutucuya takılışı (ESKİ):
 # tahta merkezi TCP'den tutucunun +x ekseni yönünde 60 mm, 40 mm yukarıda; yüzü tutucunun
 # +x yönüne bakar ve yataydan TAHTA_EGIM_DEG kadar kalkıktır (35°: yüzün normali 55° yukarı;
 # 45° denendi, iki kameraya birden daha az pozda dönük kalıyor).

@@ -10,13 +10,13 @@
    veri/denemeler/denemeler.jsonl dizininde listelenir. Asama 4'teki ogrenme ve
    modeller bu kayda dayanacak. Alanlar (rapordaki sema):
      kimlik        deneme_id, zaman, git_surumu, kalibrasyon_surumu
-     goruntuler    {an: {kamera: dosya_adi}}  anlar: once, yaklasma, kaldirma_sonrasi
+     goruntuler    {an: {kamera: dosya_adi}}  anlar: once, yaklasma, kavra_once, kapali, kaldirma_sonrasi, sonra
      algilama      kap/etiket piksel konumu, 3B konum, cap, boy, etiket kimligi
      hesaplanan    planlanan kavrama pozu, bilek acisi, komsu boslugu
      uygulanan     kapali dongu duzeltmeleri, son poz, eklem acilari, tutucu komutu
      olculen_hata  yan kamerayla parmak-kapak farki {x, y, z} mm
      guvenlik      kuru calistirma sonucu, hata ve uyari kodlari
-     sonuc         basari | kayma | iska | carpisma | iptal  (+ kaynak: otomatik/insan)
+     sonuc         basari | kayma | iska | carpisma | iptal | dogrulanmadi  (+ kaynak: otomatik/insan)
 
 Goruntuler git deposuna GIRMEZ (.gitignore) ve GitHub'a yuklenmez: yan kamera
 laboratuvardaki insanlari da gorebilir.
@@ -35,9 +35,9 @@ KOSU_KLASORU = os.path.join(KOK, "robot", "kayitlar")
 DENEME_KLASORU = os.path.join(KOK, "veri", "denemeler")
 
 SEMA_SURUMU = 1
-SONUCLAR = ("basari", "kayma", "iska", "carpisma", "iptal")
+SONUCLAR = ("basari", "kayma", "iska", "carpisma", "iptal", "dogrulanmadi")
 SONUC_KAYNAKLARI = ("otomatik", "insan")
-ANLAR = ("once", "yaklasma", "kaldirma_sonrasi")
+ANLAR = ("once", "yaklasma", "kavra_once", "kapali", "kaldirma_sonrasi", "sonra")
 KAMERALAR = ("ust_renk", "ust_derinlik", "yan")
 ZORUNLU_ALANLAR = ("sema_surumu", "deneme_id", "zaman", "git_surumu", "kalibrasyon_surumu", "goruntuler",
                    "algilama", "hesaplanan", "uygulanan", "olculen_hata", "guvenlik", "sonuc")
