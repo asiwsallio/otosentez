@@ -327,6 +327,8 @@ def dokun(a, giris=input, arm=None, log=print):
                     log("Kalem ucu TCP'ye göre ({:.1f}, {:.1f}) mm kaçık (yaw −90'da).".format(*kacik))
                     sira = sira[:j + 1] + dokunus_plani(cfg, kacik)[j + 1:]
             j += 1
+        # bitis de ara yaw'dan gecer: yaw +90'dan -90'a tek hamlede donus J6'yi -270'te birakti (23 Aralik)
+        t.move("bitis ara donus", (p[0], p[1]), GUVENLI_Z, GECIS_HIZI, ARA_YAW)
         t.move("bitis", (p[0], p[1]), GUVENLI_Z, GECIS_HIZI)
         sonuc = dokunuslari_ozetle(okumalar)
         md.DOKUNUS_JSON.write_text(json.dumps(sonuc, ensure_ascii=False, indent=1), encoding="utf-8")

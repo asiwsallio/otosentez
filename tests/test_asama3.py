@@ -312,7 +312,7 @@ class DonguKarar(unittest.TestCase):
 class DonguSahteDunya(unittest.TestCase):
     """Sahte kol + sentetik kameralarla tam deneme (her biri ~20 s)."""
 
-    def _dene(self, kacik, parmak=True, yan_yok=None):
+    def _dene(self, kacik, parmak=True, yan_yok=None, hedef=None):
         import beher_tasi as bt
         import deneme_dongusu as dd
         import etiket
@@ -327,7 +327,8 @@ class DonguSahteDunya(unittest.TestCase):
         t = bt.Tasiyici(w)
         t.init()
         t.yuk_izni = "test"
-        a = types.SimpleNamespace(kaldir=True, kg=0.27, tip=1, kuru_atla=None, yuk_asimi_izni="test")
+        a = types.SimpleNamespace(kaldir=True, kg=0.27, tip=1, kuru_atla=None, yuk_asimi_izni="test",
+                                  hedef_xy=hedef)
         kare_al, yan_kare_al = w.kareler, w.yan_kare
         if yan_yok == "once":
             kare_al = lambda: dict(w.kareler(), yan=None)          # noqa: E731
@@ -358,6 +359,21 @@ class DonguSahteDunya(unittest.TestCase):
             self.assertIn(an, k["goruntuler"])
         self.assertFalse(w.tutuyor)
         self.assertEqual(w.tutucu[-1], "ac")
+
+    def test_hedefe_tasir(self):
+        import deneme_dongusu as dd
+        hedef = dd.hedef_coz(["sag-alt"], md.oku())
+        r, k, w = self._dene((0.0, 0.0), hedef=hedef)
+        self.assertEqual(r["etiket"], "basari")
+        self.assertTrue(k["uygulanan"]["tasindi"])
+        self.assertFalse(w.tutuyor)
+        self.assertLess(np.linalg.norm(np.array(w.kapak[:2]) - hedef), 4.0)
+
+    def test_kalkis_dogrulanmazsa_tasimaz(self):
+        r, k, w = self._dene((3.0, -2.5), parmak=False, hedef=(-150.0, -200.0))
+        self.assertEqual(r["etiket"], "iska")
+        self.assertFalse(k["uygulanan"]["tasindi"])
+        self.assertLess(np.linalg.norm(np.array(w.kapak[:2]) - [60.0, -280.0]), 1.0)
 
     def test_kamera_yoksa_kol_hareket_etmez(self):
         r, k, w = self._dene((0.0, 0.0), yan_yok="once")

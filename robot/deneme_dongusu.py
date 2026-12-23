@@ -18,6 +18,9 @@
         8. kayıt (veri/denemeler/<tarih>/<deneme_id>/), sebep ve ölçülen hatalar
         9. ölçülen sistematik kaçıklığın yarısı kalibrasyon düzeltmesine eklenir
            (kalibrasyon/duzeltme.json; adım en fazla 1,5 mm, toplam en fazla 5 mm)
+      --hedef X Y | --hedef sag-alt (--kaldir ile): kalkış yan kamerada doğrulanırsa şişe taşıma
+      yüksekliğinde hedefe götürülüp bırakılır; doğrulanmazsa eski yerine konur. Tek deneme yapılır.
+      sag-alt = SAĞ damanın robota yakın sağ iç köşesi (kimlik 53).
       Dur: üst üste 2 başarısız deneme, şişe bulunamaz ya da 10 mm'den fazla kayarsa,
       kol hatası, kalibrasyon denetimi 3 px'i geçerse.
 
@@ -63,6 +66,7 @@ DUZ_ADIM = 1.5
 DUZ_TOPLAM = 5.0
 MAX_ARDISIK_HATA = 2
 SISE_KAYMA_DUR = 10.0
+SAG_ALT_KOSE = 53            # --hedef sag-alt
 KAPANMA_PAYI = 2.5           # parmaklar kapaktan bu kadar kaçıkta hâlâ tutar (README §4)
 ONERILEN_PARK = (0.0, -130.0, 300.0)   # yan kameranın karesinde değil, üst kamerada damaların dışında
 
@@ -91,6 +95,30 @@ def duzeltme_guncelle(d, olcum_xyz, kaynak, yol=DUZELTME_JSON, yaz=True):
 
 
 # --- plan ---------------------------------------------------------------------------
+def hedef_coz(deger, cfg=None):
+    """--hedef: ['sag-alt'] ya da ['X', 'Y'] -> (x, y) mm; None -> None."""
+    if deger is None:
+        return None
+    if len(deger) == 1 and deger[0] == "sag-alt":
+        import masa_damalari as md
+        k = md.kose_robot(cfg or md.oku(), "SAG", [SAG_ALT_KOSE])[0]
+        return float(k[0]), float(k[1])
+    if len(deger) == 2:
+        return float(deger[0]), float(deger[1])
+    raise ValueError("--hedef: 'sag-alt' ya da iki sayı (X Y)")
+
+
+def tasima_duraklari(st, hedef, tasima_z=TASIMA_Z):
+    """Kaldırılmış şişeyi hedefe götüren duraklar; yükseklikler kavrama durağından."""
+    s = {d[0]: d for d in st}
+    yaw, xy, z = s["kavra"][6], s["kavra"][2], s["kavra"][3]
+    ust = max(tasima_z, s["ust"][3])
+    return [("tasi", "tasima yuksekligi", xy, ust, INIS_HIZI, None, yaw),
+            ("hedef_ust", "hedefin ustu", tuple(hedef), ust, GECIS_HIZI, None, yaw),
+            ("hedef_koy", "hedefe birak", tuple(hedef), z + 1.0, INIS_HIZI, "ac", yaw),
+            ("hedef_geri", "hedeften cekil", tuple(hedef), ust, INIS_HIZI, None, yaw)]
+
+
 def duraklar(xyz, yaw, kaldir, tasima_z=TASIMA_Z, kapak_yaricap=15.5, park=None):
     """Durak listesi (anahtar, etiket, xy, z, hız, sonra, yaw). kavrama.py'den, güvenlik denetimli.
 
@@ -255,7 +283,13 @@ class Deneyici:
         self.log("Şişe: ({:.1f}, {:.1f}, {:.1f}) mm [{}], yaw {:.1f}°".format(*xyz, b["kaynak"], yaw))
         if a.kaldir and not t.yuk_denetle(a.kg):
             return bitir("iptal", "yük sınırı: --yuk-asimi-izni verilmedi")
-        if not t.guvenli_kontrol(st, kuru_atla=a.kuru_atla):
+        birak_xy = getattr(a, "hedef_xy", None)
+        kontrol = list(st)
+        if birak_xy is not None:            # taşıma da kol oynamadan önce baştan sona denetlenir
+            i = [s[0] for s in st].index("koy")
+            kontrol = st[:i] + tasima_duraklari(st, birak_xy) + st[-1:]
+            d.hesaplanan["hedef"] = list(birak_xy)
+        if not t.guvenli_kontrol(kontrol, kuru_atla=a.kuru_atla):
             return bitir("iptal", "ön kontrol ya da kuru çalıştırma geçmedi")
         S = {s[0]: s for s in st}
 
@@ -295,13 +329,13 @@ class Deneyici:
                 d.uygulanan = {"duzeltmeler": uygulanan, "olcumler": olcumler}
                 t.move("geri", tuple(xy), S["ust"][3], INIS_HIZI, yaw)
                 return bitir("iptal", "kapalı döngü durdu: " + msg)
-            hedef = xy + dz[:2]
+            duz_xy = xy + dz[:2]
             yeni_z = S["yaklas"][3] + dz[2]
-            duz_st = [("duzelt", "kapali dongu duzeltmesi", tuple(hedef), yeni_z, KAVRAMA_HIZI, None, yaw)]
+            duz_st = [("duzelt", "kapali dongu duzeltmesi", tuple(duz_xy), yeni_z, KAVRAMA_HIZI, None, yaw)]
             if not t.guvenli_kontrol(duz_st, kuru_atla=a.kuru_atla) or not t.move(*duz_st[0][1:5], yaw):
                 return bitir("iptal", "düzeltme hareketi geçmedi", "kol hatası")
             uygulanan.append(dz.tolist())
-            xy = hedef
+            xy = duz_xy
             S["yaklas"] = S["yaklas"][:3] + (yeni_z,) + S["yaklas"][4:]
         toplam = dongu.toplam.copy()
         d.uygulanan = {"duzeltmeler": uygulanan, "olcumler": olcumler, "dongu_toplam": toplam.tolist()}
@@ -312,7 +346,11 @@ class Deneyici:
                 s = S[k]
                 kalan.append((s[0], s[1], tuple(xy), s[3] + (toplam[2] if k != "geri" else 0.0), s[4], s[5], s[6]))
         kalan.append(S["park"])
-        if uygulanan and not t.guvenli_kontrol(kalan, kuru_atla=a.kuru_atla):
+        kontrol = kalan
+        if birak_xy is not None:
+            i = [x[0] for x in kalan].index("koy")
+            kontrol = kalan[:i] + tasima_duraklari([S["ust"]] + kalan, birak_xy) + kalan[-1:]
+        if uygulanan and not t.guvenli_kontrol(kontrol, kuru_atla=a.kuru_atla):
             return bitir("iptal", "düzeltilmiş duraklar ön kontrolden geçmedi")
         S.update({s[0]: s for s in kalan})
         if not git("kavra"):
@@ -334,24 +372,42 @@ class Deneyici:
             self._goruntu(d, "kaldirma_sonrasi", {"yan": y_kalk})
             kalkis = kalkis_olcumu(y_kapali, y_kalk, yan, kapak_simdi, S["kaldir"][3] - S["kavra"][3])
             self.log("Kalkış: {}".format(kalkis))
-        if a.kaldir and not git("koy"):
+        tasindi = False
+        if birak_xy is not None and (kalkis.get("oran") or 0.0) >= KALKIS_BASARI:
+            for s in tasima_duraklari(list(S.values()), birak_xy):
+                if not t.move(s[1], s[2], s[3], s[4], s[6]):
+                    return bitir("iptal", "taşıma hareketi başarısız ({}); tutucu {}".format(
+                        s[1], "AÇIK" if tasindi else "KAPALI, şişe tutuluyor olabilir"), "kol hatası")
+                if s[5] == "ac":
+                    if not t.grip("ac"):
+                        return bitir("iptal", "hedefte tutucu açılmadı", "kol hatası")
+                    t.payload(0.0)
+                    tasindi = True
+        elif birak_xy is not None:
+            self.log("Kalkış doğrulanmadı: şişe taşınmıyor, eski yerine konuyor.")
+        if a.kaldir and not tasindi and not git("koy"):
             return bitir("iptal", "yerine koyma başarısız; tutucu KAPALI", "kol hatası")
-        t.grip("ac")
-        if a.kaldir:
-            t.payload(0.0)
-        if not git("geri") or not git("park"):
+        if not tasindi:
+            t.grip("ac")
+            if a.kaldir:
+                t.payload(0.0)
+        if (not tasindi and not git("geri")) or not git("park"):
             return bitir("iptal", "çekilme başarısız", "kol hatası")
         k1 = self.kare_al()
         self._goruntu(d, "sonra", k1)
         b1 = sise_bul.bul(k1, self.ust, yan, self.katalog, a.tip)
         kayma = None
         if not b1.get("sorun"):
-            kayma = float(np.linalg.norm(np.asarray(b1["xyz"])[:2] - np.asarray(b["xyz"])[:2]))
+            kayma = float(np.linalg.norm(np.asarray(b1["xyz"])[:2] - (np.asarray(birak_xy) if tasindi else np.asarray(b["xyz"])[:2])))
         an = analiz(b, olcumler, kalkis, a.kaldir, kayma, toplam if uygulanan else None)
         d.olculen_hata = an["olculen_hata"]
         d.notlar = " | ".join(an["sebepler"])
         d.uygulanan["kalkis"] = kalkis
         d.uygulanan["sise_kaymasi_mm"] = kayma
+        d.uygulanan["tasindi"] = tasindi
+        if tasindi:
+            self.log("Şişe hedefe bırakıldı; hedeften farkı: {}".format(
+                "ölçülemedi" if kayma is None else "{:.1f} mm".format(kayma)))
         d.sonuc_belirle(an["etiket"], aciklama=d.notlar)
         yol = d.kaydet()
         self.log("Sonuç: {} | {}".format(an["etiket"], d.notlar))
@@ -393,6 +449,7 @@ def main():
     ap.add_argument("--calistir", action="store_true", help="KOL HAREKET EDER")
     ap.add_argument("--n", type=int, default=3, help="en fazla deneme sayısı")
     ap.add_argument("--kaldir", action="store_true", help="kavrayınca 20 mm kaldırıp tutuşu doğrula (--kg gerekir)")
+    ap.add_argument("--hedef", nargs="+", metavar="YER", help="şişeyi buraya bırak: sag-alt ya da X Y (mm); --kaldir gerekir")
     ap.add_argument("--kg", type=float, default=None, help="şişenin kütlesi (kg), tartıp yazın")
     ap.add_argument("--tip", type=int, default=1, help="kapaktaki etiketin id'si (veri/kap_katalogu.json)")
     ap.add_argument("--eski-kalibrasyon", action="store_true",
@@ -402,6 +459,14 @@ def main():
     a = ap.parse_args()
     if a.kaldir and (a.kg is None or a.kg <= 0):
         ap.error("--kaldir için --kg ile şişenin tartılmış kütlesini verin")
+    if a.hedef and not a.kaldir:
+        ap.error("--hedef için --kaldir ve --kg gerekir")
+    try:
+        a.hedef_xy = hedef_coz(a.hedef)
+    except ValueError as e:
+        ap.error(str(e))
+    if a.hedef_xy is not None:
+        a.n = 1
     ust, yan, kaynak = km.yukle()
     katalog = etiket.katalog_oku()
     duz = duzeltme_oku()
@@ -421,6 +486,12 @@ def main():
         print("UYARI:", b["uyari"])
     try:
         st = duraklar(xyz, yaw, a.kaldir)
+        if a.hedef_xy is not None:
+            i = [s[0] for s in st].index("koy")
+            st = st[:i] + tasima_duraklari(st, a.hedef_xy)
+            sorun = gv.duraklar_sorunlari(st)
+            if sorun:
+                raise gv.GuvenlikHatasi("; ".join(sorun))
     except gv.GuvenlikHatasi as e:
         print("Plan güvenlik sınırı dışında:", e)
         return 3

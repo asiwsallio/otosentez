@@ -307,6 +307,8 @@ Tutucuya takılı tahta yöntemi bırakıldı (bağlantı tanımı tahtayı tutu
 
 **Dokunulacak köşeler:** damaların uzak köşeleri 400 mm erişim sınırının dışında kalıyor. Her damada tabandan 265–355 mm uzakta 4 iç köşe seçildi: SAĞ 18, 29, 32, 41; SOL 23, 32, 40, 48 (`masa_kalibre.py` içindeki `DOKUNULACAK`; JSON'daki liste kullanılmaz). 190–210 mm'deki eski köşelerde bilek tekilliğe giriyordu. Her köşeye yaw −90 ve +90 ile dokunulur, aradaki dönüş yaw 0'dan geçer (tam 180°'de dönüş yönü belirsiz); ortalama kalemin eksenden kaçıklığını siler. Kapalı parmaklar arasında ~21 mm kaldığı için tutucu kalemi sıkıştıramaz: kalem **tek parmağın iç yüzüne dik bantlanır**, betik tutucuyu hiç açıp kapatmaz. Ucu parmaklardan 3–4 cm aşağıda olmalı (`MIN_Z` = 15 mm TCP'ye uygulanır); yana ~20 mm kaçıklık normaldir.
 
+**Hedefe bırakma:** `deneme_dongusu.py --calistir --kaldir --kg KÜTLE --hedef sag-alt` (ya da `--hedef X Y`) tek deneme yapar: kalkış yan kamerada doğrulanırsa şişeyi 230 mm yükseklikte hedefe götürüp bırakır, doğrulanmazsa eski yerine koyar. Bütün yol, kol oynamadan önce kuru çalıştırmadan geçer. Hedefin boş olduğunu operatör denetler.
+
 **Çarpışma:** `dokun` ve `deneme_dongusu` çarpışma (31) ya da güvenlik sınırı (35) hatasında kolu olduğu yerde bırakır; hareket kendiliğinden tekrarlanmaz, devam kararı operatörün.
 
 **Yaw işareti:** `python robot/yaw_denetle.py --calistir` (KOL HAREKET EDER, tutucu boş) kolu (0, −260, 230)'a yaw −90 ve 45 ile götürüp fotoğraf çeker; operatörün cevabı `kalibrasyon/yaw_isareti.json`'a yazılır. Bu kayıt olmadan `deneme_dongusu.py --calistir` kavramaz.
