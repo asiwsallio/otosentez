@@ -36,7 +36,7 @@ def kaydet(isaret, aciklama, yol=None):
 def main(giris=input):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--calistir", action="store_true", help="KOL HAREKET EDER")
-    ap.add_argument("--hiz", type=float, default=15.0)
+    ap.add_argument("--hiz", type=float, default=60.0)
     gv.arguman_ekle(ap)
     a = ap.parse_args()
     d = kavrama.yaw_dogrulamasi()
@@ -59,8 +59,8 @@ def main(giris=input):
             return 3
         code, p = arm.get_position()
         st = [("kalk", "kalk", (p[0], p[1]), max(p[2], NOKTA[2]), 20.0, None),
-              ("yaw-90", "yaw -90", NOKTA[:2], NOKTA[2], min(a.hiz, 20.0), None, -90.0),
-              ("yaw45", "yaw 45", NOKTA[:2], NOKTA[2], min(a.hiz, 20.0), None, 45.0)]
+              ("yaw-90", "yaw -90", NOKTA[:2], NOKTA[2], min(a.hiz, 60.0), None, -90.0),
+              ("yaw45", "yaw 45", NOKTA[:2], NOKTA[2], min(a.hiz, 60.0), None, 45.0)]
         if not t.guvenli_kontrol(st, kuru_atla=a.kuru_atla):
             print("Ön kontrol geçmedi, kol hareket etmedi.")
             return 4

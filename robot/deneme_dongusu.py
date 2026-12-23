@@ -55,9 +55,10 @@ import yan_kamera as yk  # noqa: E402
 KOK = HERE.parent
 DUZELTME_JSON = KOK / "kalibrasyon" / "duzeltme.json"
 
-GECIS_HIZI = 25.0
-INIS_HIZI = 10.0
-KAVRAMA_HIZI = 5.0
+GECIS_HIZI = 100.0           # bos tutucuyla gecis (operator istegi, 23 Aralik; once 25)
+TASIMA_HIZI = 50.0           # sise tutulurken yatay
+INIS_HIZI = 25.0
+KAVRAMA_HIZI = 10.0
 TASIMA_Z = 230.0
 KALKIS_BASARI = 0.6          # kapak beklenen kalkışın en az bu kadarını gösterirse tutuyor
 KALKIS_ISKA = 0.2            # bundan azsa şişe masada kaldı
@@ -114,7 +115,7 @@ def tasima_duraklari(st, hedef, tasima_z=TASIMA_Z):
     yaw, xy, z = s["kavra"][6], s["kavra"][2], s["kavra"][3]
     ust = max(tasima_z, s["ust"][3])
     return [("tasi", "tasima yuksekligi", xy, ust, INIS_HIZI, None, yaw),
-            ("hedef_ust", "hedefin ustu", tuple(hedef), ust, GECIS_HIZI, None, yaw),
+            ("hedef_ust", "hedefin ustu", tuple(hedef), ust, TASIMA_HIZI, None, yaw),
             ("hedef_koy", "hedefe birak", tuple(hedef), z + 1.0, INIS_HIZI, "ac", yaw),
             ("hedef_geri", "hedeften cekil", tuple(hedef), ust, INIS_HIZI, None, yaw)]
 
