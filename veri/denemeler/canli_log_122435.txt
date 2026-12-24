@@ -1,0 +1,88 @@
+Kalibrasyon: iki_kamera.json (masa damaları + kalem dokunuşu)
+  ust kamera: damalar 0.42 px tutuyor (96 köşe)
+  yan kamera: damalar 0.60 px tutuyor (64 köşe)
+Şişe kapağı: (174.9, -319.4, 181.7) mm [üst + yan üçgenleme]; düzeltme (+0.0, +0.0, +0.0)
+  bas_kalk  x=  199.6 y=    2.3 z= 231.7 yaw=   0.0 hız=  25  sonra: -
+  gidis     x=  187.2 y= -158.6 z= 231.7 yaw= -84.4 hız= 100  sonra: -
+  ust       x=  174.9 y= -319.4 z= 231.7 yaw=-168.8 hız= 100  sonra: ac
+  yaklas    x=  174.9 y= -319.4 z= 211.7 yaw=-168.8 hız=  25  sonra: olc
+  kavra     x=  174.9 y= -319.4 z= 172.2 yaw=-168.8 hız=  10  sonra: kapat
+  kaldir    x=  174.9 y= -319.4 z= 192.2 yaw=-168.8 hız=  10  sonra: dogrula
+  tasi      x=  174.9 y= -319.4 z= 231.7 yaw=-168.8 hız=  25  sonra: -
+  hedef_ust x= -213.0 y= -115.0 z= 231.7 yaw=-168.8 hız=  50  sonra: -
+  hedef_koy x= -213.0 y= -115.0 z= 175.2 yaw=-168.8 hız=  25  sonra: ac
+  hedef_geri x= -213.0 y= -115.0 z= 231.7 yaw=-168.8 hız=  25  sonra: -
+  donus     x=  -43.0 y= -223.8 z= 231.7 yaw=-109.5 hız= 100  sonra: -
+  donus     x=  141.1 y= -168.8 z= 231.7 yaw= -53.1 hız= 100  sonra: -
+  donus     x=  199.6 y=    2.3 z= 231.7 yaw=   0.0 hız= 100  sonra: -
+  baslangic x=  199.6 y=    2.3 z= 115.7 yaw=   0.0 hız=  25  sonra: -
+SDK_VERSION: 1.18.4
+ROBOT_IP: 192.168.1.179, VERSION: v2.7.1, PROTOCOL: V1, DETAIL: 6,9,LI1006,DL1000,v2.7.1, TYPE1300: [0, 0]
+change protocol identifier to 3
+[motion_enable], xArm is not ready to move
+[set_state], xArm is ready to move
+[12:25:41] Takim yuku: 0.277 kg, agirlik merkezi [0.0, 0.0, 30.0] mm (degistirilmeyecek)
+[12:25:41] Carpisma ayarlari: kendine-carpma=1, takim tipi=1, model=[0.0, 0.0, 0.0, 0.0, 0.0, 0.0], hassasiyet=3
+[12:25:41] Kontrolcu: state=2, mode=0, error=0, warn=0
+Kol başlangıç konumunda (199.6, 2.3, 115.7); fotoğraflar burada çekilir.
+
+===== Deneme 1/3 =====
+Şişe: (174.8, -319.2, 181.7) mm [üst + yan üçgenleme], yaw -168.7°
+[12:25:51] On kontrol: 25 durak
+[12:25:51]   ok  baslangictan dik kalkis x=  199.6 y=    2.3 z= 231.7 r=  200  eklemler=[0.0, -9.8, 44.3, -0.1, 54.1, 0.1]
+[12:25:51]   ok  gidis 1            x=  187.2 y= -158.4 z= 231.7 r=  245  eklemler=[-40.5, 3.4, 56.8, -0.3, 53.4, 44.1]
+[12:25:51]   ok  kabin ustu         x=  174.8 y= -319.2 z= 231.7 r=  364  eklemler=[-61.3, 37.7, 101.0, -0.7, 63.3, 107.8]
+[12:25:51]   ok  yaklasma           x=  174.8 y= -319.2 z= 211.7 r=  364  eklemler=[-61.3, 38.5, 97.5, -0.7, 59.0, 107.8]
+[12:25:51]   ok  kavrama            x=  174.8 y= -319.2 z= 172.2 r=  364  eklemler=[-61.3, 41.5, 92.5, -0.8, 51.0, 107.9]
+[12:25:51]   ok  dogrulama kaldirmasi x=  174.8 y= -319.2 z= 192.2 r=  364  eklemler=[-61.3, 39.8, 94.8, -0.7, 55.0, 107.8]
+[12:25:51]   ok  yerine koy         x=  174.8 y= -319.2 z= 173.2 r=  364  eklemler=[-61.3, 41.4, 92.6, -0.8, 51.2, 107.9]
+[12:25:51]   ok  cekil              x=  174.8 y= -319.2 z= 231.7 r=  364  eklemler=[-61.3, 37.7, 101.0, -0.7, 63.3, 107.8]
+[12:25:51]   ok  donus 1            x=  187.2 y= -158.4 z= 231.7 r=  245  eklemler=[-40.5, 3.4, 56.8, -0.3, 53.4, 44.1]
+[12:25:51]   ok  donus 2            x=  199.6 y=    2.3 z= 231.7 r=  200  eklemler=[0.0, -9.8, 44.3, -0.1, 54.1, 0.1]
+[12:25:51]   ok  baslangica dik inis x=  199.6 y=    2.3 z= 115.7 r=  200  eklemler=[0.1, 9.9, 31.8, -0.3, 21.9, 0.4]
+[12:25:51]   ok  baslangictan dik kalkis x=  199.6 y=    2.3 z= 231.7 r=  200  eklemler=[0.0, -9.8, 44.3, -0.1, 54.1, 0.1]
+[12:25:51]   ok  gidis 1            x=  187.2 y= -158.4 z= 231.7 r=  245  eklemler=[-40.5, 3.4, 56.8, -0.3, 53.4, 44.1]
+[12:25:51]   ok  kabin ustu         x=  174.8 y= -319.2 z= 231.7 r=  364  eklemler=[-61.3, 37.7, 101.0, -0.7, 63.3, 107.8]
+[12:25:51]   ok  yaklasma           x=  174.8 y= -319.2 z= 211.7 r=  364  eklemler=[-61.3, 38.5, 97.5, -0.7, 59.0, 107.8]
+[12:25:51]   ok  kavrama            x=  174.8 y= -319.2 z= 172.2 r=  364  eklemler=[-61.3, 41.5, 92.5, -0.8, 51.0, 107.9]
+[12:25:51]   ok  dogrulama kaldirmasi x=  174.8 y= -319.2 z= 192.2 r=  364  eklemler=[-61.3, 39.8, 94.8, -0.7, 55.0, 107.8]
+[12:25:51]   ok  tasima yuksekligi  x=  174.8 y= -319.2 z= 231.7 r=  364  eklemler=[-61.3, 37.7, 101.0, -0.7, 63.3, 107.8]
+[12:25:51] ON KONTROL UYARI: hedefin ustu: bir eklem 90 derece donuyor (konfigurasyon degisimi)
+[12:25:51]   ok  hedefin ustu       x= -213.0 y= -115.0 z= 231.7 r=  242  eklemler=[-151.7, 1.7, 55.2, -0.4, 53.3, 17.3]
+[12:25:51]   ok  hedefe birak       x= -213.0 y= -115.0 z= 175.2 r=  242  eklemler=[-151.9, 8.2, 48.0, -0.6, 39.5, 17.3]
+[12:25:51]   ok  hedeften cekil     x= -213.0 y= -115.0 z= 231.7 r=  242  eklemler=[-151.7, 1.7, 55.2, -0.4, 53.2, 17.3]
+[12:25:51]   ok  donus 1            x=  -43.0 y= -223.8 z= 231.7 r=  228  eklemler=[-101.0, -1.9, 51.7, -0.5, 53.4, 8.8]
+[12:25:51]   ok  donus 2            x=  141.1 y= -168.8 z= 231.7 r=  220  eklemler=[-50.4, -3.8, 49.7, -0.3, 53.5, 2.9]
+[12:25:51]   ok  donus 3            x=  199.6 y=    2.3 z= 231.7 r=  200  eklemler=[0.0, -9.8, 44.3, -0.1, 54.1, 0.1]
+[12:25:51]   ok  baslangica dik inis x=  199.6 y=    2.3 z= 115.7 r=  200  eklemler=[0.1, 9.9, 31.8, -0.3, 21.9, 0.4]
+[12:25:51] On kontrol tamam. En buyuk tek eklem hareketi: 90 derece.
+[12:25:51] Kuru calistirma: tum kosu kol hareket etmeden planlaniyor...
+[set_state], xArm is not ready to move
+[motion_enable], xArm is not ready to move
+[set_state], xArm is ready to move
+[12:25:54] Kontrolcu sifirlandi (kuru calistirma): state=2, tamam
+[12:25:54] Kuru calistirma tamam: kontrolcu butun hareketleri kabul ediyor.
+[12:25:54] Tutucu: ac (kod 0)
+[12:25:55] -> baslangictan dik kalkis
+[12:26:00] -> gidis 1
+[12:26:02] -> kabin ustu
+[12:26:05] -> yaklasma
+Parmaklar yan kamerada görülmedi; düzeltmesiz devam.
+[12:26:14] -> kavrama
+[12:26:26] Tutucu: kapat (kod 0)
+[12:26:35] -> dogrulama kaldirmasi
+Kalkış: {'olculen_px': 42.0, 'beklenen_px': 46.283313250123115, 'oran': 0.9074544809059943}
+[12:26:59] Tutucu: ac (kod 0)
+[12:27:03] -> donus 1
+[12:27:05] -> donus 2
+[12:27:08] -> donus 3
+[12:27:10] -> baslangica dik inis
+Şişe hedefe bırakıldı; hedeften farkı: 450.0 mm
+Sonuç: basari | kapak beklenen kalkışın %91'ini gösterdi | şişe denemeden sonra 450.0 mm yer değiştirdi
+Kayıt: C:\Users\as050640\OneDrive - ozyegin.edu.tr\ZartZurt\Desktop\otosentez_2026-12-23\veri\denemeler\2026-12-24\122541_85c7c5\deneme.json
+DUR: şişe hedefe bırakıldı ama hedeften 450 mm uzakta duruyor
+
+Özet:
+  dur          şişe hedefe bırakıldı ama hedeften 450 mm uzakta duruyor
+Kol başlangıç konumunda.
+[BITTI] cikis kodu 0

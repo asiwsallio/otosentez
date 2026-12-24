@@ -1,0 +1,79 @@
+{
+  "sema_surumu": 1,
+  "deneme_id": "123409_935ad1",
+  "kosu_id": "123408_deneme_dongusu_b77a",
+  "zaman": "2026-12-24T12:34:09.751+03:00",
+  "git_surumu": "ae180ca+degisik",
+  "kalibrasyon_surumu": "20261223-152204:3838",
+  "goruntuler": {
+    "once": {
+      "ust_renk": "once_ust_renk.png",
+      "yan": "once_yan.png"
+    }
+  },
+  "algilama": {
+    "sorun": null,
+    "ust": {
+      "yontem": "etiket",
+      "uv": [
+        1488.169921875,
+        535.1243133544922
+      ],
+      "xyz": [
+        -60.44129116552142,
+        -352.4063937178734,
+        182.56499999999994
+      ],
+      "kenar_px": 28.28691529280091,
+      "beklenen_kenar_px": 31.259079731065338,
+      "sorun": null
+    },
+    "xyz_katalog": [
+      -60.44129116552142,
+      -352.4063937178734,
+      182.56499999999994
+    ],
+    "xyz": [
+      -60.44129116552142,
+      -352.4063937178734,
+      182.56499999999994
+    ],
+    "kaynak": "katalog yüksekliği",
+    "yan": {
+      "v_alt": 503.5,
+      "u_orta": 1127.5,
+      "v_ust": 450.0,
+      "genislik_px": 108.0,
+      "beklenen_u": 1115.3275380675618,
+      "beklenen_v_alt": 500.59471265658465,
+      "beklenen_v_ust": 425.4616712925934,
+      "beklenen_genislik_px": 106.76669187973332
+    },
+    "xyz_ucgen": [
+      -60.7461584557347,
+      -352.3852614803223,
+      181.7798614501953
+    ],
+    "yukseklik_farki_mm": -0.7851385498046284,
+    "yan_sutun_farki_mm": 3.6172902217781377,
+    "tutarli": false,
+    "uyari": "iki kamera uyuşmuyor: yükseklik farkı -0.8 mm, yan sütun farkı 3.6 mm; kalibrasyon kaymış olabilir"
+  },
+  "hesaplanan": {},
+  "uygulanan": {},
+  "olculen_hata": {
+    "x": null,
+    "y": null,
+    "z": null
+  },
+  "guvenlik": {
+    "kuru_atla": null,
+    "yuk_izni": null
+  },
+  "sonuc": {
+    "etiket": "iptal",
+    "kaynak": "otomatik",
+    "aciklama": "iki kamera şişenin yerinde uyuşmuyor (yükseklik farkı -0.8 mm, yan sütun farkı +3.6 mm); kol hareket etmedi"
+  },
+  "notlar": ""
+}

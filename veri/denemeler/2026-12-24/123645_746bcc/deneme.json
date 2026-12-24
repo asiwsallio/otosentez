@@ -1,0 +1,207 @@
+{
+  "sema_surumu": 1,
+  "deneme_id": "123645_746bcc",
+  "kosu_id": "123644_deneme_dongusu_81c6",
+  "zaman": "2026-12-24T12:36:45.786+03:00",
+  "git_surumu": "ae180ca+degisik",
+  "kalibrasyon_surumu": "20261223-152204:3838",
+  "goruntuler": {
+    "once": {
+      "ust_renk": "once_ust_renk.png",
+      "yan": "once_yan.png"
+    },
+    "yaklasma": {
+      "yan": "yaklasma_yan.png"
+    },
+    "kavra_once": {
+      "yan": "kavra_once_yan.png"
+    },
+    "kapali": {
+      "yan": "kapali_yan.png"
+    },
+    "kaldirma_sonrasi": {
+      "yan": "kaldirma_sonrasi_yan.png"
+    },
+    "sonra": {
+      "ust_renk": "sonra_ust_renk.png",
+      "yan": "sonra_yan.png"
+    }
+  },
+  "algilama": {
+    "sorun": null,
+    "ust": {
+      "yontem": "etiket",
+      "uv": [
+        1071.8572387695312,
+        765.2420349121094
+      ],
+      "xyz": [
+        209.94375231457178,
+        -212.67385999611625,
+        182.56499999999994
+      ],
+      "kenar_px": 28.644166724313916,
+      "beklenen_kenar_px": 31.12182256191422,
+      "sorun": null
+    },
+    "xyz_katalog": [
+      209.94375231457178,
+      -212.67385999611625,
+      182.56499999999994
+    ],
+    "xyz": [
+      209.88933285625592,
+      -212.54639174724383,
+      181.88133239746094
+    ],
+    "kaynak": "üst + yan üçgenleme",
+    "yan": {
+      "v_alt": 226.5,
+      "u_orta": 990.0,
+      "v_ust": 197.0,
+      "genislik_px": 66.0,
+      "beklenen_u": 984.2621158326984,
+      "beklenen_v_alt": 225.06713041760344,
+      "beklenen_v_ust": 187.36960093541472,
+      "beklenen_genislik_px": 64.68066463624093
+    },
+    "xyz_ucgen": [
+      209.88933285625592,
+      -212.54639174724383,
+      181.88133239746094
+    ],
+    "yukseklik_farki_mm": -0.6836676025390034,
+    "yan_sutun_farki_mm": 2.8751246505101204,
+    "tutarli": true
+  },
+  "hesaplanan": {
+    "kapak_xyz": [
+      209.88933285625592,
+      -212.54639174724383,
+      181.88133239746094
+    ],
+    "yaw": -160.53583152253734,
+    "duzeltme": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "duraklar": [
+      [
+        "ust",
+        "kabin ustu",
+        [
+          209.88933285625592,
+          -212.54639174724383
+        ],
+        231.88133239746094,
+        -160.53583152253734
+      ],
+      [
+        "yaklas",
+        "yaklasma",
+        [
+          209.88933285625592,
+          -212.54639174724383
+        ],
+        211.88133239746094,
+        -160.53583152253734
+      ],
+      [
+        "kavra",
+        "kavrama",
+        [
+          209.88933285625592,
+          -212.54639174724383
+        ],
+        172.38133239746094,
+        -160.53583152253734
+      ],
+      [
+        "kaldir",
+        "dogrulama kaldirmasi",
+        [
+          209.88933285625592,
+          -212.54639174724383
+        ],
+        192.38133239746094,
+        -160.53583152253734
+      ],
+      [
+        "koy",
+        "yerine koy",
+        [
+          209.88933285625592,
+          -212.54639174724383
+        ],
+        173.38133239746094,
+        -160.53583152253734
+      ],
+      [
+        "geri",
+        "cekil",
+        [
+          209.88933285625592,
+          -212.54639174724383
+        ],
+        231.88133239746094,
+        -160.53583152253734
+      ]
+    ],
+    "hedef": [
+      -213.0,
+      -115.0
+    ]
+  },
+  "uygulanan": {
+    "duzeltmeler": [],
+    "olcumler": [
+      {
+        "parmak_goruldu": false,
+        "kapak_goruldu": true,
+        "kapak": {
+          "v_alt": 226.5,
+          "u_orta": 989.5,
+          "v_ust": 198.0,
+          "genislik_px": 65.0,
+          "beklenen_u": 983.9230120207632,
+          "beklenen_v_alt": 226.50402040565058,
+          "beklenen_v_ust": 188.77750671971506,
+          "beklenen_genislik_px": 64.65207679905009
+        },
+        "parmak_sebep": "parmak görülmedi (kola göre değişen koyu leke yok)",
+        "kapanma_yonu": [
+          0.3332172867044962,
+          -0.9428500622269129
+        ]
+      }
+    ],
+    "dongu_toplam": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "kalkis": {
+      "olculen_px": 42.0,
+      "beklenen_px": 42.65934709303713,
+      "oran": 0.9845439009744069
+    },
+    "sise_kaymasi_mm": 0.6180181316699812,
+    "tasindi": true
+  },
+  "olculen_hata": {
+    "x": null,
+    "y": null,
+    "z": null
+  },
+  "guvenlik": {
+    "kuru_atla": null,
+    "yuk_izni": null
+  },
+  "sonuc": {
+    "etiket": "basari",
+    "kaynak": "otomatik",
+    "aciklama": "kapak beklenen kalkışın %98'ini gösterdi"
+  },
+  "notlar": "kapak beklenen kalkışın %98'ini gösterdi"
+}

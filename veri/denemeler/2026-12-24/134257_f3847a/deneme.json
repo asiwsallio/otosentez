@@ -1,0 +1,79 @@
+{
+  "sema_surumu": 1,
+  "deneme_id": "134257_f3847a",
+  "kosu_id": "134256_deneme_dongusu_6d08",
+  "zaman": "2026-12-24T13:42:57.664+03:00",
+  "git_surumu": "6810a3c+degisik",
+  "kalibrasyon_surumu": "20261223-152204:3838",
+  "goruntuler": {
+    "once": {
+      "ust_renk": "once_ust_renk.png",
+      "yan": "once_yan.png"
+    }
+  },
+  "algilama": {
+    "sorun": null,
+    "ust": {
+      "yontem": "etiket",
+      "uv": [
+        1788.3224792480469,
+        715.3011627197266
+      ],
+      "xyz": [
+        -244.37866785189357,
+        -232.09795477813532,
+        182.56499999999994
+      ],
+      "kenar_px": 28.22670125031476,
+      "beklenen_kenar_px": 30.932612009325677,
+      "sorun": null
+    },
+    "xyz_katalog": [
+      -244.37866785189357,
+      -232.09795477813532,
+      182.56499999999994
+    ],
+    "xyz": [
+      -244.37866785189357,
+      -232.09795477813532,
+      182.56499999999994
+    ],
+    "kaynak": "katalog yüksekliği",
+    "yan": {
+      "v_alt": 767.5,
+      "u_orta": 311.5,
+      "v_ust": 678.0,
+      "genislik_px": 170.0,
+      "beklenen_u": 339.90669394735244,
+      "beklenen_v_alt": 749.1933648083061,
+      "beklenen_v_ust": 632.1915992757041,
+      "beklenen_genislik_px": 148.90385136225962
+    },
+    "xyz_ucgen": [
+      -246.42163794802872,
+      -231.54831353549437,
+      179.27513122558582
+    ],
+    "yukseklik_farki_mm": -3.2898687744140034,
+    "yan_sutun_farki_mm": -4.456520272330465,
+    "tutarli": false,
+    "uyari": "iki kamera uyuşmuyor: yükseklik farkı -3.3 mm, yan sütun farkı -4.5 mm; kalibrasyon kaymış olabilir"
+  },
+  "hesaplanan": {},
+  "uygulanan": {},
+  "olculen_hata": {
+    "x": null,
+    "y": null,
+    "z": null
+  },
+  "guvenlik": {
+    "kuru_atla": null,
+    "yuk_izni": null
+  },
+  "sonuc": {
+    "etiket": "iptal",
+    "kaynak": "otomatik",
+    "aciklama": "iki kamera şişenin yerinde uyuşmuyor (yükseklik farkı -3.3 mm, yan sütun farkı -4.5 mm); kol hareket etmedi"
+  },
+  "notlar": ""
+}

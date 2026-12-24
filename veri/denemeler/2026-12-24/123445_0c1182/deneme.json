@@ -1,0 +1,79 @@
+{
+  "sema_surumu": 1,
+  "deneme_id": "123445_0c1182",
+  "kosu_id": "123444_deneme_dongusu_9f85",
+  "zaman": "2026-12-24T12:34:45.560+03:00",
+  "git_surumu": "ae180ca+degisik",
+  "kalibrasyon_surumu": "20261223-152204:3838",
+  "goruntuler": {
+    "once": {
+      "ust_renk": "once_ust_renk.png",
+      "yan": "once_yan.png"
+    }
+  },
+  "algilama": {
+    "sorun": null,
+    "ust": {
+      "yontem": "etiket",
+      "uv": [
+        1491.5719604492188,
+        631.2458953857422
+      ],
+      "xyz": [
+        -61.170424986617206,
+        -290.7925070259114,
+        182.56499999999994
+      ],
+      "kenar_px": 29.10748151713633,
+      "beklenen_kenar_px": 31.22110692837894,
+      "sorun": null
+    },
+    "xyz_katalog": [
+      -61.170424986617206,
+      -290.7925070259114,
+      182.56499999999994
+    ],
+    "xyz": [
+      -61.170424986617206,
+      -290.7925070259114,
+      182.56499999999994
+    ],
+    "kaynak": "katalog yüksekliği",
+    "yan": {
+      "v_alt": 467.5,
+      "u_orta": 933.0,
+      "v_ust": 419.0,
+      "genislik_px": 104.0,
+      "beklenen_u": 921.564412563768,
+      "beklenen_v_alt": 465.40010850277235,
+      "beklenen_v_ust": 394.42362502004687,
+      "beklenen_genislik_px": 102.26660219813911
+    },
+    "xyz_ucgen": [
+      -61.40320964198179,
+      -290.73432444478294,
+      181.96678161621094
+    ],
+    "yukseklik_farki_mm": -0.5982183837890034,
+    "yan_sutun_farki_mm": 3.540587929508929,
+    "tutarli": false,
+    "uyari": "iki kamera uyuşmuyor: yükseklik farkı -0.6 mm, yan sütun farkı 3.5 mm; kalibrasyon kaymış olabilir"
+  },
+  "hesaplanan": {},
+  "uygulanan": {},
+  "olculen_hata": {
+    "x": null,
+    "y": null,
+    "z": null
+  },
+  "guvenlik": {
+    "kuru_atla": null,
+    "yuk_izni": null
+  },
+  "sonuc": {
+    "etiket": "iptal",
+    "kaynak": "otomatik",
+    "aciklama": "iki kamera şişenin yerinde uyuşmuyor (yükseklik farkı -0.6 mm, yan sütun farkı +3.5 mm); kol hareket etmedi"
+  },
+  "notlar": ""
+}
