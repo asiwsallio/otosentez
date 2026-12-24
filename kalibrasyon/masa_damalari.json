@@ -8,10 +8,10 @@
  "tasarim_kare_mm": 38.0,
  "tasarim_isaret_mm": 28.0,
  "kare_mm": {
-  "x": 36.857,
-  "y": 36.778,
+  "x": 36.911,
+  "y": 36.741,
   "belirsizlik_mm": 0.1,
-  "kaynak": "23 Aralik cetvel olcumu: ust sira 7 kare 258 mm, sol sutun 9 kare 331 mm (baski ~%97)"
+  "kaynak": "dokunuşlu çözüm (2026-12-23); cetvel 258/7 ve 331/9"
  },
  "masa_z": -9.335,
  "kagit_kalinligi_mm": 0.1,
@@ -20,20 +20,20 @@
   "SAG": {
    "ilk_id": 0,
    "merkez": [
-    -84.2,
-    -297.9
+    -85.63,
+    -300.08
    ],
-   "aci_deg": 0.5,
-   "kaynak": "ilk tahmin: 23 Aralik 16:44 kareleri, eski ust kalibrasyonla; 5-20 mm sapabilir"
+   "aci_deg": -0.469,
+   "kaynak": "2026-12-23 19:01 kalem dokunuşu + iki kamera ortak çözümü"
   },
   "SOL": {
    "ilk_id": 35,
    "merkez": [
-    210.1,
-    -295.1
+    211.35,
+    -302.65
    ],
-   "aci_deg": 0.5,
-   "kaynak": "ilk tahmin: 23 Aralik 16:44 kareleri, eski ust kalibrasyonla; 5-20 mm sapabilir"
+   "aci_deg": -0.511,
+   "kaynak": "2026-12-23 19:01 kalem dokunuşu + iki kamera ortak çözümü"
   }
  },
  "dokunulacak_koseler": {
@@ -50,6 +50,6 @@
    53
   ]
  },
- "dokunuslarla_cozuldu": false,
+ "dokunuslarla_cozuldu": true,
  "dokunulacak_koseler_aciklama": "Her damada kolun rahat eriştiği (tabandan 175-345 mm), birbirinden en uzak 4 iç köşe. Damaların uzak köşeleri 400 mm erişim sınırının dışında kalıyor."
 }

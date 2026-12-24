@@ -1,0 +1,206 @@
+{
+  "sema_surumu": 1,
+  "deneme_id": "193743_a6b0ec",
+  "kosu_id": "193742_deneme_dongusu_2521",
+  "zaman": "2026-12-23T19:37:43.360+03:00",
+  "git_surumu": "5d2f8bd+degisik",
+  "kalibrasyon_surumu": "20261223-152204:3838",
+  "goruntuler": {
+    "once": {
+      "ust_renk": "once_ust_renk.png",
+      "yan": "once_yan.png"
+    },
+    "yaklasma": {
+      "yan": "yaklasma_yan.png"
+    },
+    "kavra_once": {
+      "yan": "kavra_once_yan.png"
+    },
+    "kapali": {
+      "yan": "kapali_yan.png"
+    },
+    "kaldirma_sonrasi": {
+      "yan": "kaldirma_sonrasi_yan.png"
+    },
+    "sonra": {
+      "ust_renk": "sonra_ust_renk.png",
+      "yan": "sonra_yan.png"
+    }
+  },
+  "algilama": {
+    "sorun": null,
+    "ust": {
+      "yontem": "etiket",
+      "uv": [
+        1119.6796569824219,
+        596.1458587646484
+      ],
+      "xyz": [
+        176.18002416378945,
+        -320.43987071353513,
+        182.56499999999994
+      ],
+      "kenar_px": 28.751181272983516,
+      "beklenen_kenar_px": 31.19449951812527,
+      "sorun": null
+    },
+    "xyz_katalog": [
+      176.18002416378945,
+      -320.43987071353513,
+      182.56499999999994
+    ],
+    "xyz": [
+      176.10682238748524,
+      -320.4005822205696,
+      181.94541931152344
+    ],
+    "kaynak": "üst + yan üçgenleme",
+    "yan": {
+      "v_alt": 273.5,
+      "u_orta": 1189.0,
+      "v_ust": 245.0,
+      "genislik_px": 55.0,
+      "beklenen_u": 1188.1668920067461,
+      "beklenen_v_alt": 272.0512209000888,
+      "beklenen_v_ust": 229.5848335659063,
+      "beklenen_genislik_px": 71.04729043649048
+    },
+    "xyz_ucgen": [
+      176.10682238748524,
+      -320.4005822205696,
+      181.94541931152344
+    ],
+    "yukseklik_farki_mm": -0.6195806884765034,
+    "yan_sutun_farki_mm": 0.47650139455223467,
+    "tutarli": true
+  },
+  "hesaplanan": {
+    "kapak_xyz": [
+      176.10682238748524,
+      -320.4005822205696,
+      181.94541931152344
+    ],
+    "yaw": -168.88112082459938,
+    "duzeltme": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "duraklar": [
+      [
+        "ust",
+        "kabin ustu",
+        [
+          176.10682238748524,
+          -320.4005822205696
+        ],
+        231.94541931152344,
+        -168.88112082459938
+      ],
+      [
+        "yaklas",
+        "yaklasma",
+        [
+          176.10682238748524,
+          -320.4005822205696
+        ],
+        211.94541931152344,
+        -168.88112082459938
+      ],
+      [
+        "kavra",
+        "kavrama",
+        [
+          176.10682238748524,
+          -320.4005822205696
+        ],
+        172.44541931152344,
+        -168.88112082459938
+      ],
+      [
+        "kaldir",
+        "dogrulama kaldirmasi",
+        [
+          176.10682238748524,
+          -320.4005822205696
+        ],
+        192.44541931152344,
+        -168.88112082459938
+      ],
+      [
+        "koy",
+        "yerine koy",
+        [
+          176.10682238748524,
+          -320.4005822205696
+        ],
+        173.44541931152344,
+        -168.88112082459938
+      ],
+      [
+        "geri",
+        "cekil",
+        [
+          176.10682238748524,
+          -320.4005822205696
+        ],
+        231.94541931152344,
+        -168.88112082459938
+      ],
+      [
+        "park",
+        "kameralarin onunden cekil",
+        [
+          5.1e-05,
+          -129.999969
+        ],
+        299.999939,
+        -89.999981
+      ]
+    ],
+    "hedef": [
+      -213.0,
+      -115.0
+    ]
+  },
+  "uygulanan": {
+    "duzeltmeler": [],
+    "olcumler": [
+      {
+        "parmak_goruldu": false,
+        "kapak_goruldu": false,
+        "kapanma_yonu": [
+          0.19284529570178438,
+          -0.9812291740086468
+        ]
+      }
+    ],
+    "dongu_toplam": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "kalkis": {
+      "olculen_px": null,
+      "beklenen_px": 46.25636454531195,
+      "oran": null
+    },
+    "sise_kaymasi_mm": 1.604222351182516,
+    "tasindi": false
+  },
+  "olculen_hata": {
+    "x": null,
+    "y": null,
+    "z": null
+  },
+  "guvenlik": {
+    "kuru_atla": null,
+    "yuk_izni": null
+  },
+  "sonuc": {
+    "etiket": "dogrulanmadi",
+    "kaynak": "otomatik",
+    "aciklama": "kalkış ölçülemedi (yan kamerada kapak bulunamadı) | yaklaşmada yan kamerada kapak görülmedi"
+  },
+  "notlar": "kalkış ölçülemedi (yan kamerada kapak bulunamadı) | yaklaşmada yan kamerada kapak görülmedi"
+}
