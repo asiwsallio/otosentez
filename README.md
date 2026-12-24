@@ -216,7 +216,7 @@ Tutucu dik ve `yaw 0` iken IK taraması:
 3. **Koşu.** Her komut hata kodu döndürürse kurtarma denenir ve hız yarıya indirilerek tekrar edilir. `state = 4` (acil durdurma) yakalanır.
 4. **Yük.** Takım yükü, kontrolcüde tanımlı tutucu yükünün **üstüne** eklenir ve bırakınca eski değerine döner.
 5. **Aşama 0 eklemeleri (18.12.2026).** Sınırlar ve kurallar artık tek dosyada, `robot/guvenlik.py`. Bütün betikler `Tasiyici.guvenli_kontrol()` üzerinden geçer:
-   - **Çalışma hacmi:** r < 400 mm (`--max-r` ile en fazla 420), tabandan en az 120 mm, 15 ≤ z ≤ 400 mm. Dışındaki bir hedef robota hiç gönderilmez.
+   - **Çalışma hacmi:** r < 400 mm (`--max-r` ile en fazla 420), tabandan en az 120 mm, 15 ≤ z ≤ 400 mm. Dışındaki bir hedef robota hiç gönderilmez. 24 Aralık'tan beri tabana uzaklık yalnız duraklarda değil, aralarındaki düz yol boyunca da denetlenir.
    - **Kuru çalıştırma yapılamazsa koşu durur.** 15 Aralık'ta denemelerin çoğunda sessizce atlanmıştı. Bilerek devam etmek için `--kuru-atla "SEBEP"` gerekir; sebep olay kaydına yazılır.
    - **Yük sınırı:** tutucu + nesne 600 g'ı aşarsa nesneli koşu başlamaz, tutucu kapanmaz. Bilerek aşmak için `--yuk-asimi-izni "SEBEP"`.
    - **Olay kaydı:** her çalışma `robot/kayitlar/<tarih>/<saat>_<betik>.jsonl` dosyasına satır satır yazılır: ön kontrol, kuru çalıştırma sonucu, her komutun hedefi ve hata kodu, tutucu, yük.
@@ -283,7 +283,7 @@ Bu konumla (tahmin, f = 1400–1500 aralığında hepsi aynı sonucu veriyor):
 - **Kalibrasyon pozları:** tahta, yüzü yan kameraya dönecek şekilde tutulur. Bağlantı parçası şöyle yapılmalı: tahta merkezi TCP'den tutucunun +x yönünde 60 mm ileride ve 40 mm yukarıda, yüzü +x yönüne bakan ve yataydan **35°** kalkık (45° denendi: iki kameraya birden daha az pozda dönük kalıyor). `plan` 25 poz verir; hepsinde tahta iki kamerada da tam görünüyor, bakış açısı ≤ 60°. Tutucu z'si 100–180 mm (tahta daha yüksekte yan kameranın karesinden çıkıyor).
 - **Görülmeyenler:** 23 Aralık karelerinde tutucunun siyah parmakları görünmedi; kol kaba yaklaşınca karede olup olmadıkları denetlenmeli.
 
-### 6.3 Masa damalarıyla kalibrasyon ve kendi kendine deneme döngüsü (23 Aralık, robotta denenmedi)
+### 6.3 Masa damalarıyla kalibrasyon ve kendi kendine deneme döngüsü (23–24 Aralık)
 
 Tutucuya takılı tahta yöntemi bırakıldı (bağlantı tanımı tahtayı tutucu gövdesine sokuyordu; `iki_kamera_kalibre.py cek` kapatıldı). Yerine masaya yapıştırılmış iki A3 ChArUco daması kullanılır.
 
@@ -294,12 +294,19 @@ Tutucuya takılı tahta yöntemi bırakıldı (bağlantı tanımı tahtayı tutu
 | `kalibrasyon/masa_kalibre.py` | `tara`, `dokun`, `coz`, `yenile`, `denetle` |
 | `robot/kameralar.py` | İki kamerayı yükler (`iki_kamera.json` varsa onu) ve kare çeker |
 | `robot/sise_bul.py` | Şişeyi bulur: üstte kapaktaki etiket (yoksa mavi kapak), yanda kapağın **alt** kenarı (etiket eğik bakışta üst kenarı örtüyor); iki kameranın uyuşmasını denetler; yan kamerada açık parmakları ölçer |
+| `robot/baslangic.py` | Başlangıç konumunun tek tanımı, oraya güvenli yol, kolun yan kameradaki gölgesi |
 | `robot/deneme_dongusu.py` | Bul → planla → kuru çalıştır → yaklaş → ölç/düzelt → kavra → (kaldır) → bırak → kaydet → sebep → sınırlı kalibrasyon düzeltmesi |
-| `tests/test_asama3.py`, `tests/sentetik.py`, `tests/sahte_dunya.py` | Sentetik görüntülerle ve sahte kolla testler (~1 dakika) |
+| `tests/test_asama3.py`, `tests/test_baslangic.py`, `tests/sentetik.py`, `tests/sahte_dunya.py` | Sentetik görüntülerle ve Lite 6 kinematikli sahte kolla testler (birkaç dakika) |
 
 **Kabul sınırları (aşılırsa kalibrasyon yazılmaz):** üst kamera ≤ 1,0 px, yan ≤ 1,5 px; dokunuşlar damalarla rms ≤ 1,5 mm, en büyük ≤ 3 mm; kare ölçüsü cetvelden ≤ %2 farklı; üstte ≥ 40, yanda ≥ 30 köşe.
 
-**Eksik tarama:** bir kamera görüntü vermezse ya da bir damada üst kamerada 20'den, yan kamerada 12'den az köşe görülürse `tara`, `coz`, `yenile` ve `denetle` hangi kamera ya da dama olduğunu söyleyip sıfırdan farklı kodla çıkar; `masa_damalari.json`, `iki_kamera.json` yazılmaz, `son_tarama.json` eskisi gibi kalır. `deneme_dongusu` da kamera görüntüsü yoksa kolu oynatmadan durur; yaklaşmada yan kamera giderse kavramadan park yerine döner.
+**Eksik tarama:** bir kamera görüntü vermezse ya da bir damada üst kamerada 20'den, yan kamerada 12'den az köşe görülürse `tara`, `coz`, `yenile` ve `denetle` hangi kamera ya da dama olduğunu söyleyip sıfırdan farklı kodla çıkar; `masa_damalari.json`, `iki_kamera.json` yazılmaz, `son_tarama.json` eskisi gibi kalır. `deneme_dongusu` da kamera görüntüsü yoksa kolu oynatmaz; yaklaşmada yan kamera giderse kavramadan başlangıç konumuna döner. İkisinde de bir kez daha dener.
+
+**Başlangıç konumu (24 Aralık, robotta denenmedi):** `deneme_dongusu`, `masa_kalibre dokun` ve `yaw_denetle` kolun Studio'daki "initial position"ından başlar ve orada biter. Değer kontrolcüden okundu ve `robot/baslangic.py` içinde tek yerde durur: eklemler 0 / 9,93 / 31,8 / 0 / 21,87 / 0°, uç (199,6, 2,3, 115,7) mm, yaw 0. Her çalışmada kontrolcüdekiyle karşılaştırılır; 0,5°'den fazla farklıysa kol oynamaz.
+- **Yol:** konum alçakta (z 116, şişe kapağı 182). Buradan hep önce dik yukarı çıkılır, buraya en son dik aşağı inilir. Yatay geçiş 230 mm yüksekte ve tabanın önünden dolaşır, çünkü bırakma yerinden düz çizgi taban eksenine 52 mm yaklaşıyordu. Bilek en fazla 90°'lik adımlarla döner; sonunda yalnız ucun yeri değil eklemler de başlangıçtakiyle karşılaştırılır.
+- **Elle dönüş:** `python robot/adim.py baslangic --tutucu-bos` (en fazla 30 mm/s). Tutucuda şişe varken inilirse şişe masaya çarpar; bu yüzden tutucuya bakılmadan (`--tutucu-bos`) kol oynamaz. `python robot/adim.py konum` kolun orada olup olmadığını yazar.
+- **Boş bırakılacak yer:** şişe ya da bırakma yeri konuma 120 mm'den yakınsa kol hiç oynamaz.
+- **Yan kamera:** kol buradayken iş alanında hiçbir şişeyi örtmüyor; yalnız tutucunun arkası (x > 280, y > −80) kapalı, orada yan ölçüm yapılmaz ve bu yazılır. Tabana yakın şişelerde (kabaca y > −240) parmaklar kolun başlangıç karesinde kapladığı yere düşer; orada parmak aranmaz, düzeltmesiz devam edilir.
 
 **Dokunuşsuz ilk tahmin:** `tara` damaların yerini 15 Aralık'ta ölçülen masa noktasına bağlar (`kalibrasyon.json` → `referans`: piksel (1318,95, 725,12) = robot (−0,1, −200,2, masa)); üst kameranın eğimi köşelerden serbestçe düzelir. Eski öncül (kamera merkezi ve yönü sabit) damaları ~10 mm kaydırıyordu.
 
@@ -307,25 +314,27 @@ Tutucuya takılı tahta yöntemi bırakıldı (bağlantı tanımı tahtayı tutu
 
 **Dokunulacak köşeler:** damaların uzak köşeleri 400 mm erişim sınırının dışında kalıyor. Her damada tabandan 265–355 mm uzakta 4 iç köşe seçildi: SAĞ 18, 29, 32, 41; SOL 23, 32, 40, 48 (`masa_kalibre.py` içindeki `DOKUNULACAK`; JSON'daki liste kullanılmaz). 190–210 mm'deki eski köşelerde bilek tekilliğe giriyordu. Her köşeye yaw −90 ve +90 ile dokunulur, aradaki dönüş yaw 0'dan geçer (tam 180°'de dönüş yönü belirsiz); ortalama kalemin eksenden kaçıklığını siler. Kapalı parmaklar arasında ~21 mm kaldığı için tutucu kalemi sıkıştıramaz: kalem **tek parmağın iç yüzüne dik bantlanır**, betik tutucuyu hiç açıp kapatmaz. Ucu parmaklardan 3–4 cm aşağıda olmalı (`MIN_Z` = 15 mm TCP'ye uygulanır); yana ~20 mm kaçıklık normaldir.
 
-**Hedefe bırakma:** `deneme_dongusu.py --calistir --kaldir --kg KÜTLE --hedef sag-alt` (ya da `--hedef X Y`) tek deneme yapar: kalkış yan kamerada doğrulanırsa şişeyi 230 mm yükseklikte hedefe götürüp bırakır, doğrulanmazsa eski yerine koyar. Bütün yol, kol oynamadan önce kuru çalıştırmadan geçer. Şişenin altı taşınırken masadan ~5,5 cm yukarıdadır: hedefin ve aradaki düz yolun boş olduğunu operatör denetler.
+**Hedefe bırakma:** `deneme_dongusu.py --calistir --kaldir --kg KÜTLE --hedef sag-alt` (ya da `--hedef X Y`): kalkış yan kamerada doğrulanırsa şişeyi 230 mm yükseklikte hedefe götürüp bırakır, başlangıç konumuna döner ve biter; doğrulanmazsa eski yerine koyar, döner ve yeniden dener (en fazla `--n`, varsayılan 3). Bütün yol, kol oynamadan önce kuru çalıştırmadan geçer. Şişenin altı taşınırken masadan ~5,5 cm yukarıdadır: hedefin ve aradaki düz yolun boş olduğunu operatör denetler.
 
 **İlk gerçek kaldırma (23 Aralık 19:38):** şişe kapağından tutuldu ve 2 cm kalktı (fotoğrafta 46 px, beklenen 46 px), ama program yan kamerada soluk görünen kapağı bulamadığı için taşımayıp yerine koydu. Yan kameranın mavi aralığı (`YAN_MAVI_HSV`) o günün 6 karesine göre genişletildi; kapak hepsinde bulunuyor, alt kenarı beklenenden en çok 1,5 px farklı.
 
-**Çarpışma:** `dokun` ve `deneme_dongusu` çarpışma (31) ya da güvenlik sınırı (35) hatasında kolu olduğu yerde bırakır; hareket kendiliğinden tekrarlanmaz, devam kararı operatörün.
+**Çarpışma:** `dokun` ve `deneme_dongusu` çarpışma (31) ya da güvenlik sınırı (35) hatasında kolu olduğu yerde bırakır; hareket kendiliğinden tekrarlanmaz, devam kararı operatörün. Acil durdurmada, kontrolcü hatasında ve tutucu şişeyi hâlâ tutuyor olabilirse de böyledir; hata temizlense de kol kendiliğinden dönmez.
 
 **Yaw işareti:** `python robot/yaw_denetle.py --calistir` (KOL HAREKET EDER, tutucu boş) kolu (0, −260, 230)'a yaw −90 ve 45 ile götürüp fotoğraf çeker; operatörün cevabı `kalibrasyon/yaw_isareti.json`'a yazılır. Bu kayıt olmadan `deneme_dongusu.py --calistir` kavramaz.
 
 **Deneme döngüsünün kuralları:**
-- Fotoğraflar kol park yerindeyken çekilir (döngü başındaki konum). Parmaklar yan karede bu park karesine göre **koyulaşan** koyu leke olarak aranır (damaların siyah kareleri iki karede aynı olduğu için elenir); lekenin boyu, eni ve iki ucun arası açık tutucuya uymazsa parmak "görülmedi" sayılır ve düzeltme yapılmaz. Önerilen park: (0, −130, 300), yaw −90: yan kameranın karesinde değil, üst kamerada damaların dışında kalıyor.
+- Fotoğraflar kol başlangıç konumundayken çekilir. Kol orada değilse koşu önce oraya gider; tutucu şişeyi tutuyor olabilirse gitmez, sebebini yazar. Parmaklar yan karede bu başlangıç karesine göre **koyulaşan** koyu leke olarak aranır (damaların siyah kareleri iki karede aynı olduğu için elenir); lekenin boyu, eni ve iki ucun arası açık tutucuya uymazsa parmak "görülmedi" sayılır ve düzeltme yapılmaz.
 - Her denemenin bütün durakları ön kontrol + kuru çalıştırmadan geçer; yaklaşmadaki her küçük düzeltme de.
 - Kapalı döngü yalnız kapanma yönünü düzeltir (en fazla 4 tur, adım ≤ 5 mm, toplam ≤ 15 mm); yükseklik iki kameradan ≈ 0,3 mm bulunduğu için düşey düzeltme yapılmaz (parmak ucunun düşey ölçümü ~2 mm sapıyor).
 - Kalibrasyon düzeltmesi (`kalibrasyon/duzeltme.json`): kapalı döngünün bulduğu kaçıklığın yarısı; adım ≤ 1,5 mm, toplam ≤ 5 mm. Güvenlik sınırları, hızlar ve kuru çalıştırma kuralı hiçbir düzeltmeyle değişmez. Kod değişikliğini betik yapmaz.
-- Dur: üst üste 2 başarısız deneme, şişe bulunamaz ya da 10 mm'den fazla kayarsa, kol hatası, damalarla denetim 3 px'i geçerse.
+- Olmayan deneme (şişe kalkmadı, kaydı, kalkış ölçülemedi, kuru çalıştırma reddetti, kare gelmedi): kol başlangıç konumuna kendisi döner, taze kareyle şişeyi yeniden bulur ve dener.
+- Dur, kol başlangıçta: üst üste 2 başarısız deneme; şişe bulunamadı; iki kamera şişenin yerinde uyuşmadı; şişe başlangıç konumuna çok yakın; damalarla denetim 3 px'i geçti.
+- Dur, kol olduğu yerde: çarpışma, acil durdurma, kontrolcü hatası ya da şişe tutucuda kalmış olabilir. Tutucuya baktıktan sonra elle dönüş komutu kullanılır.
 - `--kaldir` için `--kg` zorunlu. Tutucu (≈ 0,277 kg) + şişe 0,6 kg'ı aşarsa `--yuk-asimi-izni "SEBEP"` gerekir; 0,27 kg'lık şişe sınırın içinde.
 
 **Robotsuz ve kamerasız denenebilenler:** `python -m unittest discover -s tests`; `masa_kalibre.py tara|denetle --goruntu UST.png YAN.png`; `deneme_dongusu.py --goruntu UST.png YAN.png` (plan modu).
 
-**Denenmeyenler:** robot ve gerçek kamerayla hiçbir adım; kalem dokunuşu yalnız sahte kolla; parmakların gerçek görüntüde bulunması (23 Aralık karelerinde görünmediler); yaw işareti henüz robotta doğrulanmadı (`yaw_denetle.py`); masa yüksekliği −9,335 mm varsayılıyor.
+**Denenmeyenler (24 Aralık):** başlangıç konumundan başlama, oraya dönüş ve kendiliğinden yeniden deneme; şişeyi hedefe taşıma; parmakların gerçek görüntüde bulunması (23 Aralık karelerinde görünmediler). Masa yüksekliği −9,335 mm varsayılıyor.
 
 ---
 
@@ -361,6 +370,7 @@ python robot/adim.py foto [--etiket ad]
 python robot/adim.py git X Y Z --hiz 5 --yaw 0 [--max-r 435]    # en fazla 30 mm/s; max-r en fazla 435
 python robot/adim.py tutucu ac|kapat
 python robot/adim.py konum
+python robot/adim.py baslangic --tutucu-bos                      # initial position'a dön (§6.3); tutucu boş olmalı
 python robot/yan_olc.py robot/adim_kayit/<zaman>_<etiket>_yan.png
 ```
 

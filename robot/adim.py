@@ -8,7 +8,11 @@ Her adim icin ayri baglanti; her harekette IK + FK on kontrolu ve check-only kur
   python adim.py foto
   python adim.py git X Y Z [--hiz 20] [--yaw 0]   tutucu asagi bakar (beher_tasi.ORI)
   python adim.py tutucu ac|kapat
-  python adim.py konum
+  python adim.py konum                            kol baslangic konumunda mi, onu da yazar
+  python adim.py baslangic --tutucu-bos           initial position'a don (baslangic.py): dik yukari, onden
+                                                  dolas, dik asagi. Konum alcakta: tutucuda sise varken
+                                                  inilirse sise masaya carpar, bu yuzden tutucuya bakilmadan
+                                                  (--tutucu-bos) kol oynamaz.
 
 Fotograflar: robot/adim_kayit/<zaman>_ust.png (RealSense) ve _yan.png (yan webcam).
 
@@ -25,6 +29,7 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import baslangic as bas   # noqa: E402
 import beher_tasi as bt   # noqa: E402
 import guvenlik as gv     # noqa: E402
 import kayit              # noqa: E402
@@ -65,9 +70,41 @@ def foto(etiket):
     return out
 
 
+def sise_yakin_mi():
+    """Ust kamerada sise baslangic konumunun yakininda mi: sebep ya da None. Goremezse uyarir, None doner."""
+    try:
+        import etiket
+        import kameralar as km
+        import sise_bul
+        u = sise_bul.ust_kapak(km.ust_kare(), km.yukle()[0], etiket.katalog_oku())
+    except Exception as e:
+        bt.log("UYARI: baslangic konumunun cevresi kamerayla denetlenemedi ({}); bos oldugunu gozle kontrol edin.".format(e))
+        return None
+    if u.get("sorun"):
+        bt.log("UYARI: ust kamera siseyi bulamadi ({}); baslangic konumunun bos oldugunu gozle kontrol edin.".format(u["sorun"]))
+        return None
+    return bas.sise_engeli(u["xyz"], "sise")
+
+
+def baslangica(t, tutucu_bos, hiz, kuru_atla=None, sise_denetle=sise_yakin_mi):
+    """'baslangic' komutu. None = kol baslangic konumunda; degilse sebep."""
+    t.carpismada_dur = True
+    if not tutucu_bos:
+        if t.yuk_kalintisi() is None and t.baslangicta_mi() is None:
+            return None
+        return "tutucunun bos oldugu soylenmedi; bakip --tutucu-bos ile yeniden calistirin (kol hareket etmedi)"
+    if t.yuk_kalintisi() is not None:
+        t.yuk_sifirla()
+    if t.baslangicta_mi() is not None:
+        engel = sise_denetle()
+        if engel:
+            return engel + "; kol hareket etmedi"
+    return t.baslangica_git(hiz, min(hiz, 25.0), kuru_atla=kuru_atla)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("komut", choices=["foto", "git", "tutucu", "konum"])
+    ap.add_argument("komut", choices=["foto", "git", "tutucu", "konum", "baslangic"])
     ap.add_argument("arg", nargs="*")
     ap.add_argument("--hiz", type=float, default=20.0)
     ap.add_argument("--etiket", default="adim")
@@ -75,6 +112,8 @@ def main():
                     help="erisim siniri (mm); varsayilan guvenlik.MAX_YARICAP (400), en fazla 420")
     ap.add_argument("--yaw", type=float, default=None,
                     help="tutucunun bilek acisi (derece); verilmezse beher_tasi.ORI (-90)")
+    ap.add_argument("--tutucu-bos", action="store_true",
+                    help="baslangic: tutucuya bakildi, bos; baslangic konumunun cevresi acik")
     gv.arguman_ekle(ap)
     a = ap.parse_args()
     if a.yaw is not None:
@@ -95,9 +134,20 @@ def main():
         code, pos = arm.get_position()
         bt.log("Uc: x={:.1f} y={:.1f} z={:.1f}  rpy=({:.1f}, {:.1f}, {:.1f})".format(*pos[:6]))
         if a.komut == "konum":
+            bt.log("Baslangic konumu: {}".format(t.baslangicta_mi() or "kol orada"))
+            sorun = t.baslangic_kaydi_sorunu()
+            if sorun:
+                bt.log("UYARI: " + sorun)
             return 0
         if a.komut == "tutucu":
             ok = t.grip(a.arg[0])
+        elif a.komut == "baslangic":
+            sebep = baslangica(t, a.tutucu_bos, min(a.hiz, MAX_HIZ), kuru_atla=a.kuru_atla)
+            if sebep:
+                bt.log("BASLANGIC KONUMUNA GIDILMEDI: " + sebep)
+                return 4
+            bt.log("Kol baslangic konumunda.")
+            ok = True
         else:
             x, y, z = [float(v) for v in a.arg[:3]]
             hiz = min(a.hiz, MAX_HIZ)

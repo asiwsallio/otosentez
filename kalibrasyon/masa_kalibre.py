@@ -7,6 +7,7 @@ Sıra (ayrıntı README §6.3):
       tahmin eder. --guncelle ile bu tahmini masa_damalari.json'a yazar (dokunuş için).
 
   python kalibrasyon/masa_kalibre.py dokun --calistir     KOL HAREKET EDER
+      Kol başlangıç konumundan (robot/baslangic.py) başlar ve oraya döner.
       Tutucudaki kalemle her damanın kolun eriştiği 4 köşesine, her köşeye iki bilek açısıyla (yaw −90 ve
       +90) dokunulur. Kol köşenin üstüne güvenli yüksekliğe kendisi gider; kalemi köşeye
       operatör klavyeden küçük adımlarla indirir ve 'k' ile kaydeder.
@@ -41,6 +42,7 @@ KOK = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(KOK / "robot"))
 sys.path.insert(0, str(KOK / "kalibrasyon"))
 
+import baslangic as bas  # noqa: E402
 import geometri as geo  # noqa: E402
 import guvenlik as gv  # noqa: E402
 import kameralar as km  # noqa: E402
@@ -171,10 +173,6 @@ def tara(a):
 
 
 # --- dokun --------------------------------------------------------------------
-def _dik_mi(p):
-    return abs(abs(p[3]) - 180.0) < 5.0 and abs(p[4]) < 5.0
-
-
 def _dondur(v, derece):
     c, s = math.cos(math.radians(derece)), math.sin(math.radians(derece))
     return np.array([c * v[0] - s * v[1], s * v[0] + c * v[1]])
@@ -259,21 +257,23 @@ def dokun(a, giris=input, arm=None, log=print):
     try:
         if not t.init():
             return 3
-        code, p = arm.get_position()
-        if code != 0 or not _dik_mi(p) or p[2] < 100.0:
-            log("Kol dik değil ya da çok alçakta: {}. Önce UFACTORY Studio'dan tutucu aşağı bakacak "
-                "(roll ±180, pitch 0) ve z ≥ 150 olacak şekilde elle getirin, Studio hızını düşük tutun.".format(
-                    [round(v, 1) for v in p]))
+        sorun = t.baslangic_kaydi_sorunu() or t.baslangicta_mi()
+        if sorun:
+            log("Kol başlangıç konumunda değil: {}. Önce tutucuya bakın, sonra: "
+                "python robot/adim.py baslangic --tutucu-bos".format(sorun))
             return 4
         plan = dokunus_plani(cfg)
         # kuru çalıştırma: köşelerin üstü (iki yaw) ve kalem ucu ~4 cm aşağıdaysa dokunuş yüksekliği
-        duraklar = [("kalk", "kalk", (p[0], p[1]), max(p[2], GUVENLI_Z), GECIS_HIZI, None)]
+        # başlangıçtan ilk köşeye ve son köşeden başlangıca yol önden dolaşır (baslangic.py)
+        gidis = bas.cikis(tuple(plan[0][4]), GUVENLI_Z, ARA_YAW, GECIS_HIZI, INIS_HIZI)
+        duraklar = gidis[:-1]
         for ad, i, k, yaw, tcp in plan:
             duraklar.append(("ara", "{} {} ara donus".format(ad, i), tuple(k), GUVENLI_Z, GECIS_HIZI, None, ARA_YAW))
             duraklar.append(("ust", "{} {} ustu yaw {:.0f}".format(ad, i, yaw), tuple(k), GUVENLI_Z, GECIS_HIZI, None, yaw))
             duraklar.append(("alcak", "{} {} alcak yaw {:.0f}".format(ad, i, yaw), tuple(k), KURU_DOKUNUS_Z, INIS_HIZI, None, yaw))
             duraklar.append(("ust", "{} {} ustu yaw {:.0f}".format(ad, i, yaw), tuple(k), GUVENLI_Z, GECIS_HIZI, None, yaw))
-        if not t.guvenli_kontrol(duraklar, kuru_atla=a.kuru_atla):
+        duraklar += bas.donus(tuple(plan[-1][4]), GUVENLI_Z, plan[-1][3], GECIS_HIZI, INIS_HIZI)
+        if not t.guvenli_kontrol(duraklar, kuru_atla=a.kuru_atla, son_eklem=bas.EKLEM):
             log("Ön kontrol geçmedi, kol hareket etmedi.")
             return 4
         log("Masadaki şişeyi ve damaların üstündeki her şeyi kaldırın. Acil durdurma elinizde olsun.")
@@ -285,7 +285,7 @@ def dokun(a, giris=input, arm=None, log=print):
         if giris("Kalem bantlı, sıkı (elle oynatınca kımıldamıyor) ve ucu aşağı bakıyor mu? (e/h) ").strip().lower() != "e":
             log("Kalemi bantlayıp dokunuşu yeniden başlatın. Kol hareket etmedi.")
             return 0
-        if not t.move("guvenli yukseklik", (p[0], p[1]), max(p[2], GUVENLI_Z), GECIS_HIZI):
+        if t.duraklari_git(gidis[:-1]):
             return 5
         okumalar, kacik, z_dokunus = [], None, None
         sira = plan
@@ -327,16 +327,17 @@ def dokun(a, giris=input, arm=None, log=print):
                     log("Kalem ucu TCP'ye göre ({:.1f}, {:.1f}) mm kaçık (yaw −90'da).".format(*kacik))
                     sira = sira[:j + 1] + dokunus_plani(cfg, kacik)[j + 1:]
             j += 1
-        # bitis de ara yaw'dan gecer: yaw +90'dan -90'a tek hamlede donus J6'yi -270'te birakti (23 Aralik)
-        t.move("bitis ara donus", (p[0], p[1]), GUVENLI_Z, GECIS_HIZI, ARA_YAW)
-        t.move("bitis", (p[0], p[1]), GUVENLI_Z, GECIS_HIZI)
         sonuc = dokunuslari_ozetle(okumalar)
         md.DOKUNUS_JSON.write_text(json.dumps(sonuc, ensure_ascii=False, indent=1), encoding="utf-8")
         log("\n{} köşe kaydedildi: {}".format(len(sonuc["dokunuslar"]), md.DOKUNUS_JSON))
         for s in sonuc["uyarilar"]:
             log("UYARI:", s)
-        log("Kolu park yerine alın (python robot/adim.py git 0 -130 300 --yaw -90 --hiz 15), kalemin bandını "
-            "çözüp çıkarın. Sonra: python kalibrasyon/masa_kalibre.py tara ve coz")
+        # once dik yukari, onden dolasarak ve ara yaw'lardan gecerek baslangica: +90'dan -90'a tek hamlede
+        # donus J6'yi -270'te birakmisti (23 Aralik)
+        sebep = t.engel() or t.baslangica_git(GECIS_HIZI, INIS_HIZI, kuru_atla=a.kuru_atla)
+        log("Kol başlangıç konumunda." if sebep is None else
+            "Kol başlangıç konumuna dönmedi ({}); kalemi çıkarıp: python robot/adim.py baslangic --tutucu-bos".format(sebep))
+        log("Kalemin bandını çözüp çıkarın. Sonra: python kalibrasyon/masa_kalibre.py tara ve coz")
         return 0
     finally:
         t.close()

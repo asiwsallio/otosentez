@@ -4,31 +4,38 @@
       İki kameradan kare alır, kalibrasyonu damalarla denetler, şişeyi bulur, planı yazar.
 
   python robot/deneme_dongusu.py --calistir [--n 3] [--kaldir --kg 0.27 [--yuk-asimi-izni "SEBEP"]]
-      KOL HAREKET EDER. Başlamadan önce kol park yerinde, dik ve z ≥ 150 olmalı (önerilen park
-      (0, −130, 300), yaw −90: fotoğraflar orada çekilir). Her deneme:
+      KOL HAREKET EDER. Her deneme kolun başlangıç konumundan (Studio'daki "initial position",
+      robot/baslangic.py) başlar ve orada biter; fotoğraflar orada çekilir. Kol orada değilse
+      önce oraya gider (tutucu boş görünmüyorsa gitmez, sebebini yazar). Her deneme:
         1. iki kameradan kare, şişeyi bul (kapaktaki etiket ya da mavi kapak; yan kamerayla yükseklik)
         2. yaw'ı ve durakları hesapla (kavrama.py), bütün durakları ön kontrol + kuru çalıştırma
-        3. tutucu aç, kabın üstüne, yaklaşma durağına (parmak ucu kapağın 30 mm üstü)
+        3. tutucu aç, dik yukarı, kabın üstüne, yaklaşma durağına (parmak ucu kapağın 30 mm üstü)
         4. yan kamerada parmaklar ve kapak: kapanma yönü ve yükseklik hatası; parmaklar
            görünürse en fazla 4 küçük düzeltme (her biri önce kuru çalıştırmadan geçer)
         5. kavrama yüksekliğine in, fotoğraf, kapat, fotoğraf
         6. --kaldir verildiyse: yükü bildir, 20 mm kaldır, fotoğraf; kapak beklenen kadar kalktı mı?
            sonra yerine koy, aç. Verilmezse kaldırmadan açar; sonuç 'doğrulanmadı' olur.
-        7. kabın üstüne çekil, son fotoğraf, şişe yerinde mi
+        7. kabın üstüne çekil, önden dolaşıp başlangıç konumuna dön, son fotoğraf, şişe yerinde mi
         8. kayıt (veri/denemeler/<tarih>/<deneme_id>/), sebep ve ölçülen hatalar
         9. ölçülen sistematik kaçıklığın yarısı kalibrasyon düzeltmesine eklenir
            (kalibrasyon/duzeltme.json; adım en fazla 1,5 mm, toplam en fazla 5 mm)
       --hedef X Y | --hedef sag-alt (--kaldir ile): kalkış yan kamerada doğrulanırsa şişe taşıma
-      yüksekliğinde hedefe götürülüp bırakılır; doğrulanmazsa eski yerine konur. Tek deneme yapılır.
+      yüksekliğinde hedefe götürülüp bırakılır, koşu biter; doğrulanmazsa eski yerine konur.
       sag-alt = SAĞ damanın robota yakın sağ iç köşesi (kimlik 53).
-      Dur: üst üste 2 başarısız deneme, şişe bulunamaz ya da 10 mm'den fazla kayarsa,
-      kol hatası, kalibrasyon denetimi 3 px'i geçerse.
+      Olmazsa (şişe kalkmadı, kaydı, ölçülemedi, kuru çalıştırma reddetti, kare gelmedi): kol
+      başlangıca kendisi döner, taze kareyle şişeyi yeniden bulur ve dener (en fazla --n).
+      Dur, kol başlangıçta: üst üste 2 başarısız deneme; şişe bulunamadı, iki kamera uyuşmadı ya da
+      şişe başlangıç konumuna çok yakın; kalibrasyon denetimi 3 px'i geçti.
+      Dur, KOL OLDUĞU YERDE: çarpışma (31/35), acil durdurma, kontrolcü hatası ya da tutucu şişeyi hâlâ
+      tutuyor olabilir. Kol kendiliğinden dönmez; bakıp şunu çalıştırın:
+        python robot/adim.py baslangic --tutucu-bos
 
 Kod değişikliği betik tarafından yapılmaz: kayıtları bir insan ya da bir Claude oturumu okur
 ve düzeltir. Güvenlik sınırları (guvenlik.py), hız sınırları ve kuru çalıştırma kuralı
 hiçbir düzeltmeyle gevşetilmez.
 
-Durum: hesap ve karar kısmı sahte kol ve sentetik görüntülerle test edildi; robotta DENENMEDİ.
+Durum: 23 Aralık'ta robotta ilk şişe kapağından tutulup 2 cm kaldırıldı. Başlangıç konumundan başlama,
+oraya dönüş ve kendiliğinden yeniden deneme sahte kolla test edildi; robotta DENENMEDİ.
 """
 import argparse
 import json
@@ -44,6 +51,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent / "kalibrasyon"))
 
+import baslangic as bas  # noqa: E402
 import etiket  # noqa: E402
 import geometri as geo  # noqa: E402
 import guvenlik as gv  # noqa: E402
@@ -71,7 +79,7 @@ MAX_ARDISIK_HATA = 2
 SISE_KAYMA_DUR = 10.0
 SAG_ALT_KOSE = 53            # --hedef sag-alt
 KAPANMA_PAYI = 2.5           # parmaklar kapaktan bu kadar kaçıkta hâlâ tutar (README §4)
-ONERILEN_PARK = (0.0, -130.0, 300.0)   # yan kameranın karesinde değil, üst kamerada damaların dışında
+DONUS_KOMUTU = "python robot/adim.py baslangic --tutucu-bos"
 
 
 # --- kalibrasyon düzeltmesi -------------------------------------------------------
@@ -116,17 +124,17 @@ def tasima_duraklari(st, hedef, tasima_z=TASIMA_Z):
     s = {d[0]: d for d in st}
     yaw, xy, z = s["kavra"][6], s["kavra"][2], s["kavra"][3]
     ust = max(tasima_z, s["ust"][3])
-    return [("tasi", "tasima yuksekligi", xy, ust, INIS_HIZI, None, yaw),
+    yol = bas.yatay_yol(xy, hedef, ust, yaw, yaw, TASIMA_HIZI, "tasi_ara")   # tabana yakın geçecekse önden dolaşır
+    return [("tasi", "tasima yuksekligi", xy, ust, INIS_HIZI, None, yaw)] + yol[:-1] + [
             ("hedef_ust", "hedefin ustu", tuple(hedef), ust, TASIMA_HIZI, None, yaw),
             ("hedef_koy", "hedefe birak", tuple(hedef), z + BIRAKMA_PAYI, INIS_HIZI, "ac", yaw),
             ("hedef_geri", "hedeften cekil", tuple(hedef), ust, INIS_HIZI, None, yaw)]
 
 
-def duraklar(xyz, yaw, kaldir, tasima_z=TASIMA_Z, kapak_yaricap=15.5, park=None):
+def duraklar(xyz, yaw, kaldir, tasima_z=TASIMA_Z, kapak_yaricap=15.5):
     """Durak listesi (anahtar, etiket, xy, z, hız, sonra, yaw). kavrama.py'den, güvenlik denetimli.
 
-    park = (xy, z, yaw): kolun kameraların önünden çekildiği yer (döngü başındaki konum);
-    fotoğraflar oradayken çekilir, yoksa tutucu üst kamerada kapağı örter.
+    Kabın üstünde başlar ve biter; başlangıç konumundan gidiş ve oraya dönüş için gidis() ve donus().
     """
     d = {x["anahtar"]: x for x in kavrama.kavrama_duraklari(xyz, yaw, tasima_z=tasima_z, kapak_yaricap=kapak_yaricap)}
     xy = (d["ust"]["x"], d["ust"]["y"])
@@ -137,9 +145,31 @@ def duraklar(xyz, yaw, kaldir, tasima_z=TASIMA_Z, kapak_yaricap=15.5, park=None)
         st.append(("kaldir", "dogrulama kaldirmasi", xy, d["kaldir"]["z"], KAVRAMA_HIZI, "dogrula", yaw))
     st += [("koy", "yerine koy", xy, d["kavra"]["z"] + 1.0, KAVRAMA_HIZI, "ac", yaw),
            ("geri", "cekil", xy, d["ust"]["z"], INIS_HIZI, None, yaw)]
-    if park is not None:
-        st.append(("park", "kameralarin onunden cekil", tuple(park[0]), park[1], GECIS_HIZI, None, park[2]))
     return st
+
+
+def gidis(st):
+    """Başlangıç konumundan kabın üstüne kadar (kabın üstü durağı hariç): dik yukarı, sonra yatay."""
+    ust = st[0]
+    return bas.cikis(ust[2], ust[3], ust[6], GECIS_HIZI, INIS_HIZI)[:-1]
+
+
+def donus(xy, z, yaw):
+    """Boş tutucuyla xy'nin üstünden (seyahat yüksekliği z) başlangıç konumuna: yatay, en son dik aşağı."""
+    return bas.donus(xy, z, yaw, GECIS_HIZI, INIS_HIZI)
+
+
+def tam_yollar(st, birak_xy=None):
+    """Başlangıçtan başlangıca bütün yol: [yerine koyma yolu] ve hedef varsa [hedefe taşıma yolu].
+
+    Hangisinin koşulacağı kalkış ölçülünce belli olur; ikisi de kol oynamadan denetlenir.
+    """
+    ust, yaw = st[0], st[0][6]
+    yollar = [gidis(st) + st + donus(ust[2], ust[3], yaw)]
+    if birak_xy is not None:
+        i = [s[0] for s in st].index("koy")
+        yollar.append(gidis(st) + st[:i] + tasima_duraklari(st, birak_xy) + donus(birak_xy, max(TASIMA_Z, ust[3]), yaw))
+    return yollar
 
 
 def duraklari_kaydir(st, dxy, anahtarlar):
@@ -148,7 +178,7 @@ def duraklari_kaydir(st, dxy, anahtarlar):
 
 
 # --- ölçüm ---------------------------------------------------------------------------
-def yaklasma_olcumu(yan_img, yan, kapak_xyz, tcp_xyz, yaw, arka=None):
+def yaklasma_olcumu(yan_img, yan, kapak_xyz, tcp_xyz, yaw, arka=None, gecersiz=None):
     """Yaklaşmada parmak-kapak farkı. Döner: sözlük (parmak_goruldu, du, dv, kapanma_mm, dusey_mm) ."""
     out = {"parmak_goruldu": False, "kapak_goruldu": False}
     k = sise_bul.yan_kapak(yan_img, yan, kapak_xyz)
@@ -156,7 +186,7 @@ def yaklasma_olcumu(yan_img, yan, kapak_xyz, tcp_xyz, yaw, arka=None):
         return out
     out["kapak_goruldu"] = True
     out["kapak"] = k
-    p = sise_bul.parmaklar(yan_img, yan, tcp_xyz, yaw, arka=arka)
+    p = sise_bul.parmaklar(yan_img, yan, tcp_xyz, yaw, arka=arka, gecersiz=gecersiz)
     if p is None:
         out["parmak_sebep"] = sise_bul.parmaklar.son_sebep
         return out
@@ -236,12 +266,13 @@ def analiz(bulma, olcumler, kalkis, kaldirildi, kayma_mm, dongu_toplam):
 
 # --- deneme --------------------------------------------------------------------------
 class Deneyici:
-    def __init__(self, t, arm, ust, yan, katalog, a, park, kare_al=None, yan_kare_al=None, log=print):
+    def __init__(self, t, arm, ust, yan, katalog, a, kare_al=None, yan_kare_al=None, log=print):
         self.t, self.arm, self.ust, self.yan, self.katalog, self.a = t, arm, ust, yan, katalog, a
-        self.park = park
         self.kare_al = kare_al or km.kareler
         self.yan_kare_al = yan_kare_al or km.yan_kare
         self.log = log
+        self.kol_basta = None        # son denemeden sonra kol başlangıç konumunda mı
+        self._golge = None
 
     def _goruntu(self, kayit, an, kareler):
         import cv2
@@ -249,59 +280,115 @@ class Deneyici:
             if img is not None:
                 kayit.goruntu_ekle(an, "ust_renk" if ad == "ust" else "yan", img, cv2.imwrite)
 
+    def _kol_golgesi(self):
+        """Kol başlangıçtayken yan karede kapladığı pikseller (bir kez hesaplanır)."""
+        if self._golge is None:
+            self._golge = bas.kol_maskesi(self.yan)
+        return self._golge
+
+    def _basa_don(self, xy, z, yaw, denetli):
+        """Tutucu boş ve kabın üstündeyken başlangıç konumuna. None = kol orada; değilse sebep (kol durdu).
+
+        denetli: bu yol bu denemede zaten kuru çalıştırmadan geçti. Değilse önce geçirilir; geçici bir
+        ret (23 Aralık'ta check=24) için bir kez daha denenir.
+        """
+        t = self.t
+        e = t.engel()
+        if e:
+            return e
+        st = donus(xy, z, yaw)
+        if not denetli and not any(t.guvenli_kontrol(st, kuru_atla=self.a.kuru_atla, son_eklem=bas.EKLEM) for _ in range(2)):
+            return "dönüş yolu ön kontrolden ya da kuru çalıştırmadan geçmedi; kol yukarıda bekliyor"
+        e = t.duraklari_git(st) or t.baslangicta_mi()
+        self.kol_basta = e is None
+        return e
+
     def tek(self, duz, kosu_id=None):
-        """Bir deneme. Döner: (analiz sözlüğü, bulunan xyz, dongu toplamı) ya da ('dur', sebep)."""
+        """Başlangıç konumundan başlayıp orada biten bir deneme. Döner:
+
+          sözlük              tamamlandı (analiz: basari, kayma, iska, dogrulanmadi); kol başlangıçta
+          ('yeniden', sebep)  olmadı; kol başlangıçta, taze kareyle yeniden denenebilir
+          ('dur', sebep)      koşu biter; self.kol_basta False ise kol olduğu yerde durdu
+        """
         import kayit
         a, t, yan = self.a, self.t, self.yan
         d = kayit.DenemeKaydi(kosu_id=kosu_id)
         d.guvenlik = {"kuru_atla": a.kuru_atla, "yuk_izni": a.yuk_asimi_izni}
 
-        def bitir(etk, aciklama, sebep=None):
+        def bitir(etk, aciklama, sebep=None, tur="dur"):
             d.sonuc_belirle(etk, aciklama=aciklama)
             d.olculen_hata = d.olculen_hata or {"x": None, "y": None, "z": None}
             yol = d.kaydet()
             self.log("Kayıt:", yol)
-            return ("dur", sebep or aciklama)
+            return (tur, sebep or aciklama)
 
+        def yerinde_dur(aciklama):
+            """Hareket yarıda kaldı ya da tutucu şişeyi tutuyor olabilir: kol kendiliğinden oynamaz."""
+            e = t.engel()
+            return bitir("iptal", aciklama + (" [{}]".format(e) if e else ""))
+
+        uzak = t.baslangicta_mi()
+        self.kol_basta = uzak is None
+        if uzak:
+            return bitir("iptal", "kol başlangıç konumunda değil ({}); kol hareket etmedi".format(uzak))
         k0 = self.kare_al()
         self._goruntu(d, "once", k0)
         yok = [kam for kam in ("ust", "yan") if k0.get(kam) is None or getattr(k0[kam], "size", 0) == 0]
         if yok:
             return bitir("iptal", "{} kameradan görüntü gelmedi; kol hareket etmedi".format(" ve ".join(yok)),
-                         "kamera görüntüsü yok")
-        b = sise_bul.bul(k0, self.ust, yan, self.katalog, a.tip)
+                         "kamera görüntüsü yok", "yeniden")
+        b = sise_bul.bul(k0, self.ust, yan, self.katalog, a.tip, ortuyor=bas.kol_ortuyor)
         d.algilama = b
         if b.get("sorun"):
             return bitir("iptal", "şişe bulunamadı: " + b["sorun"])
         if b.get("uyari"):
             self.log("UYARI:", b["uyari"])
+        if b.get("tutarli") is False:
+            return bitir("iptal", "iki kamera şişenin yerinde uyuşmuyor (yükseklik farkı {:+.1f} mm, yan sütun farkı {:+.1f} mm); "
+                                  "kol hareket etmedi".format(b["yukseklik_farki_mm"], b["yan_sutun_farki_mm"]))
         xyz = np.asarray(b["xyz"], float) + [duz["dx"], duz["dy"], duz["dz"]]
+        birak_xy = getattr(a, "hedef_xy", None)
+        engel = bas.sise_engeli(xyz, "şişe") or (bas.sise_engeli(birak_xy, "bırakma yeri") if birak_xy is not None else None)
+        if engel:
+            return bitir("iptal", engel + "; kol hareket etmedi")
         yaw = kavrama.yaw_sec(xyz, yan.merkez)
         try:
-            st = duraklar(xyz, yaw, a.kaldir, park=self.park)
+            st = duraklar(xyz, yaw, a.kaldir)
         except gv.GuvenlikHatasi as e:
             return bitir("iptal", "plan güvenlik sınırı dışında: {}".format(e))
         d.hesaplanan = {"kapak_xyz": xyz.tolist(), "yaw": yaw, "duzeltme": [duz["dx"], duz["dy"], duz["dz"]],
                         "duraklar": [list(s[:4]) + [s[6]] for s in st]}
+        if birak_xy is not None:
+            d.hesaplanan["hedef"] = list(birak_xy)
         self.log("Şişe: ({:.1f}, {:.1f}, {:.1f}) mm [{}], yaw {:.1f}°".format(*xyz, b["kaynak"], yaw))
         if a.kaldir and not t.yuk_denetle(a.kg):
             return bitir("iptal", "yük sınırı: --yuk-asimi-izni verilmedi")
-        birak_xy = getattr(a, "hedef_xy", None)
-        kontrol = list(st)
-        if birak_xy is not None:            # taşıma da kol oynamadan önce baştan sona denetlenir
-            i = [s[0] for s in st].index("koy")
-            kontrol = st[:i] + tasima_duraklari(st, birak_xy) + st[-1:]
-            d.hesaplanan["hedef"] = list(birak_xy)
-        if not t.guvenli_kontrol(kontrol, kuru_atla=a.kuru_atla):
-            return bitir("iptal", "ön kontrol ya da kuru çalıştırma geçmedi")
+        # başlangıçtan başlangıca bütün yol, taşıma ve dönüş dahil, kol oynamadan denetlenir (yollar uç uca eklenir)
+        if not t.guvenli_kontrol(sum(tam_yollar(st, birak_xy), []), kuru_atla=a.kuru_atla, son_eklem=bas.EKLEM):
+            e = t.engel()
+            return bitir("iptal", "ön kontrol ya da kuru çalıştırma geçmedi; kol hareket etmedi" + (" [{}]".format(e) if e else ""),
+                         tur="dur" if e else "yeniden")
         S = {s[0]: s for s in st}
+        z_ust = S["ust"][3]
 
-        def git(anahtar, xy=None):
+        def git(anahtar):
             s = S[anahtar]
-            return t.move(s[1], xy or s[2], s[3], s[4], s[6])
+            return t.duraklari_git([s]) is None
 
-        if not (t.grip("ac") and git("ust") and git("yaklas")):
-            return bitir("iptal", "hareket başarısız (yaklaşma)", "kol hatası")
+        def vazgec(aciklama, sebep=None):
+            """Tutucu açık, şişe tutulmadı: kabın üstüne çekil, başlangıca dön; koşu yeniden deneyebilir."""
+            e = t.duraklari_git([("geri", "cekil", tuple(xy), z_ust, INIS_HIZI, None, yaw)])
+            e = e or self._basa_don(tuple(xy), z_ust, yaw, denetli=not uygulanan)
+            if e:
+                return bitir("iptal", "{}; kol başlangıca dönemedi: {}".format(aciklama, e))
+            return bitir("iptal", aciklama + "; kol başlangıç konumuna döndü", sebep, "yeniden")
+
+        if not t.grip("ac"):
+            return bitir("iptal", "tutucu açılmadı; kol hareket etmedi")
+        self.kol_basta = False
+        e = t.duraklari_git(gidis(st) + [S["ust"], S["yaklas"]])
+        if e:
+            return yerinde_dur("hareket başarısız (yaklaşma); kol olduğu yerde durdu")
         # yaklaşma ölçümü ve kapalı döngü
         olcumler, uygulanan = [], []
         # düşey: kapak yüksekliği iki kameradan zaten ≈ 0,3 mm; parmak ucunun düşey ölçümü ~2 mm sapabiliyor
@@ -311,14 +398,13 @@ class Deneyici:
             yimg = self.yan_kare_al()
             if yimg is None or getattr(yimg, "size", 0) == 0:
                 d.uygulanan = {"duzeltmeler": uygulanan, "olcumler": olcumler}
-                geri = t.move("geri", tuple(xy), S["ust"][3], INIS_HIZI, yaw) and git("park")
-                return bitir("iptal", "yaklaşmada yan kameradan görüntü gelmedi; kavramadan {}".format(
-                    "park yerine dönüldü" if geri else "durdu (geri çekilme başarısız)"), "kamera görüntüsü yok")
+                return vazgec("yaklaşmada yan kameradan görüntü gelmedi; kavranmadı", "kamera görüntüsü yok")
             if tur == 0:
                 self._goruntu(d, "yaklasma", {"yan": yimg})
             tcp = np.r_[xy, S["yaklas"][3]]
-            # arka plan: kol park yerindeyken çekilen "once" yan karesi (damaların siyah kareleri elensin)
-            o = yaklasma_olcumu(yimg, yan, np.r_[xy, xyz[2]], tcp, yaw, arka=k0.get("yan")) if yimg is not None else {}
+            # arka plan: kol başlangıçtayken çekilen "once" yan karesi (damaların siyah kareleri elensin);
+            # o karede kolun kapladığı yerin arkası bilinmiyor, orada parmak aranmaz
+            o = yaklasma_olcumu(yimg, yan, np.r_[xy, xyz[2]], tcp, yaw, arka=k0.get("yan"), gecersiz=self._kol_golgesi())
             o["kapanma_yonu"] = kavrama.kapanma_yonu(yaw).tolist()
             olcumler.append(o)
             if not o.get("parmak_goruldu"):
@@ -330,38 +416,40 @@ class Deneyici:
                 break
             if durum == "dur":
                 d.uygulanan = {"duzeltmeler": uygulanan, "olcumler": olcumler}
-                t.move("geri", tuple(xy), S["ust"][3], INIS_HIZI, yaw)
-                return bitir("iptal", "kapalı döngü durdu: " + msg)
+                return vazgec("kapalı döngü durdu: " + msg)
             duz_xy = xy + dz[:2]
             yeni_z = S["yaklas"][3] + dz[2]
             duz_st = [("duzelt", "kapali dongu duzeltmesi", tuple(duz_xy), yeni_z, KAVRAMA_HIZI, None, yaw)]
-            if not t.guvenli_kontrol(duz_st, kuru_atla=a.kuru_atla) or not t.move(*duz_st[0][1:5], yaw):
-                return bitir("iptal", "düzeltme hareketi geçmedi", "kol hatası")
+            if not t.guvenli_kontrol(duz_st, kuru_atla=a.kuru_atla):
+                return vazgec("düzeltme hareketi ön kontrolden ya da kuru çalıştırmadan geçmedi")
             uygulanan.append(dz.tolist())
+            if t.duraklari_git(duz_st):
+                return yerinde_dur("düzeltme hareketi başarısız; kol olduğu yerde durdu")
             xy = duz_xy
             S["yaklas"] = S["yaklas"][:3] + (yeni_z,) + S["yaklas"][4:]
         toplam = dongu.toplam.copy()
         d.uygulanan = {"duzeltmeler": uygulanan, "olcumler": olcumler, "dongu_toplam": toplam.tolist()}
         # kalan duraklar düzeltilmiş konuma göre (z düzeltmesi de kavramaya uygulanır)
         kalan = []
-        for k in ("kavra", "kaldir", "koy", "geri", "park"):
-            if k in S and k != "park":
+        for k in ("kavra", "kaldir", "koy", "geri"):
+            if k in S:
                 s = S[k]
                 kalan.append((s[0], s[1], tuple(xy), s[3] + (toplam[2] if k != "geri" else 0.0), s[4], s[5], s[6]))
-        kalan.append(S["park"])
-        kontrol = kalan
-        if birak_xy is not None:
-            i = [x[0] for x in kalan].index("koy")
-            kontrol = kalan[:i] + tasima_duraklari([S["ust"]] + kalan, birak_xy) + kalan[-1:]
-        if uygulanan and not t.guvenli_kontrol(kontrol, kuru_atla=a.kuru_atla):
-            return bitir("iptal", "düzeltilmiş duraklar ön kontrolden geçmedi")
+        if uygulanan:                       # yol değişti: iki olası devam da yeniden denetlenir
+            yollar = [kalan + donus(tuple(xy), z_ust, yaw)]
+            if birak_xy is not None:
+                i = [x[0] for x in kalan].index("koy")
+                yollar.append(kalan[:i] + tasima_duraklari([S["ust"]] + kalan, birak_xy)
+                              + donus(birak_xy, max(TASIMA_Z, z_ust), yaw))
+            if not all(t.guvenli_kontrol(y, kuru_atla=a.kuru_atla, son_eklem=bas.EKLEM) for y in yollar):
+                return vazgec("düzeltilmiş duraklar ön kontrolden ya da kuru çalıştırmadan geçmedi")
         S.update({s[0]: s for s in kalan})
         if not git("kavra"):
-            return bitir("iptal", "hareket başarısız (kavrama)", "kol hatası")
+            return yerinde_dur("hareket başarısız (kavrama); kol olduğu yerde durdu")
         y_once = self.yan_kare_al()
         self._goruntu(d, "kavra_once", {"yan": y_once})
         if not t.grip("kapat"):
-            return bitir("iptal", "tutucu kapanmadı", "kol hatası")
+            return yerinde_dur("tutucu kapanmadı; şişeyi tutuyor olabilir, kol olduğu yerde durdu")
         y_kapali = self.yan_kare_al()
         self._goruntu(d, "kapali", {"yan": y_kapali})
         kalkis = {}
@@ -370,37 +458,44 @@ class Deneyici:
             t.payload(a.kg)
             if not git("kaldir"):
                 t.grip("ac")
-                return bitir("iptal", "kaldırma hareketi başarısız; tutucu açıldı", "kol hatası")
+                return yerinde_dur("kaldırma hareketi başarısız; tutucu açıldı, kol olduğu yerde durdu")
             y_kalk = self.yan_kare_al()
             self._goruntu(d, "kaldirma_sonrasi", {"yan": y_kalk})
-            kalkis = kalkis_olcumu(y_kapali, y_kalk, yan, kapak_simdi, S["kaldir"][3] - S["kavra"][3])
-            self.log("Kalkış: {}".format(kalkis))
+            if y_kapali is not None and y_kalk is not None:
+                kalkis = kalkis_olcumu(y_kapali, y_kalk, yan, kapak_simdi, S["kaldir"][3] - S["kavra"][3])
+            self.log("Kalkış: {}".format(kalkis or "ölçülemedi (yan kameradan görüntü gelmedi)"))
         tasindi = False
         if birak_xy is not None and (kalkis.get("oran") or 0.0) >= KALKIS_BASARI:
             for s in tasima_duraklari(list(S.values()), birak_xy):
-                if not t.move(s[1], s[2], s[3], s[4], s[6], ivme=None if tasindi else TASIMA_IVME):
-                    return bitir("iptal", "taşıma hareketi başarısız ({}); tutucu {}".format(
-                        s[1], "AÇIK" if tasindi else "KAPALI, şişe tutuluyor olabilir"), "kol hatası")
+                if t.engel() or not t.move(s[1], s[2], s[3], s[4], s[6], ivme=None if tasindi else TASIMA_IVME):
+                    return yerinde_dur("taşıma hareketi başarısız ({}); tutucu {}; kol olduğu yerde durdu".format(
+                        s[1], "AÇIK" if tasindi else "KAPALI, şişe tutuluyor olabilir"))
                 if s[5] == "ac":
                     if not t.grip("ac"):
-                        return bitir("iptal", "hedefte tutucu açılmadı", "kol hatası")
+                        return yerinde_dur("hedefte tutucu açılmadı; şişe tutuluyor olabilir, kol olduğu yerde durdu")
                     t.payload(0.0)
                     tasindi = True
         elif birak_xy is not None:
             self.log("Kalkış doğrulanmadı: şişe taşınmıyor, eski yerine konuyor.")
-        if a.kaldir and not tasindi and not git("koy"):
-            return bitir("iptal", "yerine koyma başarısız; tutucu KAPALI", "kol hatası")
         if not tasindi:
-            t.grip("ac")
+            if a.kaldir and not git("koy"):
+                return yerinde_dur("yerine koyma başarısız; tutucu KAPALI, şişe tutuluyor olabilir; kol olduğu yerde durdu")
+            if not t.grip("ac"):            # açılmadan yükselmek şişeyi de kaldırır, inmek masaya çarpar
+                return yerinde_dur("tutucu açılmadı; şişe tutuluyor olabilir, kol olduğu yerde durdu")
             if a.kaldir:
                 t.payload(0.0)
-        if (not tasindi and not git("geri")) or not git("park"):
-            return bitir("iptal", "çekilme başarısız", "kol hatası")
+            if not git("geri"):
+                return yerinde_dur("çekilme başarısız; kol olduğu yerde durdu")
+        e = self._basa_don(tuple(birak_xy) if tasindi else tuple(xy), max(TASIMA_Z, z_ust) if tasindi else z_ust, yaw, denetli=True)
+        if e:
+            return bitir("iptal", "{}başlangıç konumuna dönüş yarıda kaldı: {}".format("şişe hedefe bırakıldı, ama " if tasindi else "", e))
         k1 = self.kare_al()
         self._goruntu(d, "sonra", k1)
-        b1 = sise_bul.bul(k1, self.ust, yan, self.katalog, a.tip)
+        b1 = None
+        if k1.get("ust") is not None:       # kare gelmediyse sonraki denemenin karesi karar verir
+            b1 = sise_bul.bul(k1, self.ust, yan, self.katalog, a.tip, ortuyor=bas.kol_ortuyor)
         kayma = None
-        if not b1.get("sorun"):
+        if b1 is not None and not b1.get("sorun"):
             kayma = float(np.linalg.norm(np.asarray(b1["xyz"])[:2] - (np.asarray(birak_xy) if tasindi else np.asarray(b["xyz"])[:2])))
         an = analiz(b, olcumler, kalkis, a.kaldir, kayma, toplam if uygulanan else None)
         d.olculen_hata = an["olculen_hata"]
@@ -408,6 +503,7 @@ class Deneyici:
         d.uygulanan["kalkis"] = kalkis
         d.uygulanan["sise_kaymasi_mm"] = kayma
         d.uygulanan["tasindi"] = tasindi
+        an["tasindi"] = tasindi
         if tasindi:
             self.log("Şişe hedefe bırakıldı; hedeften farkı: {}".format(
                 "ölçülemedi" if kayma is None else "{:.1f} mm".format(kayma)))
@@ -415,11 +511,71 @@ class Deneyici:
         yol = d.kaydet()
         self.log("Sonuç: {} | {}".format(an["etiket"], d.notlar))
         self.log("Kayıt:", yol)
-        if b1.get("sorun"):
+        if b1 is not None and b1.get("sorun"):
             return ("dur", "denemeden sonra şişe bulunamadı (devrilmiş olabilir): " + b1["sorun"])
-        if kayma is not None and kayma > SISE_KAYMA_DUR:
-            return ("dur", "şişe {:.0f} mm kaydı; yerine koyup yeniden başlatın".format(kayma))
+        if tasindi and kayma is not None and kayma > SISE_KAYMA_DUR:
+            return ("dur", "şişe hedefe bırakıldı ama hedeften {:.0f} mm uzakta duruyor".format(kayma))
         return an
+
+
+def kosu(de, a, duz, kosu_id=None, log=print, guncelle=duzeltme_guncelle):
+    """En fazla a.n deneme, hepsi başlangıç konumundan. Döner: [(tür, açıklama)] özeti.
+
+    Olmayan denemeden sonra kol başlangıca kendisi dönmüştür (tek); taze kareyle yeniden denenir.
+    Üst üste MAX_ARDISIK_HATA olmayan denemede, 'dur'da ve şişe hedefe bırakılınca biter.
+    """
+    ozet, ardisik = [], 0
+    for i in range(a.n):
+        log("\n===== Deneme {}/{} =====".format(i + 1, a.n))
+        r = de.tek(duz, kosu_id=kosu_id)
+        if isinstance(r, tuple):
+            ozet.append(r)
+            log("DUR:" if r[0] == "dur" else "Olmadı:", r[1])
+            if r[0] == "dur":
+                break
+            basarili = False
+        else:
+            ozet.append((r["etiket"], "; ".join(r["sebepler"])))
+            basarili = r["etiket"] == "basari"
+            if np.linalg.norm(r["duzeltme_onerisi"]) > 0.3:
+                duz = guncelle(duz, r["duzeltme_onerisi"], "deneme {}".format(i + 1))
+                log("Kalibrasyon düzeltmesi: ({:+.1f}, {:+.1f}, {:+.1f}) mm".format(duz["dx"], duz["dy"], duz["dz"]))
+            if r.get("tasindi"):
+                log("Şişe hedefte; koşu bitti.")
+                break
+        ardisik = 0 if basarili else ardisik + 1
+        if ardisik >= MAX_ARDISIK_HATA:
+            log("Üst üste {} başarısız deneme: duruluyor. Kayıtları inceleyin.".format(ardisik))
+            break
+        if not basarili and i + 1 < a.n:
+            log("Kol başlangıç konumunda; taze karelerle yeniden deneniyor.")
+    return ozet
+
+
+def basa_getir(t, arm, b, kuru_atla=None):
+    """Koşudan önce kolu başlangıç konumuna getirir. None = kol orada; değilse sebep (kol oynatılmadı ya da durdu).
+
+    b: kol bulunduğu yerdeyken çekilen karelerden şişe. Tutucu şişeyi tutuyor olabilirse gitmez, çünkü
+    başlangıç konumu alçakta: tutulan şişe masaya çarpar.
+    """
+    sebep = t.baslangic_kaydi_sorunu()
+    if sebep:
+        return sebep
+    kg = t.yuk_kalintisi()
+    if kg is not None:
+        return ("kontrolcüde {:.3f} kg takım yükü kalmış (boş tutucu {:.3f}): önceki koşu şişeyi tutarken durmuş olabilir. "
+                "Tutucuya bakın, sonra: {}".format(kg, bas.TAKIM_KG, DONUS_KOMUTU))
+    uzak = t.baslangicta_mi()
+    if uzak is None:
+        return None
+    code, p = arm.get_position()
+    if code != 0 or not _dik_mi(p):
+        return "kol dik değil ya da konumu okunamadı; Studio'dan 'initial position'a getirin"
+    k = np.asarray(b["xyz"], float)
+    if b.get("tutarli") is False or (np.linalg.norm(k[:2] - p[:2]) < 60.0 and p[2] < k[2] + 15.0):
+        return ("kol başlangıç konumunda değil ({}) ve tutucu şişeyi tutuyor olabilir. Bakın, sonra: {}".format(uzak, DONUS_KOMUTU))
+    print("Kol başlangıç konumunda değil ({}); önce oraya gidiyor.".format(uzak))
+    return t.baslangica_git(TASIMA_HIZI, INIS_HIZI, kuru_atla=kuru_atla)
 
 
 def _dik_mi(p):
@@ -468,8 +624,6 @@ def main():
         a.hedef_xy = hedef_coz(a.hedef)
     except ValueError as e:
         ap.error(str(e))
-    if a.hedef_xy is not None:
-        a.n = 1
     ust, yan, kaynak = km.yukle()
     katalog = etiket.katalog_oku()
     duz = duzeltme_oku()
@@ -477,9 +631,10 @@ def main():
     iyi, satirlar = kalibrasyon_denetimi(kareler, a.eski_kalibrasyon)
     for s in satirlar:
         print(s)
-    b = sise_bul.bul(kareler, ust, yan, katalog, a.tip)
+    b = sise_bul.bul(kareler, ust, yan, katalog, a.tip, ortuyor=bas.kol_ortuyor)
     if b.get("sorun"):
         print("Şişe bulunamadı:", b["sorun"])
+        print("Kol başlangıç konumunda değilse şişeyi örtüyor olabilir; oraya getirmek için:", DONUS_KOMUTU)
         return 2
     xyz = np.asarray(b["xyz"]) + [duz["dx"], duz["dy"], duz["dz"]]
     yaw = kavrama.yaw_sec(xyz, yan.merkez)
@@ -488,18 +643,18 @@ def main():
     if b.get("uyari"):
         print("UYARI:", b["uyari"])
     try:
-        st = duraklar(xyz, yaw, a.kaldir)
-        if a.hedef_xy is not None:
-            i = [s[0] for s in st].index("koy")
-            st = st[:i] + tasima_duraklari(st, a.hedef_xy)
-            sorun = gv.duraklar_sorunlari(st)
-            if sorun:
-                raise gv.GuvenlikHatasi("; ".join(sorun))
+        yollar = tam_yollar(duraklar(xyz, yaw, a.kaldir), a.hedef_xy)
+        sorun = [x for x in (bas.sise_engeli(xyz, "şişe"),
+                             a.hedef_xy is not None and bas.sise_engeli(a.hedef_xy, "bırakma yeri")) if x]
+        for st in yollar:
+            sorun += gv.duraklar_sorunlari(st) + gv.parcalar_sorunlari(st, bas.TCP[:2])
+        if sorun:
+            raise gv.GuvenlikHatasi("; ".join(sorun))
     except gv.GuvenlikHatasi as e:
         print("Plan güvenlik sınırı dışında:", e)
         return 3
     for s in st:
-        print("  {:7s} x={:7.1f} y={:7.1f} z={:6.1f} yaw={:6.1f} hız={:4.0f}  sonra: {}".format(
+        print("  {:9s} x={:7.1f} y={:7.1f} z={:6.1f} yaw={:6.1f} hız={:4.0f}  sonra: {}".format(
             s[0], s[2][0], s[2][1], s[3], s[6], s[4], s[5] or "-"))
     if not a.calistir:
         print("Plan modu: kol hareket etmedi. Denemek için --calistir.")
@@ -515,47 +670,28 @@ def main():
     import kayit
     from xarm.wrapper import XArmAPI
     arm = XArmAPI(bt.ARM_IP, is_radian=False)
-    kosu = kayit.KosuKaydi("deneme_dongusu", ek={"n": a.n, "kaldir": a.kaldir, "kg": a.kg})
-    t = bt.Tasiyici(arm, kayit=kosu)
+    olay = kayit.KosuKaydi("deneme_dongusu", ek={"n": a.n, "kaldir": a.kaldir, "kg": a.kg})
+    t = bt.Tasiyici(arm, kayit=olay)
     t.yuk_izni = gv.izin_sebebi(a.yuk_asimi_izni)
     t.carpismada_dur = True          # kalem masaya ya da parmak şişeye bastırırsa tekrar denenmez
     try:
         if not t.init():
             return 5
-        code, p = arm.get_position()
-        if code != 0 or not _dik_mi(p) or p[2] < 150.0:
-            print("Kol dik değil ya da alçakta: {}. Önce UFACTORY Studio'dan tutucu aşağı bakacak ve z ≥ 150 "
-                  "olacak şekilde getirin.".format([round(v, 1) for v in p]))
+        e = basa_getir(t, arm, b, kuru_atla=a.kuru_atla)
+        if e:
+            print("BAŞLANGIÇ KONUMU:", e)
             return 5
-        park = ((p[0], p[1]), p[2], p[5])
-        if np.linalg.norm(np.array(p[:3]) - ONERILEN_PARK) > 40.0:
-            print("UYARI: kol önerilen park yerinde değil {}; fotoğraflarda tutucu şişeyi ya da damaları "
-                  "örtebilir. Önerilen: python robot/adim.py git 0 -130 300 --yaw -90 --hiz 15".format(ONERILEN_PARK))
-        print("Park yeri (fotoğraflar burada çekilir): ({:.0f}, {:.0f}, {:.0f}), yaw {:.0f}".format(p[0], p[1], p[2], p[5]))
-        de = Deneyici(t, arm, ust, yan, katalog, a, park)
-        ardisik = 0
-        ozet = []
-        for i in range(a.n):
-            print("\n===== Deneme {}/{} =====".format(i + 1, a.n))
-            r = de.tek(duz, kosu_id=kosu.kosu_id)
-            if isinstance(r, tuple):
-                print("DUR:", r[1])
-                if t.carpisma:
-                    print("Çarpışma (kod {}) algılandı; kol olduğu yerde durdu. Ne yapılacağına siz karar verin "
-                          "(UFACTORY Studio'dan yavaşça yukarı alın).".format(t.carpisma))
-                ozet.append(("dur", r[1]))
-                break
-            ozet.append((r["etiket"], "; ".join(r["sebepler"])))
-            if np.linalg.norm(r["duzeltme_onerisi"]) > 0.3:
-                duz = duzeltme_guncelle(duz, r["duzeltme_onerisi"], "deneme {}".format(i + 1))
-                print("Kalibrasyon düzeltmesi: ({:+.1f}, {:+.1f}, {:+.1f}) mm".format(duz["dx"], duz["dy"], duz["dz"]))
-            ardisik = 0 if r["etiket"] == "basari" else ardisik + 1
-            if ardisik >= MAX_ARDISIK_HATA:
-                print("Üst üste {} başarısız deneme: duruluyor. Kayıtları inceleyin.".format(ardisik))
-                break
+        print("Kol başlangıç konumunda ({:.1f}, {:.1f}, {:.1f}); fotoğraflar burada çekilir.".format(*bas.TCP))
+        de = Deneyici(t, arm, ust, yan, katalog, a)
+        ozet = kosu(de, a, duz, kosu_id=olay.kosu_id)
         print("\nÖzet:")
         for e, s in ozet:
             print("  {:12s} {}".format(e, s))
+        if de.kol_basta:
+            print("Kol başlangıç konumunda.")
+        else:
+            print("KOL OLDUĞU YERDE DURDU ({}). Kendiliğinden hareket etmez. Tutucuya ve çevresine bakın; tutucu boş ve yol "
+                  "açıksa dönüş için: {}".format(t.engel() or "tutucu şişeyi tutuyor olabilir", DONUS_KOMUTU))
         return 0
     finally:
         t.close()
