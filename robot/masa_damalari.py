@@ -6,9 +6,11 @@ Fikir:
     dokunup ortalamayla siler).
   - Her kamera tek karede iki damanın bütün köşelerini görür.
   - İki kameranın pozu, yan kameranın odağı ve bozulması (k1), damaların yeri ve kare
-    ölçüsü birlikte en küçük kareler ile çözülür. Üst kameranın (RealSense) iç
-    parametreleri fabrikadan gelir ve sabit tutulur; yan kameranın ana noktası görüntü
-    ortasında sabittir (serbest bırakınca eğim ve odak birbirine karışıyor).
+    ölçüsü birlikte en küçük kareler ile çözülür. Üst kameranın (RealSense) odağı
+    fabrikadan gelir; bozulması (k1) da çözülür, ana noktası fabrika değerinin birkaç
+    pikseli içinde serbesttir. Bozulma 0 sayılınca damalar masada yine tutuyor ama kapak
+    hizasında konum ~3 mm +x yönünde eksik çıkıyordu (24 Aralık denemeleri). Yan kameranın
+    ana noktası görüntü ortasında sabittir (serbest bırakınca eğim ve odak birbirine karışıyor).
   - Dokunuş yoksa (yalnızca ilk tarama) üst kameranın pozu eski kalibrasyona bağlanır;
     bu sadece dokunuşlar için ilk tahmindir, kalibrasyon sayılmaz.
   - Kamera sonradan kayarsa, damaların yeri bilindiği için dokunmadan yeniden çözülür (yenile).
@@ -142,6 +144,10 @@ REF_SIGMA_MM = 1.0          # referans masa noktası
 REF_DIKEY_RAD = 0.01        # düşey eksen etrafında dönme
 REF_EGIM_RAD = 0.02         # eğim
 REF_YUKSEKLIK_MM = 20.0     # kamera yüksekliği
+# İç parametre öncülleri. Üst kameranın fabrika değerlerinde bozulma 0 yazıyor, oysa mercek hafif eğri:
+# 0 sayılınca damalar masada yine tutuyor (0,29 px) ama kapak hizası (masadan 19 cm) 2-3 mm yana kayıyor.
+UST_K1_SIGMA = 0.1          # üst kameranın bozulması (k1) dama köşelerinden çözülür
+UST_MERKEZ_SIGMA_PX = 5.0   # fabrikanın görüntü merkezi bu kadar güvenilir
 
 
 def _rodrigues(r):
@@ -182,7 +188,7 @@ class Cozucu:
     sabit_tahtalar=True: damaların yeri ve kare ölçüsü cfg'den sabit (yenile); yalnız pozlar çözülür.
     """
 
-    def __init__(self, cfg, tespitler, ust0, yan0, dokunuslar=None, sabit_tahtalar=False, yan_ic_sabit=False,
+    def __init__(self, cfg, tespitler, ust0, yan0, dokunuslar=None, sabit_tahtalar=False, ic_sabit=False,
                  referans=None):
         """referans: {"piksel": [u, v], "robot_mm": [x, y, z]}: üst kamerada bilinen bir masa noktası
         (15 Aralık ölçümü, kalibrasyon.json "referans"). Dokunuş yokken robot çerçevesi buna bağlanır."""
@@ -194,14 +200,15 @@ class Cozucu:
             derinlik = float((P - ust0.merkez) @ ust0.bakis)
             self._ref_sigma_px = REF_SIGMA_MM * ust0.fx / derinlik      # 1 mm masada kaç piksel
         self.dokunus = dokunuslar or []
-        self.sabit_tahtalar, self.yan_ic_sabit = sabit_tahtalar, yan_ic_sabit
+        self.sabit_tahtalar, self.ic_sabit = sabit_tahtalar, ic_sabit
         self.adlar = list(cfg["tahtalar"])
         self.maske = {(k, ad): np.ones(len(v), bool) for k in tespitler for ad, v in tespitler[k].items()}
 
-    # parametre vektörü: ust rv,C (6) | yan rv,C,f,k1 (8) | [tahta: cx,cy,aci]*n | sx, sy
+    # parametre vektörü: ust rv,C (6) | yan rv,C,f,k1 (8) | ust cx,cy,k1 (3) | [tahta: cx,cy,aci]*n | sx, sy
     def _x0(self):
         u, y = self.ust0, self.yan0
-        x = [_log(u.T[:3, :3]), u.merkez, _log(y.T[:3, :3]), y.merkez, [y.fx, y.bozulma[0]]]
+        x = [_log(u.T[:3, :3]), u.merkez, _log(y.T[:3, :3]), y.merkez, [y.fx, y.bozulma[0]],
+             [u.cx, u.cy, u.bozulma[0]]]
         if not self.sabit_tahtalar:
             for ad in self.adlar:
                 t = self.cfg["tahtalar"][ad]
@@ -211,15 +218,16 @@ class Cozucu:
 
     def _ac(self, x):
         p = {"ust_rv": x[0:3], "ust_C": x[3:6], "yan_rv": x[6:9], "yan_C": x[9:12],
-             "yan_f": x[12], "yan_k1": x[13]}
-        if self.yan_ic_sabit:
+             "yan_f": x[12], "yan_k1": x[13], "ust_cx": x[14], "ust_cy": x[15], "ust_k1": x[16]}
+        if self.ic_sabit:
             p["yan_f"], p["yan_k1"] = self.yan0.fx, self.yan0.bozulma[0]
+            p["ust_cx"], p["ust_cy"], p["ust_k1"] = self.ust0.cx, self.ust0.cy, self.ust0.bozulma[0]
         if self.sabit_tahtalar:
             p["tahta"] = {ad: (self.cfg["tahtalar"][ad]["merkez"], self.cfg["tahtalar"][ad]["aci_deg"])
                           for ad in self.adlar}
             p["sx"], p["sy"] = self.cfg["kare_mm"]["x"], self.cfg["kare_mm"]["y"]
         else:
-            i = 14
+            i = 17
             p["tahta"] = {}
             for ad in self.adlar:
                 p["tahta"][ad] = (x[i:i + 2], math.degrees(x[i + 2]))
@@ -234,7 +242,8 @@ class Cozucu:
     def _izd(self, p, kam, P):
         if kam == "ust":
             u = self.ust0
-            return _izdusum(p["ust_rv"], p["ust_C"], u.fx, u.fy, u.cx, u.cy, u.bozulma, P)
+            return _izdusum(p["ust_rv"], p["ust_C"], u.fx, u.fy, p["ust_cx"], p["ust_cy"],
+                            [p["ust_k1"], *u.bozulma[1:]], P)
         y = self.yan0
         return _izdusum(p["yan_rv"], p["yan_C"], p["yan_f"], p["yan_f"], y.cx, y.cy,
                         [p["yan_k1"], 0, 0, 0, 0], P)
@@ -275,6 +284,9 @@ class Cozucu:
                 r.append((p["ust_rv"] - _log(self.ust0.T[:3, :3])) / 0.002)
                 r.append((p["ust_C"] - self.ust0.merkez) / 2.0)
         r.append([(p["yan_f"] - 1450.0) / 300.0, p["yan_k1"] / 0.3])
+        u = self.ust0
+        r.append([(p["ust_cx"] - u.cx) / UST_MERKEZ_SIGMA_PX, (p["ust_cy"] - u.cy) / UST_MERKEZ_SIGMA_PX,
+                  (p["ust_k1"] - u.bozulma[0]) / UST_K1_SIGMA])
         if ayri:
             return ayr, dok
         return np.concatenate(r)
@@ -301,7 +313,8 @@ class Cozucu:
     def kameralar(self, x=None):
         p = self._ac(self.x if x is None else x)
         u, y = self.ust0, self.yan0
-        ust = geo.Kamera(u.fx, u.fy, u.cx, u.cy, geo.donusum(_rodrigues(p["ust_rv"]), p["ust_C"]), u.bozulma,
+        ust = geo.Kamera(u.fx, u.fy, p["ust_cx"], p["ust_cy"], geo.donusum(_rodrigues(p["ust_rv"]), p["ust_C"]),
+                         [p["ust_k1"], *u.bozulma[1:]],
                          u.genislik, u.yukseklik, ad="ust")
         yan = geo.Kamera(p["yan_f"], p["yan_f"], y.cx, y.cy, geo.donusum(_rodrigues(p["yan_rv"]), p["yan_C"]),
                          [p["yan_k1"], 0, 0, 0, 0], y.genislik, y.yukseklik, ad="yan")
@@ -324,7 +337,7 @@ class Cozucu:
                                       "merkez_mm": yan.merkez.round(1).tolist(),
                                       "masadan_mm": float(yan.merkez[2] - self.cfg["masa_z"]),
                                       "asagi_egim_deg": math.degrees(math.asin(-b[2]))})
-        r["kameralar"]["ust"].update({"merkez_mm": ust.merkez.round(1).tolist()})
+        r["kameralar"]["ust"].update({"k1": float(p["ust_k1"]), "merkez_mm": ust.merkez.round(1).tolist()})
         for ad, (m, a) in p["tahta"].items():
             r["tahtalar"][ad] = {"merkez": [float(m[0]), float(m[1])], "aci_deg": float(a)}
         r["kare_mm"] = {"x": float(p["sx"]), "y": float(p["sy"])}

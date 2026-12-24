@@ -62,6 +62,8 @@ TCP_SPEED, TCP_ACC = 50.0, 300.0         # duz cizgi hareketler (mm/s, mm/s2) - 
 INIS_SPEED = 20.0                        # son yaklasma ve kavrama inisi (mm/s)
 ANGLE_SPEED, ANGLE_ACC = 20.0, 200.0     # eklem hareketleri (deg/s, deg/s2)
 YUK_KG = 0.10                            # --calistir'da tasinan kabin kutlesi
+YOKLAMA_DENEME = 3                       # kuru calistirma yoklamasi gecici reddedilirse en cok bu kadar denenir
+YOKLAMA_BEKLEME = 1.5                    # yoklamalar arasinda bekleme (s); kol bu sirada hareket etmez
 GRIP_PAUSE = 1.0                         # tutucu acip kapadiktan sonra bekleme (s)
 MOVE_TIMEOUT = 60.0                      # tek hareket icin azami sure (s)
 MAX_RETRY = 1                            # kurtarilabilir hatada yarim hizla tekrar sayisi
@@ -467,6 +469,18 @@ class Tasiyici:
                    atlama_sebebi=self.dry_run_skipped)
         return sonuc
 
+    def _yoklama(self):
+        """Check-only modunda 3 derecelik hareket: None = kontrolcu denetim yapabiliyor, degilse sebep."""
+        code, ang = self.arm.get_servo_angle()
+        if code != 0 or not ang:
+            return "eklemler okunamadi (kod {})".format(code)
+        probe = list(ang[:6]); probe[0] += 3.0; probe[1] += 2.0
+        kod = self.arm.set_servo_angle(angle=probe, speed=5.0, mvacc=ANGLE_ACC, wait=False)
+        if kod == 0:
+            return None
+        return "kontrolcu 3 derecelik zararsiz bir hareketi bile reddediyor (check={}, kod={}, state={})".format(
+            getattr(self.arm, "only_check_result", None), kod, getattr(self.arm, "state", None))
+
     def _dry_run(self, stations):
         setter = getattr(self.arm, "set_only_check_type", None)
         if setter is None:
@@ -485,12 +499,24 @@ class Tasiyici:
         ok = True
         self._check_only = True
         try:
-            code, ang = self.arm.get_servo_angle()
-            probe = list(ang[:6]); probe[0] += 3.0; probe[1] += 2.0
-            if self.arm.set_servo_angle(angle=probe, speed=5.0, mvacc=ANGLE_ACC, wait=False) != 0:
-                self.dry_run_skipped = "kontrolcu 3 derecelik zararsiz bir hareketi bile reddediyor (check={})".format(
-                    getattr(self.arm, "only_check_result", None))
-                return True
+            # Yoklama bazen gecici olarak reddediliyor (check=24): kol hareket etmeden kontrolcu sifirlanip yeniden
+            # yoklanir. Yine olmazsa kosu durur; yollar denetlenmeden hicbir hareket yapilmaz.
+            for tur in range(YOKLAMA_DENEME):
+                sebep = self._yoklama()
+                if sebep is None:
+                    break
+                log("Kuru calistirma yoklamasi {}/{}: {}".format(tur + 1, YOKLAMA_DENEME, sebep))
+                son = tur + 1 == YOKLAMA_DENEME
+                if not son and self.engel() is None:      # acil durdurma ya da hata varsa sifirlanmaz
+                    setter(0)
+                    son = not self._hard_reset("yoklama")
+                    time.sleep(YOKLAMA_BEKLEME)
+                else:
+                    son = True
+                if son:
+                    self.dry_run_skipped = sebep
+                    return True
+                setter(1)
             log("Kuru calistirma: tum kosu kol hareket etmeden planlaniyor...")
             for n, st in enumerate(stations):
                 key, label, xy, z, sp = st[:5]

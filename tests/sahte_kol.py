@@ -142,7 +142,8 @@ class SahteKol:
     # hareket
     def set_servo_angle(self, angle=None, speed=None, mvacc=None, wait=False, **kw):
         if self._only_check_type:
-            if self.probe_red:
+            self.yoklama_sayisi = getattr(self, "yoklama_sayisi", 0) + 1
+            if self.probe_red is True or self.yoklama_sayisi <= int(self.probe_red):
                 self.only_check_result = 24
                 return 9
             return 0

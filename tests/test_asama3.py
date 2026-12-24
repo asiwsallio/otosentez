@@ -113,7 +113,7 @@ class MasaKalibrasyonHesap(unittest.TestCase):
         # eski öncül bu veride 4 mm'yi aşıyordu
         r0 = md.Cozucu(cfg, t, geo.Kamera.ust_kamera_json(), yk.tahmin()).coz()
         self.assertGreater(max(np.linalg.norm(np.subtract(r0["tahtalar"][ad]["merkez"], m))
-                               for ad, m in eski_masa.items()), 8.0)
+                               for ad, m in eski_masa.items()), 4.0)
 
     def test_dokunuslu_ortak_cozum_dogru(self):
         """Sentetik sahne: kare ölçüsü, damaların yeri ve iki kamera birlikte; kapak hizasında %95 hata < 1 mm."""
@@ -139,7 +139,51 @@ class MasaKalibrasyonHesap(unittest.TestCase):
         e = ucgen_hatasi(ust_g, yan_g, ust, yan)
         self.assertLess(np.percentile(e, 95), 1.0)
         h = c.beklenen_hata(n=20)
-        self.assertLess(h["p95"], 2.0)
+        self.assertLess(h["p95"], 3.0)      # üst merceğin bozulması da belirsiz sayılıyor (0 sayılırken 2.0'dı)
+
+    def test_ust_mercek_bozulmasi_cozulur(self):
+        """Üst merceğin eğriliği 0 sayılırsa kapak hizasında birkaç mm kayma olur; çözücü eğriliği bulur."""
+        cfg = md.oku()
+        g = gercek_masa(cfg)
+        ust_g, yan_g = kameralar_gercek()
+        ust_g = geo.Kamera(ust_g.fx, ust_g.fy, ust_g.cx, ust_g.cy, ust_g.T, [0.033, 0, 0, 0, 0], ad="ust")
+        rng = np.random.default_rng(5)
+        n = md.kose_sayisi(cfg)
+        t = {"ust": {}, "yan": {}}
+        for ad in ("SAG", "SOL"):
+            P = md.kose_robot(g, ad, np.arange(n))
+            for kam, k in (("ust", ust_g), ("yan", yan_g)):
+                uv = k.izdusum(P) + rng.normal(0, 0.2, (n, 2))
+                t[kam][ad] = [[i, float(a), float(b)] for i, (a, b) in enumerate(uv) if k.karede_mi((a, b), 5)]
+        kapak = np.array([[175.0, -319.0, 182.4], [-60.0, -350.0, 182.4], [260.0, -187.0, 182.4]])
+        hata = {}
+        sigma = md.UST_K1_SIGMA
+        try:
+            for ad, s in (("mercekli", sigma), ("merceksiz", 1e-7)):
+                md.UST_K1_SIGMA = s
+                c = md.Cozucu(cfg, t, geo.Kamera.ust_kamera_json(), yk.tahmin(), dokunuslar=dokunuslar(g, cfg))
+                r = c.coz()
+                self.assertEqual(r["sorunlar"], [])
+                u, _ = c.kameralar()
+                hata[ad] = max(np.linalg.norm(geo.bilinen_yukseklikte(u, *ust_g.izdusum(p), p[2])[:2] - p[:2]) for p in kapak)
+                if ad == "mercekli":
+                    self.assertAlmostEqual(r["kameralar"]["ust"]["k1"], 0.033, delta=0.012)
+        finally:
+            md.UST_K1_SIGMA = sigma
+        self.assertLess(hata["mercekli"], 1.8)
+        self.assertGreater(hata["merceksiz"], 1.5 * hata["mercekli"])
+
+    def test_kayitli_kalibrasyonda_ust_mercek_var(self):
+        """24 Aralık: kol kapağı 2-3 mm yandan tutuyordu. Kayıtlı kalibrasyon merceği içermeli, kapak +x'e kaymalı."""
+        import kameralar as km
+        yeni, _, _ = km.yukle()
+        eski, _, _ = km.yukle(Path(KOK) / "veri" / "masa_kalibrasyon" / "iki_kamera_20261223_190126_merceksiz.json")
+        self.assertTrue(0.01 < yeni.bozulma[0] < 0.06)
+        for xy in ((174.8, -319.2), (259.9, -187.4), (209.9, -212.5)):
+            uv = eski.izdusum(np.array([*xy, 182.565]))
+            d = geo.bilinen_yukseklikte(yeni, *uv, 182.565)[:2] - xy
+            self.assertTrue(1.5 < d[0] < 4.5, d)
+            self.assertLess(abs(d[1]), 1.5)
 
     def test_kotu_dokunus_reddedilir(self):
         cfg = md.oku()

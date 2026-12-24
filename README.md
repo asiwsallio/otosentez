@@ -41,7 +41,7 @@ O gün yapılanlar:
 | SDK | `xarm-python-sdk` 1.18.4 (UFactory Studio aynı anda bağlı kalabiliyor) |
 | Kontrolcü ayarları | TCP ofseti z = 85 mm (parmak uçları), takım yükü 0,277 kg, ağırlık merkezi (0, 0, 30) mm, dünya ofseti 0, çarpışma hassasiyeti 3. Kendine çarpma kontrolü açık ve takım tipi 1, ama **takım modeli tamamen 0**. |
 | Tutucu | Gripper Lite (LG1000): 5 N, konum geri bildirimi yok, L biçimli iki parmak. Ölçülenler: açıkken iç aralık ≈ 38–40 mm, tam kapalı ≈ 21 mm, parmak genişliği ≈ 22 mm, parmak kalınlığı ≈ 5 mm |
-| Üst kamera | Intel RealSense **D435i** (seri 244222075034). Masanın yaklaşık 1,05 m üstünde. Renk 1920×1080, derinlik 1280×720 renge hizalı. fx = 1366,56, fy = 1366,97, cx = 949,19, cy = 538,31, bozulma 0. Masada ≈ 1,29 px/mm |
+| Üst kamera | Intel RealSense **D435i** (seri 244222075034). Masanın yaklaşık 1,05 m üstünde. Renk 1920×1080, derinlik 1280×720 renge hizalı. fx = 1366,56, fy = 1366,97, cx = 949,19, cy = 538,31. Fabrika bozulmayı 0 veriyor; damalardan k1 ≈ +0,03 çıkıyor ve kalibrasyonda kullanılıyor. Masada ≈ 1,29 px/mm |
 | Yan kamera | A4tech FHD 1080P webcam. DirectShow sırası **1**; 0, RealSense'in RGB akışı. **23 Aralık'tan beri** robotun −X tarafında, robota göre ≈ (−436, −439) mm'de, masadan ≈ 347 mm yukarıda, 26,5° aşağı ve çapraz bakıyor (ayrıntı §6.2). 15 Aralık oturumunda (−370, −265)'te, masadan ≈ 90 mm yukarıda, +X yönüne yatay bakıyordu; o düzende görüntüde sağ = −Y, yukarı = +Z, ölçek x≈146'da ≈ 3,4 px/mm, x≈390'da ≈ 2,25 px/mm idi |
 | Bilgisayar | Windows 11, Python 3, `pyrealsense2`, `opencv-python`, `numpy`, `xarm-python-sdk` |
 

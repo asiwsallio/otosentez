@@ -381,6 +381,7 @@ def _rapor_yaz(r):
     for k, v in r["kameralar"].items():
         print("  {} kamera: {} köşe ({} atıldı), hata {:.2f} px, en büyük {:.2f} px".format(
             k, v["kose"], v["atilan"], v["rms_px"] or 0, v["max_px"] or 0))
+    print("  üst kamera: k1 {:+.3f}".format(r["kameralar"]["ust"]["k1"]))
     y = r["kameralar"]["yan"]
     print("  yan kamera: odak {:.0f} px, k1 {:+.3f}, merkez {} mm, masadan {:.0f} mm, {:.1f}° aşağı".format(
         y["f_px"], y["k1"], y["merkez_mm"], y["masadan_mm"], y["asagi_egim_deg"]))
@@ -450,7 +451,7 @@ def yenile(a):
     if eks:
         _eksik_bildir(eks)
         return 2
-    c = md.Cozucu(cfg, tespit, ust0, yan0, sabit_tahtalar=True, yan_ic_sabit=True)
+    c = md.Cozucu(cfg, tespit, ust0, yan0, sabit_tahtalar=True, ic_sabit=True)
     r = c.coz()
     _rapor_yaz(r)
     ust, yan = c.kameralar()

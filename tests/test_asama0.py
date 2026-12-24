@@ -97,6 +97,24 @@ class KuruCalistirmaKarari(unittest.TestCase):
         arm, t = self.tasiyici(probe_red=True)
         self.assertFalse(t.guvenli_kontrol(duraklar()))
         self.assertIn("reddediyor", t.dry_run_skipped)
+        self.assertEqual(arm.yoklama_sayisi, 3)
+        self.assertEqual(arm.hareketler, [])
+
+    def test_gecici_yoklama_reddi_yeniden_denenir(self):
+        """24 Aralık 12:35: yoklama iki kez check=24 ile reddedildi, sonraki koşuda geçti."""
+        arm, t = self.tasiyici(probe_red=2)
+        self.assertTrue(t.guvenli_kontrol(duraklar()))
+        self.assertIsNone(t.dry_run_skipped)
+        self.assertEqual(arm.yoklama_sayisi, 3)
+        self.assertEqual(len(arm.kuru_hareketler), len(duraklar()))     # yollar yine tek tek denetlendi
+        self.assertEqual(arm.hareketler, [])
+
+    def test_yoklamada_acil_durdurma_sifirlanmaz(self):
+        import beher_tasi as bt
+        arm, t = self.tasiyici(probe_red=2)
+        t.mudahale = bt.DURDURULDU
+        self.assertFalse(t.guvenli_kontrol(duraklar()))
+        self.assertEqual(arm.yoklama_sayisi, 1)
 
     def test_izinle_devam_eder_ve_sebep_kaydedilir(self):
         arm, t = self.tasiyici(check_modu="yok")

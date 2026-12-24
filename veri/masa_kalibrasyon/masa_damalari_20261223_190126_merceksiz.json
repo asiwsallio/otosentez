@@ -1,0 +1,55 @@
+{
+ "aciklama": "Masaya yapistirilmis iki A3 ChArUco damasi: kalibrasyonun referansi. Olculer ve yerler veridir; dokunuslarla ve kameralarla dogrulanir.",
+ "sozluk": "DICT_5X5_100",
+ "kare_sayisi": [
+  7,
+  10
+ ],
+ "tasarim_kare_mm": 38.0,
+ "tasarim_isaret_mm": 28.0,
+ "kare_mm": {
+  "x": 36.911,
+  "y": 36.741,
+  "belirsizlik_mm": 0.1,
+  "kaynak": "dokunuşlu çözüm (2026-12-23); cetvel 258/7 ve 331/9"
+ },
+ "masa_z": -9.335,
+ "kagit_kalinligi_mm": 0.1,
+ "yerlesim": "Tahta x ekseni (baski goruntusunde saga) robot -X yonunde, tahta y ekseni (asagi) robot +Y yonunde (baskinin alt kenari robot tabanina bakar). Aci, bu yerlesimden +Z etrafinda donme.",
+ "tahtalar": {
+  "SAG": {
+   "ilk_id": 0,
+   "merkez": [
+    -85.63,
+    -300.08
+   ],
+   "aci_deg": -0.469,
+   "kaynak": "2026-12-23 19:01 kalem dokunuşu + iki kamera ortak çözümü"
+  },
+  "SOL": {
+   "ilk_id": 35,
+   "merkez": [
+    211.35,
+    -302.65
+   ],
+   "aci_deg": -0.511,
+   "kaynak": "2026-12-23 19:01 kalem dokunuşu + iki kamera ortak çözümü"
+  }
+ },
+ "dokunulacak_koseler": {
+  "SAG": [
+   18,
+   28,
+   42,
+   52
+  ],
+  "SOL": [
+   32,
+   35,
+   48,
+   53
+  ]
+ },
+ "dokunuslarla_cozuldu": true,
+ "dokunulacak_koseler_aciklama": "Her damada kolun rahat eriştiği (tabandan 175-345 mm), birbirinden en uzak 4 iç köşe. Damaların uzak köşeleri 400 mm erişim sınırının dışında kalıyor."
+}
