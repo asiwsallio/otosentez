@@ -34,6 +34,7 @@ import sys
 import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import baslangic as bas   # noqa: E402
 import guvenlik as gv     # noqa: E402
 
 try:
@@ -74,6 +75,7 @@ LOG_FILE = os.environ.get("BEHER_TASI_LOG",
 # ======================================================================
 
 RECOVERABLE = {10, 11, 12, 13, 14, 15, 16, 17, 24, 25, 31, 35}
+DURDURULDU = "kol durduruldu (acil durdurma veya baska program)"
 CARPISMA_KODLARI = {31, 35}      # carpismada_dur=True iken bunlar kendiliginden temizlenip tekrarlanmaz
 ERROR_HINTS = {
     21: "kinematik hata: hedefe mevcut durustan ulasilamiyor",
@@ -184,6 +186,7 @@ class Tasiyici:
         self._cg = [0.0, 0.0, 0.0]
         self.carpismada_dur = False   # True: carpisma (31) ya da guvenlik siniri (35) kosuyu durdurur, tekrar yok
         self.carpisma = None
+        self.mudahale = None          # carpisma, acil durdurma, kontrolcu hatasi: temizlense de unutulmaz (engel())
 
     def _olay(self, tur, **veri):
         if self.kayit is not None:
@@ -236,6 +239,8 @@ class Tasiyici:
         if d and d.get("error_code"):
             c = d["error_code"]
             log("KONTROLCU HATASI {}: {}".format(c, ERROR_HINTS.get(c, "servo/diger, uFactory hata listesine bakin")))
+            if c not in RECOVERABLE or c in CARPISMA_KODLARI:
+                self.mudahale = "kontrolcu hatasi {}: {}".format(c, ERROR_HINTS.get(c, "acil durdurma, servo ya da diger"))
             self._olay("kontrolcu_hatasi", kod=c, aciklama=ERROR_HINTS.get(c))
         if d and d.get("warn_code"):
             self._olay("kontrolcu_uyarisi", kod=d["warn_code"])
@@ -243,12 +248,27 @@ class Tasiyici:
     def _on_state(self, d):
         if not self._ignore_stop and d and d.get("state") == 4:
             self.alive = False
+            self.mudahale = self.mudahale or DURDURULDU
             log("state=4: kol durduruldu (acil durdurma veya baska program).")
 
     @property
     def ok(self):
         a = self.arm
         return self.alive and a.connected and a.error_code == 0 and (self._ignore_stop or a.state < 4)
+
+    def engel(self):
+        """Kolun kendiliginden (operatore sormadan) hareket etmesine engel: sebep ya da None.
+
+        Carpisma, acil durdurma ve kontrolcu hatasi, hata temizlenmis ya da dugme birakilmis olsa
+        da engeldir: kol ancak yeni bir calistirmayla, operatorun sozuyle hareket eder.
+        """
+        if self.carpisma:
+            return "carpisma/sinir (kod {})".format(self.carpisma)
+        if self.mudahale:
+            return self.mudahale
+        if not self.ok:
+            return "kol hazir degil (state={}, error={})".format(self.arm.state, self.arm.error_code)
+        return None
 
     def _recover(self):
         if self.carpismada_dur and self.arm.error_code in CARPISMA_KODLARI:
@@ -266,6 +286,8 @@ class Tasiyici:
         if a.error_code:
             return False
         self.alive = True
+        if self.mudahale == DURDURULDU:     # her hata state=4 de bildirir; kurtarilan hata (or. 24) mudahale degil
+            self.mudahale = None
         return True
 
     def _hard_reset(self, after):
@@ -382,7 +404,8 @@ class Tasiyici:
                 break
         return best
 
-    def preflight(self, stations):
+    def preflight(self, stations, son_eklem=None):
+        """son_eklem: yolun sonunda eklemler bu olmali (TCP ayni kalip bilek bir tur sarilmis olmasin)."""
         log("On kontrol: {} durak".format(len(stations)))
         code, ref = self.arm.get_servo_angle()
         if code != 0:
@@ -420,6 +443,14 @@ class Tasiyici:
             log("  ok  {:18s} x={:7.1f} y={:7.1f} z={:6.1f} r={:5.0f}  eklemler={}".format(
                 label, pose[0], pose[1], pose[2], math.hypot(pose[0], pose[1]), [round(v, 1) for v in ang]))
             ref = ang
+        if son_eklem is not None:
+            fark = [a - b for a, b in zip(ref, son_eklem)]
+            i = max(range(len(fark)), key=lambda j: abs(fark[j]))
+            if abs(fark[i]) > bas.EKLEM_TOLERANS + 1.0:
+                log("ON KONTROL BASARISIZ: yolun sonunda J{} beklenenden {:+.0f} derece farkli olacak (bilek sarilmis)".format(
+                    i + 1, fark[i]))
+                self._olay("on_kontrol", etiket="son eklemler", sonuc="eklem_uyusmuyor", fark=fark)
+                return False
         log("On kontrol tamam. En buyuk tek eklem hareketi: {:.0f} derece.".format(worst))
         return True
 
@@ -477,10 +508,10 @@ class Tasiyici:
             log("Kuru calistirma tamam: kontrolcu butun hareketleri kabul ediyor.")
         return ok
 
-    def guvenli_kontrol(self, stations, kuru_atla=None, max_yaricap=None):
+    def guvenli_kontrol(self, stations, kuru_atla=None, max_yaricap=None, son_eklem=None):
         """Hareketten once butun kontroller, tek yerde (Asama 0):
 
-          1. calisma hacmi (guvenlik.py): yaricap, MIN_Z, MAX_Z
+          1. calisma hacmi (guvenlik.py): yaricap, MIN_Z, MAX_Z; duraklar arasindaki yol da tabana yaklasmaz
           2. her durak icin IK + FK on kontrolu
           3. kontrolcuda kuru calistirma
           4. kuru calistirma YAPILAMADIYSA kosu durur; kuru_atla icinde gecerli bir sebep varsa
@@ -489,12 +520,17 @@ class Tasiyici:
         Donus: True = hareket edilebilir. False = kol hareket ettirilmemeli.
         """
         sorunlar = gv.duraklar_sorunlari(stations, max_yaricap)
+        code, p = self.arm.get_position()
+        if code != 0:
+            sorunlar.append("kolun konumu okunamadi (kod {})".format(code))
+        else:
+            sorunlar += gv.parcalar_sorunlari(stations, p[:2])
         for s in sorunlar:
             log("CALISMA HACMI: " + s)
         if sorunlar:
             self._olay("calisma_hacmi", sonuc="red", sorunlar=sorunlar)
             return False
-        if not self.preflight(stations):
+        if not self.preflight(stations, son_eklem):
             return False
         if not self.dry_run(stations):
             return False
@@ -509,6 +545,80 @@ class Tasiyici:
             self._olay("kuru_calistirma_karari", karar="izinle_devam", atlama_sebebi=self.dry_run_skipped,
                        operator_sebebi=sebep)
         return True
+
+    # ---- baslangic konumu (initial position, baslangic.py) ------------
+    def baslangic_kaydi_sorunu(self):
+        """Kontrolcudeki initial position kayitliyla ayni mi? None = ayni; degilse sebep, kol oynatilmaz."""
+        oku = getattr(self.arm, "get_initial_point", None)
+        if oku is None:
+            return "SDK initial position'i okuyamiyor (get_initial_point yok)"
+        try:
+            code, q = oku()
+        except Exception as e:
+            return "kontrolcudeki initial position okunamadi: {}".format(e)
+        if code != 0 or not q or len(q) < 6:
+            return "kontrolcudeki initial position okunamadi (kod {})".format(code)
+        fark = max(abs(float(a) - b) for a, b in zip(q[:6], bas.EKLEM))
+        if fark > bas.KAYIT_TOLERANS:
+            return ("kontrolcudeki initial position degismis: {} derece, kodda {} (en buyuk fark {:.1f}); "
+                    "robot/baslangic.py guncellenmeli".format([round(float(v), 2) for v in q[:6]], list(bas.EKLEM), fark))
+        code, p = self.arm.get_forward_kinematics(list(bas.EKLEM))
+        if code != 0 or not p:
+            return "baslangic konumunun ileri kinematigi okunamadi (kod {})".format(code)
+        uzak = math.sqrt(sum((a - b) ** 2 for a, b in zip(p[:3], bas.TCP)))
+        if uzak > bas.TCP_TOLERANS:
+            return "ayni eklemlerde uc {:.1f} mm baska yerde: kontrolcudeki TCP payi degismis".format(uzak)
+        return None
+
+    def baslangicta_mi(self):
+        """None = kol baslangic konumunda (TCP ve eklemler); degilse aciklama."""
+        c1, p = self.arm.get_position()
+        c2, q = self.arm.get_servo_angle()
+        if c1 != 0 or c2 != 0:
+            return "kolun konumu okunamadi (kod {}, {})".format(c1, c2)
+        return bas.konum_farki(p, q)
+
+    def yuk_kalintisi(self):
+        """Takim yuku bos tutucudan fazlaysa kg: onceki kosu nesneyi tutarken durmus olabilir. Yoksa None."""
+        return self._base_kg if self._base_kg > bas.TAKIM_KG + bas.YUK_KALINTISI else None
+
+    def yuk_sifirla(self):
+        """Operator tutucunun bos oldugunu soyledi: takim yuku bos tutucununkine doner."""
+        log("Takim yuku {:.3f} -> {:.3f} kg (operator: tutucu bos)".format(self._base_kg, bas.TAKIM_KG))
+        self._base_kg = bas.TAKIM_KG
+        self.payload(0.0)
+
+    def duraklari_git(self, stations):
+        """Duraklari sirayla gider (tutucuya dokunmaz). None = hepsi tamam; degilse sebep, kol oldugu yerde durur."""
+        for st in stations:
+            e = self.engel()
+            if e:
+                return e
+            log("-> {}".format(st[1]))
+            if not self.move(st[1], st[2], st[3], st[4], durak_yaw(st)):
+                return "hareket basarisiz ({}): {}".format(st[1], self.engel() or "bilinmeyen sebep")
+        return None
+
+    def baslangica_git(self, hiz, dikey_hiz, kuru_atla=None):
+        """Kolu durdugu yerden baslangic konumuna goturur: dik yukari, onden dolas, dik asagi.
+
+        Tutucunun BOS ve inilecek yerin acik oldugunu cagiran denetler. None = kol orada; degilse sebep.
+        """
+        sebep = self.baslangic_kaydi_sorunu()
+        if sebep:
+            return sebep
+        if self.baslangicta_mi() is None:
+            return None
+        c1, p = self.arm.get_position()
+        c2, q = self.arm.get_servo_angle()
+        if c1 != 0 or c2 != 0:
+            return "kolun konumu okunamadi (kod {}, {})".format(c1, c2)
+        st, sebep = bas.buradan(p, q, hiz, dikey_hiz)
+        if sebep:
+            return sebep + "; Studio'dan elle getirin"
+        if not self.guvenli_kontrol(st, kuru_atla=kuru_atla, son_eklem=bas.EKLEM):
+            return "on kontrol ya da kuru calistirma gecmedi, kol hareket etmedi"
+        return self.duraklari_git(st) or self.baslangicta_mi()
 
     # ---- kosu -------------------------------------------------------
     def run(self, stations, with_object, yuk_kg=None):

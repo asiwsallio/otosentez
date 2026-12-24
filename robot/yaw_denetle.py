@@ -2,7 +2,8 @@
 
   python robot/yaw_denetle.py --calistir
 
-Tutucu BOŞ olmalı (kalem çıkarılmış). Kol (0, −260, 230)'a yaw −90 ile, sonra yaw 45 ile
+Tutucu BOŞ olmalı (kalem çıkarılmış). Kol başlangıç konumundan (baslangic.py) başlar ve
+oraya döner. Arada (0, −260, 230)'a yaw −90 ile, sonra yaw 45 ile
 gider ve her durakta iki kameradan fotoğraf çeker (robot/adim_kayit/). İşaret +1 doğruysa
 yaw 45'te parmaklar robotun x = −y çizgisinde kapanır: üst kamera fotoğrafında iki parmağı
 birleştiren çizgi sol üstten sağ alta (\\) uzanır. Ters yöndeyse (/) işaret −1'dir.
@@ -18,6 +19,7 @@ import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import baslangic as bas  # noqa: E402
 import guvenlik as gv  # noqa: E402
 import kavrama  # noqa: E402
 
@@ -57,19 +59,23 @@ def main(giris=input):
     try:
         if not t.init():
             return 3
-        code, p = arm.get_position()
-        st = [("kalk", "kalk", (p[0], p[1]), max(p[2], NOKTA[2]), 20.0, None),
-              ("yaw-90", "yaw -90", NOKTA[:2], NOKTA[2], min(a.hiz, 60.0), None, -90.0),
-              ("yaw45", "yaw 45", NOKTA[:2], NOKTA[2], min(a.hiz, 60.0), None, 45.0)]
-        if not t.guvenli_kontrol(st, kuru_atla=a.kuru_atla):
+        sorun = t.baslangic_kaydi_sorunu() or t.baslangicta_mi()
+        if sorun:
+            print("Kol başlangıç konumunda değil: {}. Önce: python robot/adim.py baslangic --tutucu-bos".format(sorun))
+            return 4
+        hiz = min(a.hiz, 60.0)
+        st = bas.cikis(NOKTA[:2], NOKTA[2], -90.0, hiz, 20.0)[:-1] + [
+              ("yaw-90", "yaw -90", NOKTA[:2], NOKTA[2], hiz, None, -90.0),
+              ("yaw45", "yaw 45", NOKTA[:2], NOKTA[2], hiz, None, 45.0)] + bas.donus(NOKTA[:2], NOKTA[2], 45.0, hiz, 20.0)
+        if not t.guvenli_kontrol(st, kuru_atla=a.kuru_atla, son_eklem=bas.EKLEM):
             print("Ön kontrol geçmedi, kol hareket etmedi.")
             return 4
         t.grip("ac")
         for s in st:
-            if not t.move(s[1], s[2], s[3], s[4], s[6] if len(s) > 6 else None):
+            if t.duraklari_git([s]):
                 print("Hareket başarısız; durdu.")
                 return 5
-            if len(s) > 6:
+            if s[0] in ("yaw-90", "yaw45"):
                 adim.foto(s[0])
         print("Fotoğraflar robot/adim_kayit/ altında (son ikisi: yaw-90 ve yaw45).")
         cevap = giris("yaw 45'te üst fotoğrafta parmak çizgisi hangi yönde? \\ = sol üstten sağ alta, "

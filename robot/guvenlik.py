@@ -56,6 +56,32 @@ def duraklar_sorunlari(duraklar, max_yaricap=None):
     return sorunlar
 
 
+def parca_yaricapi(a, b):
+    """a-b duz parcasinin (x, y) taban eksenine en yakin uzakligi (mm)."""
+    dx, dy = b[0] - a[0], b[1] - a[1]
+    boy2 = dx * dx + dy * dy
+    t = 0.0 if boy2 < 1e-12 else min(1.0, max(0.0, -(a[0] * dx + a[1] * dy) / boy2))
+    return math.hypot(a[0] + t * dx, a[1] + t * dy)
+
+
+def parcalar_sorunlari(duraklar, ilk_xy):
+    """Duraklar arasindaki duz yollarin da tabana MIN_YARICAP'tan yakin gecmedigini denetler.
+
+    Yalniz uc noktalara bakmak yetmiyordu: (-213, -115) -> (200, 2) cizgisi taban eksenine 52 mm
+    yaklasir. Kol zaten sinirin icinde duruyorsa daha yakina gitmemesi yeter (oradan cikabilsin).
+    """
+    sorunlar = []
+    a = (float(ilk_xy[0]), float(ilk_xy[1]))
+    for durak in duraklar:
+        b = (float(durak[2][0]), float(durak[2][1]))
+        r = parca_yaricapi(a, b)
+        if r < min(MIN_YARICAP, math.hypot(*a)) - 0.5:
+            sorunlar.append("{}: ({:.0f}, {:.0f}) -> ({:.0f}, {:.0f}) yolu taban eksenine {:.0f} mm yaklasiyor "
+                            "(sinir {:.0f})".format(durak[1], a[0], a[1], b[0], b[1], r, MIN_YARICAP))
+        a = b
+    return sorunlar
+
+
 def z_sorunlari(z):
     """Yalnizca yukseklik kurallari."""
     sorunlar = []

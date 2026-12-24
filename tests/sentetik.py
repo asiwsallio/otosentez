@@ -39,12 +39,13 @@ def dama_goruntusu(cfg, ad, px_kare=40):
     return tahta.generateImage((nx * px_kare, ny * px_kare), marginSize=0, borderBits=1), px_kare
 
 
-def isle(kam, cfg, sise=None, parmak=None, ekstra_dama=None, gurultu=2.0, bulanik=0.8, seed=0):
+def isle(kam, cfg, sise=None, parmak=None, ekstra_dama=None, gurultu=2.0, bulanik=0.8, seed=0, kol=None):
     """Bir kameranın görüntüsü (BGR).
 
     sise   : {"xyz": kapak üstü merkezi, "cap": 31, "boy": 10.5, "etiket": True/False, "etiket_mm": 20}
     parmak : {"tcp": xyz, "yaw": derece, "aciklik": 39}
     ekstra_dama: {"merkez": (x, y), "kare": 20, "ids_ilk": 0, "boyut": (7, 5)}  (yedek/küçük dama)
+    kol    : (maske, onde): beyaz kol gövdesi; onde=True ise şişenin önünde (örter), değilse arkasında
     """
     import cv2
     C, d = _isinlar(kam)
@@ -113,6 +114,12 @@ def isle(kam, cfg, sise=None, parmak=None, ekstra_dama=None, gurultu=2.0, bulani
             ic = ust_vurus & (ex >= 0) & (ex < tam) & (ey >= 0) & (ey < tam)
             img[ic] = doku[ic][:, None]
         derinlik = np.where(mavi, np.minimum(derinlik, np.where(ust_vurus, st, t1)), derinlik)
+    if kol is not None:
+        maske, onde = kol
+        boya = maske > 0
+        if sise and not onde:
+            boya &= ~mavi
+        img[boya] = (225, 225, 225)
     if parmak:
         import kavrama
         cyon = np.r_[kavrama.kapanma_yonu(parmak["yaw"]), 0.0]

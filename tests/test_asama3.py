@@ -323,20 +323,25 @@ class DonguKarar(unittest.TestCase):
         a = dd.analiz({"tutarli": True}, [], {}, False, None, None)
         self.assertEqual(a["etiket"], "dogrulanmadi")
 
-    def test_duraklar_guvenli_ve_park(self):
+    def test_yol_baslangicta_baslar_ve_biter(self):
+        import baslangic as bas
         import deneme_dongusu as dd
         import guvenlik as gv
-        st = dd.duraklar([60, -280, 182.6], -162.0, True, park=((0.0, -160.0), 230.0, -90.0))
-        self.assertEqual([s[0] for s in st], ["ust", "yaklas", "kavra", "kaldir", "koy", "geri", "park"])
-        self.assertEqual(gv.duraklar_sorunlari(st), [])
-        self.assertEqual(st[-1][6], -90.0)
+        st = dd.duraklar([60, -280, 182.6], -162.0, True)
+        self.assertEqual([s[0] for s in st], ["ust", "yaklas", "kavra", "kaldir", "koy", "geri"])
+        for yol in dd.tam_yollar(st, (-213.0, -115.0)):
+            self.assertEqual(gv.duraklar_sorunlari(yol), [])
+            self.assertEqual(gv.parcalar_sorunlari(yol, bas.TCP[:2]), [])
+            self.assertEqual((yol[0][2], yol[0][3]), (bas.TCP[:2], st[0][3]))         # once dik yukari
+            self.assertEqual((yol[-1][2], yol[-1][3]), (bas.TCP[:2], bas.TCP[2]))     # en son dik asagi
+            self.assertEqual((yol[-2][2], yol[-2][3]), (bas.TCP[:2], st[0][3]))
 
 
 @unittest.skipUnless(CV2, "cv2 yok")
 class DonguSahteDunya(unittest.TestCase):
     """Sahte kol + sentetik kameralarla tam deneme (her biri ~20 s)."""
 
-    def _dene(self, kacik, parmak=True, yan_yok=None, hedef=None):
+    def _kur(self, parmak=True, yan_yok=None, hedef=None, iska=0, sise=(60.0, -280.0, 182.6), n=3):
         import beher_tasi as bt
         import deneme_dongusu as dd
         import etiket
@@ -347,12 +352,12 @@ class DonguSahteDunya(unittest.TestCase):
         kayit.DENEME_KLASORU = tmp
         cfg = md.oku()
         ust, yan = kameralar_gercek()
-        w = SahteDunya(cfg, ust, yan, [60.0, -280.0, 182.6], parmak_gorunur=parmak)
+        w = SahteDunya(cfg, ust, yan, sise, parmak_gorunur=parmak, iska_sayisi=iska)
         t = bt.Tasiyici(w)
         t.init()
         t.yuk_izni = "test"
         a = types.SimpleNamespace(kaldir=True, kg=0.27, tip=1, kuru_atla=None, yuk_asimi_izni="test",
-                                  hedef_xy=hedef)
+                                  hedef_xy=hedef, n=n)
         kare_al, yan_kare_al = w.kareler, w.yan_kare
         if yan_yok == "once":
             kare_al = lambda: dict(w.kareler(), yan=None)          # noqa: E731
@@ -369,13 +374,38 @@ class DonguSahteDunya(unittest.TestCase):
             return eski_set(**kw)
 
         w.set_position = say
-        de = dd.Deneyici(t, w, ust, yan, etiket.katalog_oku(), a, ((0.0, -160.0), 230.0, -90.0),
-                         kare_al=kare_al, yan_kare_al=yan_kare_al, log=lambda *x: None)
+        self.soylenen = []
+        de = dd.Deneyici(t, w, ust, yan, etiket.katalog_oku(), a, kare_al=kare_al, yan_kare_al=yan_kare_al,
+                         log=lambda *x: self.soylenen.append(" ".join(map(str, x))))
+        self.tmp = tmp
+        return de, a, w
+
+    def _dene(self, kacik, **kw):
+        de, a, w = self._kur(**kw)
         r = de.tek({"dx": kacik[0], "dy": kacik[1], "dz": 0.0})
-        kayitlar = [os.path.join(dp, f) for dp, _, fs in os.walk(tmp) for f in fs if f == "deneme.json"]
+        kayitlar = [os.path.join(dp, f) for dp, _, fs in os.walk(self.tmp) for f in fs if f == "deneme.json"]
         self.assertEqual(len(kayitlar), 1)
         k = json.loads(Path(kayitlar[0]).read_text(encoding="utf-8"))
+        self._yol_guvenli(w)
         return r, k, w
+
+    def _kosu(self, **kw):
+        import deneme_dongusu as dd
+        de, a, w = self._kur(**kw)
+        ozet = dd.kosu(de, a, {"dx": 0.0, "dy": 0.0, "dz": 0.0}, log=lambda *x: self.soylenen.append(" ".join(map(str, x))),
+                       guncelle=lambda d, *x: d)
+        self._yol_guvenli(w)
+        return ozet, de, w
+
+    def _yol_guvenli(self, w):
+        """Her gerçek hareket: tabana 120 mm'den yakın geçmez, alçakta yana gitmez, bilek tek adımda ≤ 90°, şişe ezilmez."""
+        import guvenlik as gv
+        for a, b in w.parcalar:
+            self.assertGreaterEqual(gv.parca_yaricapi(a, b), gv.MIN_YARICAP - 0.5, (a, b))
+            if math.dist(a[:2], b[:2]) > 20.0:
+                self.assertGreaterEqual(min(a[2], b[2]), 225.0, (a, b))
+        self.assertLessEqual(w.en_buyuk_donus, 90.5)
+        self.assertFalse(w.sise_masaya_bastirildi)
 
     def test_kacik_bulunan_konum_duzeltilip_tutulur(self):
         r, k, w = self._dene((3.0, -2.5))
@@ -385,6 +415,7 @@ class DonguSahteDunya(unittest.TestCase):
             self.assertIn(an, k["goruntuler"])
         self.assertFalse(w.tutuyor)
         self.assertEqual(w.tutucu[-1], "ac")
+        self.assertTrue(w.basta())
 
     def test_hedefe_tasir(self):
         import deneme_dongusu as dd
@@ -395,6 +426,7 @@ class DonguSahteDunya(unittest.TestCase):
         self.assertIn(dd.TASIMA_IVME, w.ivmeler)
         self.assertFalse(w.tutuyor)
         self.assertLess(np.linalg.norm(np.array(w.kapak[:2]) - hedef), 4.0)
+        self.assertTrue(w.basta())                                        # eklemler de: J6 sarilmamis
 
     def test_kalkis_dogrulanmazsa_tasimaz(self):
         r, k, w = self._dene((3.0, -2.5), parmak=False, hedef=(-150.0, -200.0))
@@ -404,23 +436,220 @@ class DonguSahteDunya(unittest.TestCase):
 
     def test_kamera_yoksa_kol_hareket_etmez(self):
         r, k, w = self._dene((0.0, 0.0), yan_yok="once")
-        self.assertEqual(r[0], "dur")
+        self.assertEqual(r[0], "yeniden")
         self.assertEqual(k["sonuc"]["etiket"], "iptal")
         self.assertIn("görüntü gelmedi", json.dumps(k, ensure_ascii=False))
         self.assertEqual(w.gercek_hareket, 0)
 
-    def test_yaklasmada_kamera_giderse_park_yerine_doner(self):
+    def test_yaklasmada_kamera_giderse_baslangica_doner(self):
         r, k, w = self._dene((0.0, 0.0), yan_yok="yaklasma")
-        self.assertEqual(r[0], "dur")
+        self.assertEqual(r[0], "yeniden")
         self.assertEqual(k["sonuc"]["etiket"], "iptal")
         self.assertIn("yan kameradan görüntü gelmedi", json.dumps(k, ensure_ascii=False))
         self.assertNotIn("kapat", w.tutucu)
-        self.assertLess(np.linalg.norm(np.array(w.konum[:3]) - [0.0, -160.0, 230.0]), 1.0)
+        self.assertTrue(w.basta())
 
     def test_parmak_gorunmezse_iska_ve_sebep(self):
         r, k, w = self._dene((3.0, -2.5), parmak=False)
         self.assertEqual(r["etiket"], "iska")
         self.assertTrue(any("parmaklar görülmedi" in s for s in r["sebepler"]))
+
+    def test_iska_sonra_hedefe_basari(self):
+        """--hedef ile: ilk kavrama kaçar, kol başlangıca döner, taze kareyle yeniden dener, bırakır, durur."""
+        hedef = (-213.0, -115.0)
+        ozet, de, w = self._kosu(hedef=hedef, iska=1, n=3)
+        self.assertEqual([o[0] for o in ozet], ["iska", "basari"])
+        self.assertTrue(de.kol_basta and w.basta())
+        self.assertLess(np.linalg.norm(np.array(w.kapak[:2]) - hedef), 4.0)
+        for p in w.kare_yerleri:                                          # kareler hep başlangıçta çekildi
+            self.assertLess(math.dist(p, (199.58, 2.28, 115.69)), 2.0)
+        self.assertEqual(w.kare_sayisi, 4)
+
+    def test_ust_uste_iki_hatada_durur(self):
+        ozet, de, w = self._kosu(hedef=(-213.0, -115.0), iska=5, n=5)
+        self.assertEqual([o[0] for o in ozet], ["iska", "iska"])
+        self.assertTrue(w.basta())
+        self.assertLess(np.linalg.norm(np.array(w.kapak[:2]) - [60.0, -280.0]), 1.0)
+
+    def test_carpismadan_sonra_kol_oynamaz(self):
+        """Kavramaya inerken çarpışma (31): dönüş yok, yeniden deneme yok, tutucuya da dokunulmaz."""
+        de, a, w = self._kur(hedef=(-213.0, -115.0))
+        de.t.carpismada_dur = True
+        w.hata_ani = lambda kol, h: 31 if h[2] < 200.0 and h[2] != 115.69 else None
+        import deneme_dongusu as dd
+        ozet = dd.kosu(de, a, {"dx": 0.0, "dy": 0.0, "dz": 0.0}, log=lambda *x: None)
+        self.assertEqual([o[0] for o in ozet], ["dur"])
+        self.assertEqual(de.t.carpisma, 31)
+        self.assertFalse(de.kol_basta)
+        self.assertGreater(w.hareketler[-1][2], 205.0)                    # son hareket yaklaşma durağı
+        self.assertLess(math.dist(w.hareketler[-1][:2], (60.0, -280.0)), 6.0)
+        self.assertNotIn("kapat", w.tutucu)
+
+    def test_acil_durdurma_birakilsa_da_kol_oynamaz(self):
+        """Şişe tutulurken acil durdurmaya basılıp bırakılır: hata temiz görünse de kol dönmez."""
+        de, a, w = self._kur(hedef=(-213.0, -115.0))
+        eski = w.set_position
+
+        def set_position(**kw):
+            if not w._only_check_type and w.tutuyor and kw["z"] > 225.0:
+                w.acil_durdur()
+                return 9
+            return eski(**kw)
+
+        w.set_position = set_position
+        import deneme_dongusu as dd
+        ozet = dd.kosu(de, a, {"dx": 0.0, "dy": 0.0, "dz": 0.0}, log=lambda *x: None)
+        self.assertEqual([o[0] for o in ozet], ["dur"])
+        self.assertIn("tutuluyor olabilir", ozet[0][1])
+        self.assertTrue(w.tutuyor)
+        self.assertFalse(de.kol_basta)
+        self.assertEqual(w.error_code, 0)
+        self.assertLess(w.hareketler[-1][2], 200.0)                       # 20 mm kaldırmada kaldı
+
+    def test_kuru_calistirma_gecici_reddi(self):
+        """23 Aralık'taki gibi ilk kuru çalıştırma reddedilir (check=24): kol oynamaz, ikinci deneme geçer."""
+        de, a, w = self._kur()
+        a.n = 2
+        w.probe_red = True
+        eski = de.kare_al
+
+        def kare_al():
+            if w.kare_sayisi == 1:
+                self.assertEqual(w.hareketler, [])
+                w.probe_red = False
+            return eski()
+
+        de.kare_al = kare_al
+        import deneme_dongusu as dd
+        ozet = dd.kosu(de, a, {"dx": 0.0, "dy": 0.0, "dz": 0.0}, log=lambda *x: None)
+        self.assertEqual([o[0] for o in ozet], ["yeniden", "basari"])
+        self.assertTrue(w.basta())
+
+    def test_sise_baslangica_yakinsa_kol_oynamaz(self):
+        r, k, w = self._dene((0.0, 0.0), sise=(230.0, -105.0, 182.6))
+        self.assertEqual(r[0], "dur")
+        self.assertIn("başlangıç" if "başlangıç" in r[1] else "baslangic", r[1])
+        self.assertEqual(w.hareketler, [])
+        self.assertEqual(w.kuru_hareketler, [])
+
+    def test_kameralar_uyusmazsa_kol_oynamaz(self):
+        de, a, w = self._kur()
+        eski = de.kare_al
+
+        def kare_al():                                                    # yan karede şişe 12 mm havada
+            k = eski()
+            w.kapak[2] += 12.0
+            k["yan"] = w.yan_kare()
+            w.kapak[2] -= 12.0
+            return k
+
+        de.kare_al = kare_al
+        r = de.tek({"dx": 0.0, "dy": 0.0, "dz": 0.0})
+        self.assertEqual(r[0], "dur")
+        self.assertIn("uyuşmuyor", r[1])
+        self.assertEqual(w.hareketler, [])
+
+    def test_tutucu_acilmazsa_kol_donmez(self):
+        """Yerine koyduktan sonra tutucu açılmazsa kol yükselmez, başlangıca inmez."""
+        de, a, w = self._kur()
+        eski = w.open_lite6_gripper
+        w.open_lite6_gripper = lambda: 1 if w.tutuyor else eski()
+        r = de.tek({"dx": 0.0, "dy": 0.0, "dz": 0.0})
+        self.assertEqual(r[0], "dur")
+        self.assertFalse(de.kol_basta)
+        self.assertLess(w.hareketler[-1][2], 180.0)
+        self.assertFalse(w.sise_masaya_bastirildi)
+
+    def test_kol_baska_yerdeyse_once_baslangica(self):
+        """Koşu başında kol bırakma yerinin üstünde: önden dolaşıp başlangıca gider, sonra dener."""
+        import deneme_dongusu as dd
+        de, a, w = self._kur()
+        w.konum = [-213.0, -115.0, 231.9, 180.0, 0.0, -168.9]
+        b = {"xyz": [60.0, -280.0, 182.6], "tutarli": True}
+        self.assertIsNone(dd.basa_getir(de.t, w, b))
+        self.assertTrue(w.basta())
+        self._yol_guvenli(w)
+        self.assertEqual(de.tek({"dx": 0.0, "dy": 0.0, "dz": 0.0})["etiket"], "basari")
+
+    def test_kol_siseyi_tutuyor_olabilirse_basa_gitmez(self):
+        import deneme_dongusu as dd
+        b = {"xyz": [60.0, -280.0, 182.6], "tutarli": True}
+        de, a, w = self._kur()
+        w.konum = [60.0, -280.0, 173.1, 180.0, 0.0, -160.0]               # parmaklar kapakta
+        self.assertIn("tutuyor olabilir", dd.basa_getir(de.t, w, b))
+        w.konum = [-150.0, -250.0, 230.0, 180.0, 0.0, -90.0]
+        self.assertIn("tutuyor olabilir", dd.basa_getir(de.t, w, dict(b, tutarli=False)))
+        de.t._base_kg = 0.4915                                            # önceki koşu yükle durmuş
+        self.assertIn("takım yükü", dd.basa_getir(de.t, w, b))
+        self.assertEqual(w.hareketler, [])
+
+    def _ana(self, betik, argv, w):
+        """Betiğin main()'i sahte kol ve sentetik kameralarla: (çıkış kodu, ekrana yazılan)."""
+        import contextlib
+        import io
+        import kameralar as km
+        import kayit
+        kayit.KOSU_KLASORU = tempfile.mkdtemp()
+        sahte = types.ModuleType("xarm.wrapper")
+        sahte.XArmAPI = lambda ip, is_radian=False: w
+        eski = (sys.argv, km.yukle, km.kareler, km.yan_kare, km.ust_kare, sys.modules.get("xarm"), sys.modules.get("xarm.wrapper"))
+        sys.modules["xarm"], sys.modules["xarm.wrapper"] = types.ModuleType("xarm"), sahte
+        km.yukle = lambda *x: (w.ust_k, w.yan_k, "iki_kamera.json (test)")
+        km.kareler, km.yan_kare = (lambda *x: w.kareler()), (lambda **k: w.yan_kare())
+        km.ust_kare = lambda *x: w.kareler()["ust"]
+        cikti = io.StringIO()
+        try:
+            sys.argv = [betik.__name__] + argv
+            with contextlib.redirect_stdout(cikti):
+                kod = betik.main()
+        finally:
+            sys.argv, km.yukle, km.kareler, km.yan_kare, km.ust_kare = eski[:5]
+            for ad, m in (("xarm", eski[5]), ("xarm.wrapper", eski[6])):
+                sys.modules.pop(ad, None)
+                if m is not None:
+                    sys.modules[ad] = m
+        return kod, cikti.getvalue()
+
+    def test_komut_bastan_sona(self):
+        """deneme_dongusu.py --calistir komutu: kol başka yerde başlar, ilk kavrama kaçar, ikincide hedefe bırakır."""
+        import deneme_dongusu as dd
+        de, a, w = self._kur(sise=(174.7, -319.3, 182.4), parmak=False, iska=1)
+        w.konum = [0.0, -130.0, 300.0, 180.0, 0.0, -90.0]                 # dünkü park yeri
+        kod, yazi = self._ana(dd, ["--calistir", "--n", "3", "--kaldir", "--kg", "0.2145", "--hedef", "-213", "-115"], w)
+        self.assertEqual(kod, 0, yazi)
+        self.assertIn("önce oraya gidiyor", yazi)
+        self.assertIn("Şişe hedefte", yazi)
+        self.assertIn("Kol başlangıç konumunda.", yazi)
+        self.assertNotIn("OLDUĞU YERDE", yazi)
+        self.assertLess(math.dist(w.kapak[:2], (-213.0, -115.0)), 4.0)
+        self.assertTrue(w.basta())
+        self._yol_guvenli(w)
+
+    def test_komut_carpismada_ne_yapilacagini_yazar(self):
+        import adim
+        import deneme_dongusu as dd
+        de, a, w = self._kur(sise=(174.7, -319.3, 182.4), parmak=False)
+        w.hata_ani = lambda kol, h: 31 if kol.tutuyor and h[2] > 225.0 else None
+        kod, yazi = self._ana(dd, ["--calistir", "--kaldir", "--kg", "0.2145", "--hedef", "-213", "-115"], w)
+        self.assertIn("KOL OLDUĞU YERDE DURDU", yazi)
+        self.assertIn("adim.py baslangic --tutucu-bos", yazi)
+        # operatör şişeyi aldı ve tutucunun boş olduğunu söyledi: dönüş komutu kolu başlangıca getirir
+        w.hata_ani = lambda kol, h: None
+        w.clean_error()
+        w.open_lite6_gripper()
+        w.tcp_load = [w.yukler[-1], [0.0, 0.0, 30.0]]                     # kontrolcüde şişeli yük kaldı
+        eski, adim.foto = adim.foto, lambda e: {}
+        try:
+            kod, yazi = self._ana(adim, ["baslangic"], w)
+            self.assertEqual(kod, 4)
+            self.assertFalse(w.basta())
+            kod, yazi = self._ana(adim, ["baslangic", "--tutucu-bos"], w)
+        finally:
+            adim.foto = eski
+        self.assertEqual(kod, 0)
+        self.assertTrue(w.basta())
+        self.assertAlmostEqual(w.yukler[-1], 0.277)
+        self._yol_guvenli(w)
 
 
 class Dokunus(unittest.TestCase):
@@ -438,8 +667,8 @@ class Dokunus(unittest.TestCase):
         g = gercek_masa(cfg)
         kalem = np.array([20.0, -8.0])                        # bantlı kalem: yana ~20 mm kaçık olabilir
         kol = SahteKol()
-        kol.konum = [0.0, -200.0, 200.0, 180.0, 0.0, -90.0]
-        durum = {"yaw": -90.0}
+        kol.baslangica_koy()
+        durum = {"yaw": 0.0}
         eski = kol.set_position
 
         def set_position(**kw):
@@ -483,6 +712,7 @@ class Dokunus(unittest.TestCase):
         a = types.SimpleNamespace(kuru_atla=None)
         sonuc = mk.dokun(a, giris=giris, arm=kol, log=lambda *x: None)
         self.assertEqual(sonuc, 0)
+        self.assertIsNone(__import__("baslangic").konum_farki(kol.konum, kol.eklem))   # başlangıca döndü, J6 sarılmadı
         self.assertEqual(tutucu, [])                          # bantlı kalem: tutucuya hiç komut yok
         d = json.loads(Path(md.DOKUNUS_JSON).read_text(encoding="utf-8"))
         self.assertEqual(len(d["dokunuslar"]), 8)
@@ -501,24 +731,27 @@ class Dokunus(unittest.TestCase):
         bt.log = lambda *a: None
         kayit.KOSU_KLASORU = tempfile.mkdtemp()
         kol = SahteKol()
-        kol.konum = [0.0, -200.0, 200.0, 180.0, 0.0, 0.0]
+        kol.baslangica_koy()
         poz, eski = [], kol.set_position
 
         def set_position(**kw):
             if kol._only_check_type:
-                poz.append((kw["x"], kw["y"], kw["yaw"]))
+                poz.append((kw["x"], kw["y"], kw["yaw"], kw["z"]))
             return eski(**kw)
 
         kol.set_position = set_position
         mk.dokun(types.SimpleNamespace(kuru_atla=None), giris=lambda s: "h", arm=kol, log=lambda *x: None)
-        self.assertEqual(len(poz), 1 + 16 * 4)
+        self.assertGreaterEqual(len(poz), 1 + 16 * 4 + 2)
+        self.assertLess(math.dist(poz[-1][:2] + poz[-1][3:], (199.58, 2.28, 115.69)), 0.1)      # baslangica doner
         yon, onceki = 0.0, 0.0
-        for x, y, yaw in poz:
+        for x, y, yaw, _ in poz:
             fark = (yaw - onceki + 180.0) % 360.0 - 180.0
             self.assertLess(abs(fark), 135.0)
             yon, onceki = yon + fark, yaw
             self.assertLess(abs(math.degrees(math.atan2(y, x)) - yon), 330.0)
-        for x, y, _ in poz[1:]:
+        alcak = [(x, y) for x, y, _, z in poz if z < 100.0]
+        self.assertEqual(len(alcak), 16)
+        for x, y in alcak:
             self.assertGreater(math.hypot(x, y), 262.0)
             self.assertLess(math.hypot(x, y), 360.0)
 
@@ -533,7 +766,7 @@ class Dokunus(unittest.TestCase):
         kayit.KOSU_KLASORU = tmp
         md.DOKUNUS_JSON = type(md.DOKUNUS_JSON)(os.path.join(tmp, "dokunus.json"))
         kol = SahteKol()
-        kol.konum = [0.0, -200.0, 200.0, 180.0, 0.0, -90.0]
+        kol.baslangica_koy()
         eski = kol.set_position
         gercek_komut = []
 

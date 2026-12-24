@@ -72,6 +72,16 @@ def kapak_alt_noktasi(merkez_xyz, yan, kapak_yaricap, kapak_boy):
     return np.array([c[0] - kapak_yaricap * yatay[0], c[1] - kapak_yaricap * yatay[1], c[2] - kapak_boy])
 
 
+def kapak_cevresi(merkez_xyz, yan, kapak_yaricap, kapak_boy):
+    """Kapağın yan kamerada görünen sınır noktaları: üst ve alt halkanın sağı, solu ve kameraya yakın ucu."""
+    c = np.asarray(merkez_xyz, float)
+    g = c[:2] - yan.merkez[:2]
+    g /= np.linalg.norm(g)
+    yonler = (np.array([-g[1], g[0]]), np.array([g[1], -g[0]]), -g)
+    return np.array([[c[0] + kapak_yaricap * y[0], c[1] + kapak_yaricap * y[1], c[2] - dz]
+                     for y in yonler for dz in (0.0, kapak_boy)])
+
+
 def yan_kapak(img, yan, kapak_ust_xyz, cap=31.0, boy=10.5, pencere=120):
     """Yan kamerada kapak: sözlük ya da None.
 
@@ -138,8 +148,12 @@ def kapak_yuksekligi_alttan(ust, ust_uv, yan, v_alt, kapak_yaricap, kapak_boy, z
     return {"xyz": c, "z": z, "yan_u_beklenen": float(yan.izdusum(p)[0]), "yan_mm_piksel": yan.mm_piksel(p)}
 
 
-def bul(kareler, ust, yan, katalog, tip_id=1):
-    """Şişenin konumu. Döner: sözlük; 'xyz' kullanılacak kapak üstü merkezi, 'sorun' None değilse durulur."""
+def bul(kareler, ust, yan, katalog, tip_id=1, ortuyor=None):
+    """Şişenin konumu. Döner: sözlük; 'xyz' kullanılacak kapak üstü merkezi, 'sorun' None değilse durulur.
+
+    ortuyor(kamera, noktalar): kol kameranın önünü kapatıyor mu (baslangic.kol_ortuyor). Kapağın bir
+    kısmı bile kolun arkasındaysa yan ölçüm yapılmaz: yarım görünen kapak yanlış yükseklik verir.
+    """
     out = {"sorun": None}
     if kareler.get("ust") is None:
         out["sorun"] = "üst kameradan görüntü yok"
@@ -156,6 +170,12 @@ def bul(kareler, ust, yan, katalog, tip_id=1):
     out["xyz"] = xyz_kat.tolist()
     out["kaynak"] = "katalog yüksekliği"
     boy = tip.get("kapak_yuksekligi_mm", 10.5)
+    if ortuyor is not None and ortuyor(yan, kapak_cevresi(xyz_kat, yan, r, boy)):
+        out["yan"] = None
+        out["kol_ortuyor"] = True
+        out["uyari"] = ("kol yan kameranın önünde, kapak görünmüyor; yalnız üst kamera ve katalog yüksekliği kullanıldı "
+                        "(iki kamera karşılaştırılamadı)")
+        return out
     y = yan_kapak(kareler["yan"], yan, xyz_kat, tip["kapak_capi_mm"], boy) if kareler.get("yan") is not None else None
     out["yan"] = y
     if y is None:
@@ -203,10 +223,12 @@ def _parmak_kutusu_px(yan, p, c):
     return pts[:, 0].min(), pts[:, 1].min(), pts[:, 0].max(), pts[:, 1].max()
 
 
-def parmaklar(img, yan, tcp_xyz, yaw_deg, arka=None, pencere=45):
+def parmaklar(img, yan, tcp_xyz, yaw_deg, arka=None, pencere=45, gecersiz=None):
     """Yan kamerada iki parmağın uçları.
 
-    arka: aynı denemede kol park yerindeyken çekilen yan kare. Yalnız ona göre KOYULAŞAN koyu pikseller
+    gecersiz: arka karede kolun kendisinin kapladığı pikseller (baslangic.kol_maskesi). Kol çekilince
+    oradan koyu arka plan çıkar ve parmak sanılabilir; parmak oraya düşüyorsa ölçülmez.
+    arka: aynı denemede kol başlangıç konumundayken çekilen yan kare. Yalnız ona göre KOYULAŞAN koyu pikseller
     parmak adayı olur; masadaki damaların siyah kareleri iki karede de aynı olduğu için elenir.
     Aday lekenin boyu, eni ve iki ucun arası açık tutucuya (39 mm) uymalı. Şüphede None döner;
     sebebi parmaklar.son_sebep'te. Döner {'uclar', 'orta', 'beklenen_orta'}.
@@ -219,13 +241,15 @@ def parmaklar(img, yan, tcp_xyz, yaw_deg, arka=None, pencere=45):
         return None
 
     if arka is None:
-        return yok("arka plan karesi yok (kol park yerindeyken çekilen yan kare gerekli)")
+        return yok("arka plan karesi yok (kol başlangıç konumundayken çekilen yan kare gerekli)")
     gri = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY) if img.ndim == 3 else img
     gri0 = cv2.cvtColor(arka, cv2.COLOR_BGR2GRAY) if arka.ndim == 3 else arka
     if gri.shape != gri0.shape:
         return yok("arka plan karesinin boyutu farklı")
     H, W = gri.shape
     maske = ((gri < KOYU_ESIK) & ((gri0.astype(np.int16) - gri.astype(np.int16)) > FARK_ESIK)).astype(np.uint8)
+    if gecersiz is not None:
+        maske[gecersiz > 0] = 0
     maske = cv2.morphologyEx(maske, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
     c = np.r_[kavrama.kapanma_yonu(yaw_deg), 0.0]
     uclar, beklenen = [], []
@@ -238,6 +262,8 @@ def parmaklar(img, yan, tcp_xyz, yaw_deg, arka=None, pencere=45):
         y0 = int(max(0, v0 - pencere)); y1 = int(min(H, v1 + pencere))
         if x1 - x0 < 5 or y1 - y0 < 5:
             return yok("parmak görüntünün dışında")
+        if gecersiz is not None and np.any(gecersiz[int(max(0, v0)):int(max(0, v1)) + 1, int(max(0, u0)):int(max(0, u1)) + 1]):
+            return yok("başlangıç karesinde kol tam burayı kapatıyor; arka plan bilinmiyor")
         # siyah parmak siyah karenin önündeyken fark görünmez: parça parça kalan parmağı düşeyde birleştir
         k = max(5, int(0.2 * bh))
         parca = cv2.morphologyEx(maske[y0:y1, x0:x1], cv2.MORPH_CLOSE, np.ones((k, 3), np.uint8))
