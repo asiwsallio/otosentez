@@ -74,6 +74,7 @@ LOG_FILE = os.environ.get("BEHER_TASI_LOG",
 # ======================================================================
 
 RECOVERABLE = {10, 11, 12, 13, 14, 15, 16, 17, 24, 25, 31, 35}
+CARPISMA_KODLARI = {31, 35}      # carpismada_dur=True iken bunlar kendiliginden temizlenip tekrarlanmaz
 ERROR_HINTS = {
     21: "kinematik hata: hedefe mevcut durustan ulasilamiyor",
     22: "kendine carpma: kol kendisine carpacak",
@@ -165,6 +166,11 @@ def wrist_variants(a):
     return out or [list(a)]
 
 
+def durak_yaw(st):
+    """Durak (anahtar, etiket, xy, z, hiz, sonra[, yaw]): 7. eleman varsa o duragin bilek yaw'i."""
+    return st[6] if len(st) > 6 else None
+
+
 class Tasiyici:
     def __init__(self, arm, kayit=None):
         self.arm = arm
@@ -176,6 +182,8 @@ class Tasiyici:
         self.dry_run_skipped = None
         self._base_kg = 0.0
         self._cg = [0.0, 0.0, 0.0]
+        self.carpismada_dur = False   # True: carpisma (31) ya da guvenlik siniri (35) kosuyu durdurur, tekrar yok
+        self.carpisma = None
 
     def _olay(self, tur, **veri):
         if self.kayit is not None:
@@ -243,6 +251,12 @@ class Tasiyici:
         return self.alive and a.connected and a.error_code == 0 and (self._ignore_stop or a.state < 4)
 
     def _recover(self):
+        if self.carpismada_dur and self.arm.error_code in CARPISMA_KODLARI:
+            self.carpisma = self.arm.error_code
+            log("!!! CARPISMA/SINIR (kod {}): {}. Kendiliginden tekrar denenmiyor; kol durdu, "
+                "ne yapilacagina operator karar verir.".format(self.arm.error_code, ERROR_HINTS.get(self.arm.error_code)))
+            self._olay("carpisma_durdu", kod=self.arm.error_code)
+            return False
         if self.arm.error_code not in RECOVERABLE:
             return False
         log("Kurtarma: hata {} temizleniyor".format(self.arm.error_code))
@@ -298,15 +312,19 @@ class Tasiyici:
             log("Tekrar {}/{}: {} (hiz {})".format(attempt, MAX_RETRY, label, kw.get("speed")))
 
     # ---- hareket ----------------------------------------------------
-    def _pose(self, xy, z):
+    def _pose(self, xy, z, yaw=None):
         if z < MIN_Z - 1e-9:
             raise FloorViolation("z={:.1f} mm, MIN_Z={:.0f} altinda; hicbir sey duzeltilmedi".format(z, MIN_Z))
-        return [xy[0], xy[1], z] + list(ORI)
+        ori = list(ORI)
+        if yaw is not None:
+            ori[2] = float(yaw)
+        return [xy[0], xy[1], z] + ori
 
-    def move(self, label, xy, z, speed):
-        p = self._pose(xy, z)
+    def move(self, label, xy, z, speed, yaw=None, ivme=None):
+        """Tutucu asagi bakar (ORI); yaw verilirse yalniz bu hareket icin bilek yonu o olur."""
+        p = self._pose(xy, z, yaw)
         return self._command(label, self.arm.set_position, x=p[0], y=p[1], z=p[2],
-                             roll=p[3], pitch=p[4], yaw=p[5], speed=speed, mvacc=TCP_ACC,
+                             roll=p[3], pitch=p[4], yaw=p[5], speed=speed, mvacc=ivme or TCP_ACC,
                              wait=not self._check_only, motion_type=0, timeout=MOVE_TIMEOUT)
 
     def grip(self, action):
@@ -372,9 +390,10 @@ class Tasiyici:
             return False
         ref = list(ref[:6])
         worst = 0.0
-        for key, label, xy, z, _, _ in stations:
+        for st in stations:
+            key, label, xy, z = st[:4]
             try:
-                pose = self._pose(xy, z)
+                pose = self._pose(xy, z, durak_yaw(st))
             except FloorViolation as e:
                 log("ON KONTROL BASARISIZ: {}: {}".format(label, e))
                 return False
@@ -442,10 +461,11 @@ class Tasiyici:
                     getattr(self.arm, "only_check_result", None))
                 return True
             log("Kuru calistirma: tum kosu kol hareket etmeden planlaniyor...")
-            for n, (key, label, xy, z, sp, _) in enumerate(stations):
+            for n, st in enumerate(stations):
+                key, label, xy, z, sp = st[:5]
                 if n == 1:
                     setter(3)          # ilk duraktan sonra kontrol, bir onceki kontrolun durumundan devam eder
-                if not self.move(label, xy, z, sp):
+                if not self.move(label, xy, z, sp, durak_yaw(st)):
                     log("KURU CALISTIRMA BASARISIZ: {} (check={})".format(label, getattr(self.arm, "only_check_result", None)))
                     ok = False
                     break
@@ -498,12 +518,13 @@ class Tasiyici:
             return False
         if not self.grip("ac"):
             return False
-        for key, label, xy, z, sp, after in stations:
+        for st in stations:
+            key, label, xy, z, sp, after = st[:6]
             if not self.ok:
                 log("Kol hazir degil, durduruldu.")
                 return False
             log("-> {}".format(label))
-            if not self.move(label, xy, z, sp):
+            if not self.move(label, xy, z, sp, durak_yaw(st)):
                 return False
             if after == "kapat":
                 if not self.grip("kapat"):

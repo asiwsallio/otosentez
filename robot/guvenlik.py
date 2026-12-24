@@ -46,7 +46,8 @@ def duraklar_sorunlari(duraklar, max_yaricap=None):
     yaricap kurali ona uygulanmaz (kol zaten orada), yalniz z kurallari uygulanir.
     """
     sorunlar = []
-    for i, (anahtar, etiket, xy, z, _, _) in enumerate(duraklar):
+    for i, durak in enumerate(duraklar):
+        anahtar, etiket, xy, z = durak[:4]
         if i == 0 and anahtar == "kalk":
             bulunan = z_sorunlari(z)
         else:

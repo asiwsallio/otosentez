@@ -726,3 +726,283 @@
 2026-12-15 17:51:22  Bitti: x=-0.0 y=-200.0 z=230.0
 2026-12-15 17:51:32  foto ust: C:\Users\as050640\OneDrive - ozyegin.edu.tr\otosentez\robot\adim_kayit\175122_kt_son_ust.png
 2026-12-15 17:51:32  foto yan: C:\Users\as050640\OneDrive - ozyegin.edu.tr\otosentez\robot\adim_kayit\175122_kt_son_yan.png
+2026-12-23 18:06:31  [motion_enable], xArm is not ready to move
+2026-12-23 18:06:31  [set_state], xArm is ready to move
+2026-12-23 18:06:32  Takim yuku: 0.277 kg, agirlik merkezi [0.0, 0.0, 30.0] mm (degistirilmeyecek)
+2026-12-23 18:06:32  Carpisma ayarlari: kendine-carpma=1, takim tipi=1, model=[0.0, 0.0, 0.0, 0.0, 0.0, 0.0], hassasiyet=3
+2026-12-23 18:06:32  Kontrolcu: state=2, mode=0, error=0, warn=0
+2026-12-23 18:06:32  On kontrol: 49 durak
+2026-12-23 18:06:32  ON KONTROL UYARI: kalk: bir eklem 90 derece donuyor (konfigurasyon degisimi)
+2026-12-23 18:06:32    ok  kalk               x=  199.6 y=    2.3 z= 150.0 r=  200  eklemler=[0.1, 1.8, 33.6, -0.2, 31.8, 90.3]
+2026-12-23 18:06:32    ok  SAG 18 ustu yaw -90 x=    8.1 y= -335.0 z= 150.0 r=  335  eklemler=[-88.7, 35.9, 78.3, -0.9, 42.3, 1.9]
+2026-12-23 18:06:32    ok  SAG 18 alcak yaw -90 x=    8.1 y= -335.0 z=  40.0 r=  335  eklemler=[-88.8, 54.5, 78.2, -1.6, 23.7, 2.5]
+2026-12-23 18:06:32    ok  SAG 18 ustu yaw -90 x=    8.1 y= -335.0 z= 150.0 r=  335  eklemler=[-88.7, 35.9, 78.3, -0.9, 42.3, 1.9]
+2026-12-23 18:06:32  ON KONTROL UYARI: SAG 18 ustu yaw 90: bir eklem 180 derece donuyor (konfigurasyon degisimi)
+2026-12-23 18:06:32    ok  SAG 18 ustu yaw 90 x=    8.1 y= -335.0 z= 150.0 r=  335  eklemler=[-88.6, 35.7, 77.9, -0.9, 42.1, -177.9]
+2026-12-23 18:06:32    ok  SAG 18 alcak yaw 90 x=    8.1 y= -335.0 z=  40.0 r=  335  eklemler=[-88.7, 54.3, 77.9, -1.7, 23.5, -177.2]
+2026-12-23 18:06:32    ok  SAG 18 ustu yaw 90 x=    8.1 y= -335.0 z= 150.0 r=  335  eklemler=[-88.6, 35.7, 77.9, -0.9, 42.1, -177.9]
+2026-12-23 18:06:32  ON KONTROL UYARI: SAG 28 ustu yaw -90: bir eklem 153 derece donuyor (konfigurasyon degisimi)
+2026-12-23 18:06:32    ok  SAG 28 ustu yaw -90 x= -139.8 y= -300.0 z= 150.0 r=  331  eklemler=[-115.1, 34.6, 76.5, -0.9, 41.7, -24.4]
+2026-12-23 18:06:32    ok  SAG 28 alcak yaw -90 x= -139.8 y= -300.0 z=  40.0 r=  331  eklemler=[-115.2, 53.5, 76.5, -1.7, 22.8, -23.8]
+2026-12-23 18:06:32    ok  SAG 28 ustu yaw -90 x= -139.8 y= -300.0 z= 150.0 r=  331  eklemler=[-115.0, 34.4, 76.1, -0.9, 41.5, -24.3]
+2026-12-23 18:06:32  ON KONTROL UYARI: SAG 28 ustu yaw 90: bir eklem 180 derece donuyor (konfigurasyon degisimi)
+2026-12-23 18:06:32    ok  SAG 28 ustu yaw 90 x= -139.8 y= -300.0 z= 150.0 r=  331  eklemler=[-115.0, 34.4, 76.1, -1.0, 41.5, -204.2]
+2026-12-23 18:06:32    ok  SAG 28 alcak yaw 90 x= -139.8 y= -300.0 z=  40.0 r=  331  eklemler=[-115.1, 53.3, 76.1, -1.8, 22.6, -203.5]
+2026-12-23 18:06:32    ok  SAG 28 ustu yaw 90 x= -139.8 y= -300.0 z= 150.0 r=  331  eklemler=[-115.0, 34.4, 76.1, -1.0, 41.5, -204.2]
+2026-12-23 18:06:32  ON KONTROL UYARI: SAG 42 ustu yaw -90: J6=-358 sinirina yakin
+2026-12-23 18:06:32  ON KONTROL UYARI: SAG 42 ustu yaw -90: bir eklem 154 derece donuyor (konfigurasyon degisimi)
+2026-12-23 18:06:32    ok  SAG 42 ustu yaw -90 x=    6.3 y= -187.9 z= 150.0 r=  188  eklemler=[-88.3, -1.8, 30.2, -0.6, 31.8, -357.8]
+2026-12-23 18:06:32  ON KONTROL UYARI: SAG 42 alcak yaw -90: bir eklem 148 derece donuyor (konfigurasyon degisimi)
+2026-12-23 18:06:32    ok  SAG 42 alcak yaw -90 x=    6.3 y= -187.9 z=  40.0 r=  188  eklemler=[-88.6, 30.7, 30.1, -148.9, 0.9, -209.7]
+2026-12-23 18:06:32    ok  SAG 42 ustu yaw -90 x=    6.3 y= -187.9 z= 150.0 r=  188  eklemler=[-88.3, -1.8, 30.2, -180.6, -31.8, -177.8]
+2026-12-23 18:06:32  ON KONTROL UYARI: SAG 42 ustu yaw 90: J6=-357 sinirina yakin
+2026-12-23 18:06:32  ON KONTROL UYARI: SAG 42 ustu yaw 90: bir eklem 180 derece donuyor (konfigurasyon degisimi)
+2026-12-23 18:06:32    ok  SAG 42 ustu yaw 90 x=    6.3 y= -187.9 z= 150.0 r=  188  eklemler=[-88.0, -2.0, 29.9, -180.6, -31.7, -357.5]
+2026-12-23 18:06:32  ON KONTROL UYARI: SAG 42 alcak yaw 90: bir eklem 147 derece donuyor (konfigurasyon degisimi)
+2026-12-23 18:06:32    ok  SAG 42 alcak yaw 90 x=    6.3 y= -187.9 z=  40.0 r=  188  eklemler=[-88.5, 30.7, 30.1, -327.3, -0.9, -211.2]
+2026-12-23 18:06:32  ON KONTROL UYARI: SAG 42 ustu yaw 90: J6=-357 sinirina yakin
+2026-12-23 18:06:32  ON KONTROL UYARI: SAG 42 ustu yaw 90: bir eklem 147 derece donuyor (konfigurasyon degisimi)
+2026-12-23 18:06:32    ok  SAG 42 ustu yaw 90 x=    6.3 y= -187.9 z= 150.0 r=  188  eklemler=[-88.0, -2.0, 29.9, -180.6, -31.7, -357.5]
+2026-12-23 18:06:32  ON KONTROL UYARI: SAG 52 ustu yaw -90: bir eklem 135 derece donuyor (konfigurasyon degisimi)
+2026-12-23 18:06:32    ok  SAG 52 ustu yaw -90 x= -141.5 y= -152.9 z= 150.0 r=  208  eklemler=[-133.1, 3.7, 35.9, -180.7, -31.9, -222.5]
+2026-12-23 18:06:32    ok  SAG 52 alcak yaw -90 x= -141.5 y= -152.9 z=  40.0 r=  208  eklemler=[-133.2, 33.3, 35.9, -191.7, -2.4, -211.6]
+2026-12-23 18:06:32    ok  SAG 52 ustu yaw -90 x= -141.5 y= -152.9 z= 150.0 r=  208  eklemler=[-133.1, 3.7, 35.9, -180.7, -31.9, -222.5]
+2026-12-23 18:06:32  ON KONTROL UYARI: SAG 52 ustu yaw 90: bir eklem 180 derece donuyor (konfigurasyon degisimi)
+2026-12-23 18:06:32    ok  SAG 52 ustu yaw 90 x= -141.5 y= -152.9 z= 150.0 r=  208  eklemler=[-133.0, 3.6, 35.8, -0.7, 31.9, -222.4]
+2026-12-23 18:06:32    ok  SAG 52 alcak yaw 90 x= -141.5 y= -152.9 z=  40.0 r=  208  eklemler=[-133.1, 33.2, 35.8, -12.5, 2.4, -210.7]
+2026-12-23 18:06:32    ok  SAG 52 ustu yaw 90 x= -141.5 y= -152.9 z= 150.0 r=  208  eklemler=[-133.0, 3.6, 35.8, -0.7, 31.9, -222.4]
+2026-12-23 18:06:32  ON KONTROL UYARI: SOL 32 ustu yaw -90: bir eklem 96 derece donuyor (konfigurasyon degisimi)
+2026-12-23 18:06:32    ok  SOL 32 ustu yaw -90 x=  230.4 y= -259.1 z= 150.0 r=  347  eklemler=[-48.5, 39.1, 83.2, -0.8, 44.1, -318.0]
+2026-12-23 18:06:32    ok  SOL 32 alcak yaw -90 x=  230.4 y= -259.1 z=  40.0 r=  347  eklemler=[-48.6, 57.1, 83.2, -1.3, 26.1, -317.5]
+2026-12-23 18:06:32    ok  SOL 32 ustu yaw -90 x=  230.4 y= -259.1 z= 150.0 r=  347  eklemler=[-48.5, 39.1, 83.2, -0.8, 44.1, -318.0]
+2026-12-23 18:06:32  ON KONTROL UYARI: SOL 32 ustu yaw 90: bir eklem 180 derece donuyor (konfigurasyon degisimi)
+2026-12-23 18:06:32    ok  SOL 32 ustu yaw 90 x=  230.4 y= -259.1 z= 150.0 r=  347  eklemler=[-48.5, 39.2, 83.3, 179.2, -44.1, -317.9]
+2026-12-23 18:06:32    ok  SOL 32 alcak yaw 90 x=  230.4 y= -259.1 z=  40.0 r=  347  eklemler=[-48.5, 57.1, 83.3, 178.6, -26.1, -317.4]
+2026-12-23 18:06:32    ok  SOL 32 ustu yaw 90 x=  230.4 y= -259.1 z= 150.0 r=  347  eklemler=[-48.5, 39.2, 83.3, 179.2, -44.1, -317.9]
+2026-12-23 18:06:32  ON KONTROL UYARI: SOL 35 ustu yaw -90: bir eklem 163 derece donuyor (konfigurasyon degisimi)
+2026-12-23 18:06:32    ok  SOL 35 ustu yaw -90 x=  119.8 y= -260.3 z= 150.0 r=  287  eklemler=[-65.5, 23.9, 60.5, 179.2, -36.6, -154.8]
+2026-12-23 18:06:32    ok  SOL 35 alcak yaw -90 x=  119.8 y= -260.3 z=  40.0 r=  287  eklemler=[-65.6, 45.5, 60.5, 177.9, -15.0, -153.6]
+2026-12-23 18:06:32    ok  SOL 35 ustu yaw -90 x=  119.8 y= -260.3 z= 150.0 r=  287  eklemler=[-65.5, 23.9, 60.5, 179.2, -36.6, -154.8]
+2026-12-23 18:06:32  ON KONTROL UYARI: SOL 35 ustu yaw 90: bir eklem 180 derece donuyor (konfigurasyon degisimi)
+2026-12-23 18:06:32    ok  SOL 35 ustu yaw 90 x=  119.8 y= -260.3 z= 150.0 r=  287  eklemler=[-65.4, 23.9, 60.6, 179.2, -36.7, -334.7]
+2026-12-23 18:06:32    ok  SOL 35 alcak yaw 90 x=  119.8 y= -260.3 z=  40.0 r=  287  eklemler=[-65.5, 45.5, 60.6, 177.8, -15.0, -333.4]
+2026-12-23 18:06:32    ok  SOL 35 ustu yaw 90 x=  119.8 y= -260.3 z= 150.0 r=  287  eklemler=[-65.4, 23.9, 60.6, 179.2, -36.7, -334.7]
+2026-12-23 18:06:32  ON KONTROL UYARI: SOL 48 ustu yaw -90: bir eklem 180 derece donuyor (konfigurasyon degisimi)
+2026-12-23 18:06:32    ok  SOL 48 ustu yaw -90 x=  302.9 y= -148.0 z= 150.0 r=  337  eklemler=[-26.2, 36.6, 79.3, -0.7, 42.7, -295.8]
+2026-12-23 18:06:32    ok  SOL 48 alcak yaw -90 x=  302.9 y= -148.0 z=  40.0 r=  337  eklemler=[-26.3, 55.1, 79.3, -1.2, 24.2, -295.3]
+2026-12-23 18:06:32    ok  SOL 48 ustu yaw -90 x=  302.9 y= -148.0 z= 150.0 r=  337  eklemler=[-26.2, 36.6, 79.3, -0.7, 42.7, -295.8]
+2026-12-23 18:06:32  ON KONTROL UYARI: SOL 48 ustu yaw 90: bir eklem 180 derece donuyor (konfigurasyon degisimi)
+2026-12-23 18:06:32    ok  SOL 48 ustu yaw 90 x=  302.9 y= -148.0 z= 150.0 r=  337  eklemler=[-26.2, 36.7, 79.4, 179.3, -42.7, -295.7]
+2026-12-23 18:06:32    ok  SOL 48 alcak yaw 90 x=  302.9 y= -148.0 z=  40.0 r=  337  eklemler=[-26.3, 55.2, 79.4, 178.7, -24.3, -295.2]
+2026-12-23 18:06:32    ok  SOL 48 ustu yaw 90 x=  302.9 y= -148.0 z= 150.0 r=  337  eklemler=[-26.2, 36.7, 79.4, 179.3, -42.7, -295.7]
+2026-12-23 18:06:32  ON KONTROL UYARI: SOL 53 ustu yaw -90: bir eklem 154 derece donuyor (konfigurasyon degisimi)
+2026-12-23 18:06:32    ok  SOL 53 ustu yaw -90 x=  118.7 y= -149.9 z= 150.0 r=  191  eklemler=[-52.0, -0.6, 31.2, 179.6, -31.8, -141.6]
+2026-12-23 18:06:32    ok  SOL 53 alcak yaw -90 x=  118.7 y= -149.9 z=  40.0 r=  191  eklemler=[-52.2, 31.2, 31.0, 236.8, 0.5, -199.0]
+2026-12-23 18:06:32    ok  SOL 53 ustu yaw -90 x=  118.7 y= -149.9 z= 150.0 r=  191  eklemler=[-52.0, -0.6, 31.2, 179.6, -31.8, -141.6]
+2026-12-23 18:06:32  ON KONTROL UYARI: SOL 53 ustu yaw 90: bir eklem 180 derece donuyor (konfigurasyon degisimi)
+2026-12-23 18:06:32    ok  SOL 53 ustu yaw 90 x=  118.7 y= -149.9 z= 150.0 r=  191  eklemler=[-51.9, -0.6, 31.2, 179.5, -31.8, -321.4]
+2026-12-23 18:06:32  ON KONTROL UYARI: SOL 53 alcak yaw 90: bir eklem 116 derece donuyor (konfigurasyon degisimi)
+2026-12-23 18:06:32    ok  SOL 53 alcak yaw 90 x=  118.7 y= -149.9 z=  40.0 r=  191  eklemler=[-52.1, 31.3, 31.1, 63.0, -0.5, -205.1]
+2026-12-23 18:06:32    ok  SOL 53 ustu yaw 90 x=  118.7 y= -149.9 z= 150.0 r=  191  eklemler=[-51.9, -0.6, 31.2, -0.5, 31.8, -141.4]
+2026-12-23 18:06:32  On kontrol tamam. En buyuk tek eklem hareketi: 180 derece.
+2026-12-23 18:06:32  Kuru calistirma: tum kosu kol hareket etmeden planlaniyor...
+2026-12-23 18:06:37  BASARISIZ: SAG 28 ustu yaw -90 kod=1 state=2 error=0 check_result=23
+2026-12-23 18:06:37  KURU CALISTIRMA BASARISIZ: SAG 28 ustu yaw -90 (check=23)
+2026-12-23 18:06:37  [set_state], xArm is not ready to move
+2026-12-23 18:06:37  [motion_enable], xArm is not ready to move
+2026-12-23 18:06:37  [set_state], xArm is ready to move
+2026-12-23 18:06:37  Kontrolcu sifirlandi (kuru calistirma): state=2, tamam
+2026-12-23 18:13:10  [clean_error], xArm is ready to move
+2026-12-23 18:13:11  Takim yuku: 0.277 kg, agirlik merkezi [0.0, 0.0, 30.0] mm (degistirilmeyecek)
+2026-12-23 18:13:11  Carpisma ayarlari: kendine-carpma=1, takim tipi=1, model=[0.0, 0.0, 0.0, 0.0, 0.0, 0.0], hassasiyet=3
+2026-12-23 18:13:11  Kontrolcu: state=2, mode=0, error=0, warn=0
+2026-12-23 18:13:11  On kontrol: 65 durak
+2026-12-23 18:13:11  ON KONTROL UYARI: kalk: bir eklem 90 derece donuyor (konfigurasyon degisimi)
+2026-12-23 18:13:11    ok  kalk               x=  199.6 y=    2.3 z= 150.0 r=  200  eklemler=[0.1, 1.8, 33.6, -0.2, 31.8, 90.3]
+2026-12-23 18:13:11  ON KONTROL UYARI: SAG 18 ara donus: bir eklem 178 derece donuyor (konfigurasyon degisimi)
+2026-12-23 18:13:11    ok  SAG 18 ara donus   x=    8.1 y= -335.0 z= 150.0 r=  335  eklemler=[-88.6, 35.7, 78.0, -0.9, 42.2, -87.9]
+2026-12-23 18:13:11    ok  SAG 18 ustu yaw -90 x=    8.1 y= -335.0 z= 150.0 r=  335  eklemler=[-88.7, 35.9, 78.3, -0.9, 42.3, 1.9]
+2026-12-23 18:13:11    ok  SAG 18 alcak yaw -90 x=    8.1 y= -335.0 z=  20.0 r=  335  eklemler=[-88.8, 58.5, 79.4, -1.9, 20.8, 2.9]
+2026-12-23 18:13:11    ok  SAG 18 ustu yaw -90 x=    8.1 y= -335.0 z= 150.0 r=  335  eklemler=[-88.7, 35.9, 78.3, -0.9, 42.3, 1.9]
+2026-12-23 18:13:11    ok  SAG 18 ara donus   x=    8.1 y= -335.0 z= 150.0 r=  335  eklemler=[-88.6, 35.7, 78.0, -0.9, 42.2, -87.9]
+2026-12-23 18:13:11    ok  SAG 18 ustu yaw 90 x=    8.1 y= -335.0 z= 150.0 r=  335  eklemler=[-88.6, 35.7, 77.9, -0.9, 42.1, -177.9]
+2026-12-23 18:13:11    ok  SAG 18 alcak yaw 90 x=    8.1 y= -335.0 z=  20.0 r=  335  eklemler=[-88.7, 58.5, 79.4, -2.0, 20.8, -177.0]
+2026-12-23 18:13:11    ok  SAG 18 ustu yaw 90 x=    8.1 y= -335.0 z= 150.0 r=  335  eklemler=[-88.7, 35.9, 78.3, -0.9, 42.3, -178.0]
+2026-12-23 18:13:11    ok  SAG 29 ara donus   x= -176.7 y= -300.4 z= 150.0 r=  348  eklemler=[-120.5, 39.2, 83.6, -0.9, 44.2, -119.9]
+2026-12-23 18:13:11    ok  SAG 29 ustu yaw -90 x= -176.7 y= -300.4 z= 150.0 r=  348  eklemler=[-120.6, 39.2, 83.6, -0.9, 44.2, -29.9]
+2026-12-23 18:13:11    ok  SAG 29 alcak yaw -90 x= -176.7 y= -300.4 z=  20.0 r=  348  eklemler=[-120.6, 61.0, 84.8, -1.8, 23.6, -29.1]
+2026-12-23 18:13:11    ok  SAG 29 ustu yaw -90 x= -176.7 y= -300.4 z= 150.0 r=  348  eklemler=[-120.6, 39.2, 83.6, -0.9, 44.2, -29.9]
+2026-12-23 18:13:11    ok  SAG 29 ara donus   x= -176.7 y= -300.4 z= 150.0 r=  348  eklemler=[-120.4, 39.0, 83.3, -0.9, 44.0, -119.8]
+2026-12-23 18:13:11  ON KONTROL UYARI: SAG 29 ustu yaw 90: bir eklem 90 derece donuyor (konfigurasyon degisimi)
+2026-12-23 18:13:11    ok  SAG 29 ustu yaw 90 x= -176.7 y= -300.4 z= 150.0 r=  348  eklemler=[-120.5, 39.1, 83.5, -1.0, 44.2, -209.9]
+2026-12-23 18:13:11    ok  SAG 29 alcak yaw 90 x= -176.7 y= -300.4 z=  20.0 r=  348  eklemler=[-120.5, 61.0, 84.7, -1.8, 23.5, -209.0]
+2026-12-23 18:13:11    ok  SAG 29 ustu yaw 90 x= -176.7 y= -300.4 z= 150.0 r=  348  eklemler=[-120.5, 39.1, 83.5, -1.0, 44.2, -209.9]
+2026-12-23 18:13:11  ON KONTROL UYARI: SAG 32 ara donus: bir eklem 106 derece donuyor (konfigurasyon degisimi)
+2026-12-23 18:13:11    ok  SAG 32 ara donus   x=  -66.5 y= -262.3 z= 150.0 r=  271  eklemler=[-104.4, 19.8, 55.1, -0.9, 35.2, -103.6]
+2026-12-23 18:13:11    ok  SAG 32 ustu yaw -90 x=  -66.5 y= -262.3 z= 150.0 r=  271  eklemler=[-104.4, 19.7, 55.1, -0.8, 35.2, -13.7]
+2026-12-23 18:13:11    ok  SAG 32 alcak yaw -90 x=  -66.5 y= -262.3 z=  20.0 r=  271  eklemler=[-104.4, 47.5, 56.3, -4.0, 8.7, -10.6]
+2026-12-23 18:13:11    ok  SAG 32 ustu yaw -90 x=  -66.5 y= -262.3 z= 150.0 r=  271  eklemler=[-104.4, 19.7, 55.1, -0.8, 35.2, -13.7]
+2026-12-23 18:13:11    ok  SAG 32 ara donus   x=  -66.5 y= -262.3 z= 150.0 r=  271  eklemler=[-104.2, 19.6, 54.8, -0.9, 35.1, -103.5]
+2026-12-23 18:13:11  ON KONTROL UYARI: SAG 32 ustu yaw 90: bir eklem 90 derece donuyor (konfigurasyon degisimi)
+2026-12-23 18:13:11    ok  SAG 32 ustu yaw 90 x=  -66.5 y= -262.3 z= 150.0 r=  271  eklemler=[-104.3, 19.7, 55.1, -0.9, 35.2, -193.6]
+2026-12-23 18:13:11    ok  SAG 32 alcak yaw 90 x=  -66.5 y= -262.3 z=  20.0 r=  271  eklemler=[-104.4, 47.5, 56.3, -4.2, 8.6, -190.3]
+2026-12-23 18:13:11    ok  SAG 32 ustu yaw 90 x=  -66.5 y= -262.3 z= 150.0 r=  271  eklemler=[-104.3, 19.7, 55.1, -0.9, 35.2, -193.6]
+2026-12-23 18:13:11    ok  SAG 41 ara donus   x= -177.5 y= -226.8 z= 150.0 r=  288  eklemler=[-128.2, 23.9, 60.8, -0.9, 36.7, -127.5]
+2026-12-23 18:13:11    ok  SAG 41 ustu yaw -90 x= -177.5 y= -226.8 z= 150.0 r=  288  eklemler=[-128.2, 23.9, 60.8, -0.9, 36.7, -37.5]
+2026-12-23 18:13:11    ok  SAG 41 alcak yaw -90 x= -177.5 y= -226.8 z=  20.0 r=  288  eklemler=[-128.3, 50.1, 62.0, -3.0, 11.8, -35.4]
+2026-12-23 18:13:11    ok  SAG 41 ustu yaw -90 x= -177.5 y= -226.8 z= 150.0 r=  288  eklemler=[-128.2, 23.9, 60.8, -0.9, 36.7, -37.5]
+2026-12-23 18:13:11    ok  SAG 41 ara donus   x= -177.5 y= -226.8 z= 150.0 r=  288  eklemler=[-128.2, 23.9, 60.8, -0.9, 36.7, -127.5]
+2026-12-23 18:13:11    ok  SAG 41 ustu yaw 90 x= -177.5 y= -226.8 z= 150.0 r=  288  eklemler=[-128.2, 23.8, 60.7, -0.9, 36.7, -217.4]
+2026-12-23 18:13:11    ok  SAG 41 alcak yaw 90 x= -177.5 y= -226.8 z=  20.0 r=  288  eklemler=[-128.2, 50.0, 61.9, -3.2, 11.7, -215.2]
+2026-12-23 18:13:11    ok  SAG 41 ustu yaw 90 x= -177.5 y= -226.8 z= 150.0 r=  288  eklemler=[-128.2, 23.8, 60.7, -0.9, 36.7, -217.4]
+2026-12-23 18:13:11  ON KONTROL UYARI: SOL 23 ara donus: bir eklem 148 derece donuyor (konfigurasyon degisimi)
+2026-12-23 18:13:11    ok  SOL 23 ara donus   x=  120.6 y= -333.8 z= 150.0 r=  355  eklemler=[-70.2, 41.3, 86.7, -0.9, 45.4, -69.6]
+2026-12-23 18:13:11    ok  SOL 23 ustu yaw -90 x=  120.6 y= -333.8 z= 150.0 r=  355  eklemler=[-70.2, 41.2, 86.6, -0.8, 45.3, 20.3]
+2026-12-23 18:13:11    ok  SOL 23 alcak yaw -90 x=  120.6 y= -333.8 z=  20.0 r=  355  eklemler=[-70.3, 62.9, 88.2, -1.6, 25.3, 20.9]
+2026-12-23 18:13:11    ok  SOL 23 ustu yaw -90 x=  120.6 y= -333.8 z= 150.0 r=  355  eklemler=[-70.2, 41.2, 86.6, -0.8, 45.3, 20.3]
+2026-12-23 18:13:11    ok  SOL 23 ara donus   x=  120.6 y= -333.8 z= 150.0 r=  355  eklemler=[-70.2, 41.3, 86.7, -0.9, 45.4, -69.6]
+2026-12-23 18:13:11    ok  SOL 23 ustu yaw 90 x=  120.6 y= -333.8 z= 150.0 r=  355  eklemler=[-70.2, 41.3, 86.7, -0.9, 45.3, -159.6]
+2026-12-23 18:13:11    ok  SOL 23 alcak yaw 90 x=  120.6 y= -333.8 z=  20.0 r=  355  eklemler=[-70.3, 62.9, 88.3, -1.6, 25.3, -159.0]
+2026-12-23 18:13:11    ok  SOL 23 ustu yaw 90 x=  120.6 y= -333.8 z= 150.0 r=  355  eklemler=[-70.2, 41.3, 86.7, -0.9, 45.3, -159.6]
+2026-12-23 18:13:11  ON KONTROL UYARI: SOL 32 ara donus: bir eklem 112 derece donuyor (konfigurasyon degisimi)
+2026-12-23 18:13:11    ok  SOL 32 ara donus   x=  230.4 y= -259.1 z= 150.0 r=  347  eklemler=[-48.5, 39.2, 83.3, -0.8, 44.1, -48.0]
+2026-12-23 18:13:11    ok  SOL 32 ustu yaw -90 x=  230.4 y= -259.1 z= 150.0 r=  347  eklemler=[-48.5, 39.1, 83.2, -0.8, 44.1, 42.0]
+2026-12-23 18:13:11    ok  SOL 32 alcak yaw -90 x=  230.4 y= -259.1 z=  20.0 r=  347  eklemler=[-48.6, 61.2, 84.7, -1.5, 23.6, 42.6]
+2026-12-23 18:13:11    ok  SOL 32 ustu yaw -90 x=  230.4 y= -259.1 z= 150.0 r=  347  eklemler=[-48.5, 39.1, 83.2, -0.8, 44.1, 42.0]
+2026-12-23 18:13:11    ok  SOL 32 ara donus   x=  230.4 y= -259.1 z= 150.0 r=  347  eklemler=[-48.5, 39.2, 83.3, -0.8, 44.1, -48.0]
+2026-12-23 18:13:11    ok  SOL 32 ustu yaw 90 x=  230.4 y= -259.1 z= 150.0 r=  347  eklemler=[-48.5, 39.2, 83.3, -0.8, 44.1, -137.9]
+2026-12-23 18:13:11    ok  SOL 32 alcak yaw 90 x=  230.4 y= -259.1 z=  20.0 r=  347  eklemler=[-48.5, 61.2, 84.8, -1.6, 23.6, -137.3]
+2026-12-23 18:13:11    ok  SOL 32 ustu yaw 90 x=  230.4 y= -259.1 z= 150.0 r=  347  eklemler=[-48.5, 39.2, 83.3, -0.8, 44.1, -137.9]
+2026-12-23 18:13:11    ok  SOL 40 ara donus   x=  156.3 y= -223.1 z= 150.0 r=  272  eklemler=[-55.2, 20.5, 55.9, -0.7, 35.4, -54.6]
+2026-12-23 18:13:11    ok  SOL 40 ustu yaw -90 x=  156.3 y= -223.1 z= 150.0 r=  272  eklemler=[-55.2, 20.4, 55.8, -0.7, 35.4, 35.4]
+2026-12-23 18:13:11    ok  SOL 40 alcak yaw -90 x=  156.3 y= -223.1 z=  20.0 r=  272  eklemler=[-55.3, 48.1, 57.4, -3.2, 9.2, 37.7]
+2026-12-23 18:13:11    ok  SOL 40 ustu yaw -90 x=  156.3 y= -223.1 z= 150.0 r=  272  eklemler=[-55.2, 20.4, 55.8, -0.7, 35.4, 35.4]
+2026-12-23 18:13:11    ok  SOL 40 ara donus   x=  156.3 y= -223.1 z= 150.0 r=  272  eklemler=[-55.2, 20.5, 55.9, -0.7, 35.4, -54.6]
+2026-12-23 18:13:12    ok  SOL 40 ustu yaw 90 x=  156.3 y= -223.1 z= 150.0 r=  272  eklemler=[-55.2, 20.5, 55.9, -0.8, 35.4, -144.5]
+2026-12-23 18:13:12    ok  SOL 40 alcak yaw 90 x=  156.3 y= -223.1 z=  20.0 r=  272  eklemler=[-55.3, 48.2, 57.5, -3.4, 9.3, -142.0]
+2026-12-23 18:13:12    ok  SOL 40 ustu yaw 90 x=  156.3 y= -223.1 z= 150.0 r=  272  eklemler=[-55.2, 20.5, 55.9, -0.8, 35.4, -144.5]
+2026-12-23 18:13:12  ON KONTROL UYARI: SOL 48 ara donus: bir eklem 119 derece donuyor (konfigurasyon degisimi)
+2026-12-23 18:13:12    ok  SOL 48 ara donus   x=  302.9 y= -148.0 z= 150.0 r=  337  eklemler=[-26.3, 36.7, 79.4, -0.6, 42.7, -25.8]
+2026-12-23 18:13:12  ON KONTROL UYARI: SOL 48 ustu yaw -90: bir eklem 90 derece donuyor (konfigurasyon degisimi)
+2026-12-23 18:13:12    ok  SOL 48 ustu yaw -90 x=  302.9 y= -148.0 z= 150.0 r=  337  eklemler=[-26.2, 36.6, 79.3, -0.7, 42.7, 64.2]
+2026-12-23 18:13:12    ok  SOL 48 alcak yaw -90 x=  302.9 y= -148.0 z=  20.0 r=  337  eklemler=[-26.3, 59.3, 80.8, -1.4, 21.6, 64.9]
+2026-12-23 18:13:12    ok  SOL 48 ustu yaw -90 x=  302.9 y= -148.0 z= 150.0 r=  337  eklemler=[-26.2, 36.6, 79.3, -0.7, 42.7, 64.2]
+2026-12-23 18:13:12  ON KONTROL UYARI: SOL 48 ara donus: bir eklem 90 derece donuyor (konfigurasyon degisimi)
+2026-12-23 18:13:12    ok  SOL 48 ara donus   x=  302.9 y= -148.0 z= 150.0 r=  337  eklemler=[-26.3, 36.7, 79.4, -0.6, 42.7, -25.8]
+2026-12-23 18:13:12    ok  SOL 48 ustu yaw 90 x=  302.9 y= -148.0 z= 150.0 r=  337  eklemler=[-26.2, 36.7, 79.4, -0.7, 42.7, -115.7]
+2026-12-23 18:13:12    ok  SOL 48 alcak yaw 90 x=  302.9 y= -148.0 z=  20.0 r=  337  eklemler=[-26.3, 59.3, 81.0, -1.4, 21.7, -115.1]
+2026-12-23 18:13:12    ok  SOL 48 ustu yaw 90 x=  302.9 y= -148.0 z= 150.0 r=  337  eklemler=[-26.2, 36.7, 79.4, -0.7, 42.7, -115.7]
+2026-12-23 18:13:12  On kontrol tamam. En buyuk tek eklem hareketi: 178 derece.
+2026-12-23 18:13:12  Kuru calistirma: tum kosu kol hareket etmeden planlaniyor...
+2026-12-23 18:13:45  [set_state], xArm is not ready to move
+2026-12-23 18:13:46  [motion_enable], xArm is not ready to move
+2026-12-23 18:13:46  [set_state], xArm is ready to move
+2026-12-23 18:13:46  Kontrolcu sifirlandi (kuru calistirma): state=2, tamam
+2026-12-23 18:13:46  Kuru calistirma tamam: kontrolcu butun hareketleri kabul ediyor.
+2026-12-23 19:06:02  Takim yuku: 0.277 kg, agirlik merkezi [0.0, 0.0, 30.0] mm (degistirilmeyecek)
+2026-12-23 19:06:02  Carpisma ayarlari: kendine-carpma=1, takim tipi=1, model=[0.0, 0.0, 0.0, 0.0, 0.0, 0.0], hassasiyet=3
+2026-12-23 19:06:02  Kontrolcu: state=2, mode=0, error=0, warn=0
+2026-12-23 19:06:02  On kontrol: 3 durak
+2026-12-23 19:06:02    ok  kalk               x=  199.6 y=    2.3 z= 230.0 r=  200  eklemler=[0.1, -9.7, 43.9, -0.1, 53.6, -269.8]
+2026-12-23 19:06:02  ON KONTROL UYARI: yaw -90: J6=-360 sinirina yakin
+2026-12-23 19:06:02  ON KONTROL UYARI: yaw -90: bir eklem 90 derece donuyor (konfigurasyon degisimi)
+2026-12-23 19:06:02    ok  yaw -90            x=    0.0 y= -260.0 z= 230.0 r=  260  eklemler=[-90.1, 7.4, 60.9, -0.5, 53.3, -359.7]
+2026-12-23 19:06:02  ON KONTROL UYARI: yaw 45: bir eklem 180 derece donuyor (konfigurasyon degisimi)
+2026-12-23 19:06:02    ok  yaw 45             x=    0.0 y= -260.0 z= 230.0 r=  260  eklemler=[-90.1, 7.5, 60.9, 179.4, -53.3, -314.7]
+2026-12-23 19:06:02  On kontrol tamam. En buyuk tek eklem hareketi: 180 derece.
+2026-12-23 19:06:02  [set_state], xArm is not ready to move
+2026-12-23 19:06:03  [motion_enable], xArm is not ready to move
+2026-12-23 19:06:03  [set_state], xArm is ready to move
+2026-12-23 19:06:03  Kontrolcu sifirlandi (kuru calistirma): state=2, tamam
+2026-12-23 19:06:03  !!! KURU CALISTIRMA YAPILAMADI: kontrolcu 3 derecelik zararsiz bir hareketi bile reddediyor (check=24). Kosu durduruldu, kol hareket etmedi. Yollar denetlenmeden devam etmek icin --kuru-atla "SEBEP" verin.
+2026-12-23 19:08:08  [motion_enable], xArm is not ready to move
+2026-12-23 19:08:08  [set_state], xArm is ready to move
+2026-12-23 19:08:09  Takim yuku: 0.277 kg, agirlik merkezi [0.0, 0.0, 30.0] mm (degistirilmeyecek)
+2026-12-23 19:08:09  Carpisma ayarlari: kendine-carpma=1, takim tipi=1, model=[0.0, 0.0, 0.0, 0.0, 0.0, 0.0], hassasiyet=3
+2026-12-23 19:08:09  Kontrolcu: state=2, mode=0, error=0, warn=0
+2026-12-23 19:08:09  On kontrol: 3 durak
+2026-12-23 19:08:09  ON KONTROL UYARI: kalk: bir eklem 90 derece donuyor (konfigurasyon degisimi)
+2026-12-23 19:08:09    ok  kalk               x=  199.6 y=    2.3 z= 230.0 r=  200  eklemler=[0.1, -9.7, 43.9, -0.1, 53.6, 90.2]
+2026-12-23 19:08:09  ON KONTROL UYARI: yaw -90: bir eklem 90 derece donuyor (konfigurasyon degisimi)
+2026-12-23 19:08:09    ok  yaw -90            x=    0.0 y= -260.0 z= 230.0 r=  260  eklemler=[-90.1, 7.4, 60.9, -0.5, 53.3, 0.3]
+2026-12-23 19:08:09  ON KONTROL UYARI: yaw 45: bir eklem 135 derece donuyor (konfigurasyon degisimi)
+2026-12-23 19:08:09    ok  yaw 45             x=    0.0 y= -260.0 z= 230.0 r=  260  eklemler=[-89.9, 7.3, 60.6, -0.6, 53.2, -134.5]
+2026-12-23 19:08:09  On kontrol tamam. En buyuk tek eklem hareketi: 135 derece.
+2026-12-23 19:08:09  Kuru calistirma: tum kosu kol hareket etmeden planlaniyor...
+2026-12-23 19:08:10  [set_state], xArm is not ready to move
+2026-12-23 19:08:11  [motion_enable], xArm is not ready to move
+2026-12-23 19:08:11  [set_state], xArm is ready to move
+2026-12-23 19:08:11  Kontrolcu sifirlandi (kuru calistirma): state=2, tamam
+2026-12-23 19:08:11  Kuru calistirma tamam: kontrolcu butun hareketleri kabul ediyor.
+2026-12-23 19:08:11  Tutucu: ac (kod 0)
+2026-12-23 19:08:57  foto ust: C:\Users\as050640\OneDrive - ozyegin.edu.tr\ZartZurt\Desktop\otosentez_2026-12-23\robot\adim_kayit\190847_yaw-90_ust.png
+2026-12-23 19:08:57  foto yan: C:\Users\as050640\OneDrive - ozyegin.edu.tr\ZartZurt\Desktop\otosentez_2026-12-23\robot\adim_kayit\190847_yaw-90_yan.png
+2026-12-23 19:09:33  foto ust: C:\Users\as050640\OneDrive - ozyegin.edu.tr\ZartZurt\Desktop\otosentez_2026-12-23\robot\adim_kayit\190922_yaw45_ust.png
+2026-12-23 19:09:33  foto yan: C:\Users\as050640\OneDrive - ozyegin.edu.tr\ZartZurt\Desktop\otosentez_2026-12-23\robot\adim_kayit\190922_yaw45_yan.png
+2026-12-23 19:32:39  [motion_enable], xArm is not ready to move
+2026-12-23 19:32:39  [set_state], xArm is ready to move
+2026-12-23 19:32:40  Takim yuku: 0.277 kg, agirlik merkezi [0.0, 0.0, 30.0] mm (degistirilmeyecek)
+2026-12-23 19:32:40  Carpisma ayarlari: kendine-carpma=1, takim tipi=1, model=[0.0, 0.0, 0.0, 0.0, 0.0, 0.0], hassasiyet=3
+2026-12-23 19:32:40  Kontrolcu: state=2, mode=0, error=0, warn=0
+2026-12-23 19:32:40  Uc: x=199.6 y=2.3 z=115.7  rpy=(-179.9, -0.0, 0.0)
+2026-12-23 19:32:40  On kontrol: 1 durak
+2026-12-23 19:32:40  ON KONTROL UYARI: hedef: bir eklem 90 derece donuyor (konfigurasyon degisimi)
+2026-12-23 19:32:40    ok  hedef              x=    0.0 y= -130.0 z= 300.0 r=  130  eklemler=[-90.3, -33.2, 44.3, -0.2, 77.4, -0.2]
+2026-12-23 19:32:40  On kontrol tamam. En buyuk tek eklem hareketi: 90 derece.
+2026-12-23 19:32:40  Kuru calistirma: tum kosu kol hareket etmeden planlaniyor...
+2026-12-23 19:32:41  [set_state], xArm is not ready to move
+2026-12-23 19:32:41  [motion_enable], xArm is not ready to move
+2026-12-23 19:32:41  [set_state], xArm is ready to move
+2026-12-23 19:32:41  Kontrolcu sifirlandi (kuru calistirma): state=2, tamam
+2026-12-23 19:32:41  Kuru calistirma tamam: kontrolcu butun hareketleri kabul ediyor.
+2026-12-23 19:32:52  Yeni uc: x=0.0 y=-130.0 z=300.0
+2026-12-23 19:33:02  foto ust: C:\Users\as050640\OneDrive - ozyegin.edu.tr\ZartZurt\Desktop\otosentez_2026-12-23\robot\adim_kayit\193252_adim_ust.png
+2026-12-23 19:33:02  foto yan: C:\Users\as050640\OneDrive - ozyegin.edu.tr\ZartZurt\Desktop\otosentez_2026-12-23\robot\adim_kayit\193252_adim_yan.png
+2026-12-23 19:33:51  [clean_error], xArm is ready to move
+2026-12-23 19:33:52  Takim yuku: 0.277 kg, agirlik merkezi [0.0, 0.0, 30.0] mm (degistirilmeyecek)
+2026-12-23 19:33:52  Carpisma ayarlari: kendine-carpma=1, takim tipi=1, model=[0.0, 0.0, 0.0, 0.0, 0.0, 0.0], hassasiyet=3
+2026-12-23 19:33:52  Kontrolcu: state=2, mode=0, error=0, warn=0
+2026-12-23 19:34:02  On kontrol: 9 durak
+2026-12-23 19:34:02  ON KONTROL UYARI: kabin ustu: bir eklem 108 derece donuyor (konfigurasyon degisimi)
+2026-12-23 19:34:02    ok  kabin ustu         x=  176.1 y= -320.3 z= 232.4 r=  366  eklemler=[-61.2, 38.2, 102.0, -0.7, 63.7, 108.0]
+2026-12-23 19:34:02    ok  yaklasma           x=  176.1 y= -320.3 z= 212.4 r=  366  eklemler=[-61.2, 39.0, 98.4, -0.7, 59.4, 108.0]
+2026-12-23 19:34:02    ok  kavrama            x=  176.1 y= -320.3 z= 172.9 r=  366  eklemler=[-61.3, 41.9, 93.4, -0.8, 51.4, 108.1]
+2026-12-23 19:34:02    ok  dogrulama kaldirmasi x=  176.1 y= -320.3 z= 192.9 r=  366  eklemler=[-61.2, 40.2, 95.7, -0.7, 55.4, 108.1]
+2026-12-23 19:34:02    ok  tasima yuksekligi  x=  176.1 y= -320.3 z= 232.4 r=  366  eklemler=[-61.2, 38.2, 102.0, -0.7, 63.7, 108.0]
+2026-12-23 19:34:02  ON KONTROL UYARI: hedefin ustu: bir eklem 91 derece donuyor (konfigurasyon degisimi)
+2026-12-23 19:34:02    ok  hedefin ustu       x= -213.0 y= -115.0 z= 232.4 r=  242  eklemler=[-151.9, 1.8, 55.6, -0.4, 53.5, 17.3]
+2026-12-23 19:34:02    ok  hedefe birak       x= -213.0 y= -115.0 z= 175.9 r=  242  eklemler=[-151.9, 8.1, 48.1, -0.6, 39.6, 17.4]
+2026-12-23 19:34:02    ok  hedeften cekil     x= -213.0 y= -115.0 z= 232.4 r=  242  eklemler=[-151.9, 1.8, 55.6, -0.4, 53.5, 17.3]
+2026-12-23 19:34:02    ok  kameralarin onunden cekil x=    0.0 y= -130.0 z= 300.0 r=  130  eklemler=[-90.3, -33.2, 44.3, -0.2, 77.4, -0.2]
+2026-12-23 19:34:02  On kontrol tamam. En buyuk tek eklem hareketi: 108 derece.
+2026-12-23 19:34:02  [set_state], xArm is not ready to move
+2026-12-23 19:34:02  [motion_enable], xArm is not ready to move
+2026-12-23 19:34:02  [set_state], xArm is ready to move
+2026-12-23 19:34:03  Kontrolcu sifirlandi (kuru calistirma): state=0, tamam
+2026-12-23 19:34:03  !!! KURU CALISTIRMA YAPILAMADI: kontrolcu 3 derecelik zararsiz bir hareketi bile reddediyor (check=24). Kosu durduruldu, kol hareket etmedi. Yollar denetlenmeden devam etmek icin --kuru-atla "SEBEP" verin.
+2026-12-23 19:37:42  [clean_error], xArm is ready to move
+2026-12-23 19:37:43  Takim yuku: 0.277 kg, agirlik merkezi [0.0, 0.0, 30.0] mm (degistirilmeyecek)
+2026-12-23 19:37:43  Carpisma ayarlari: kendine-carpma=1, takim tipi=1, model=[0.0, 0.0, 0.0, 0.0, 0.0, 0.0], hassasiyet=3
+2026-12-23 19:37:43  Kontrolcu: state=2, mode=0, error=0, warn=0
+2026-12-23 19:37:53  On kontrol: 9 durak
+2026-12-23 19:37:53  ON KONTROL UYARI: kabin ustu: bir eklem 108 derece donuyor (konfigurasyon degisimi)
+2026-12-23 19:37:53    ok  kabin ustu         x=  176.1 y= -320.4 z= 231.9 r=  366  eklemler=[-61.2, 38.2, 101.9, -0.7, 63.6, 108.0]
+2026-12-23 19:37:53    ok  yaklasma           x=  176.1 y= -320.4 z= 211.9 r=  366  eklemler=[-61.2, 39.1, 98.4, -0.7, 59.3, 108.0]
+2026-12-23 19:37:53    ok  kavrama            x=  176.1 y= -320.4 z= 172.4 r=  366  eklemler=[-61.3, 42.0, 93.3, -0.8, 51.3, 108.1]
+2026-12-23 19:37:53    ok  dogrulama kaldirmasi x=  176.1 y= -320.4 z= 192.4 r=  366  eklemler=[-61.2, 40.3, 95.6, -0.7, 55.3, 108.1]
+2026-12-23 19:37:53    ok  tasima yuksekligi  x=  176.1 y= -320.4 z= 231.9 r=  366  eklemler=[-61.2, 38.2, 101.9, -0.7, 63.6, 108.0]
+2026-12-23 19:37:53  ON KONTROL UYARI: hedefin ustu: bir eklem 91 derece donuyor (konfigurasyon degisimi)
+2026-12-23 19:37:53    ok  hedefin ustu       x= -213.0 y= -115.0 z= 231.9 r=  242  eklemler=[-151.9, 1.8, 55.6, -0.4, 53.4, 17.3]
+2026-12-23 19:37:53    ok  hedefe birak       x= -213.0 y= -115.0 z= 175.4 r=  242  eklemler=[-151.9, 8.2, 48.0, -0.6, 39.5, 17.4]
+2026-12-23 19:37:53    ok  hedeften cekil     x= -213.0 y= -115.0 z= 231.9 r=  242  eklemler=[-151.9, 1.8, 55.6, -0.4, 53.4, 17.3]
+2026-12-23 19:37:53    ok  kameralarin onunden cekil x=    0.0 y= -130.0 z= 300.0 r=  130  eklemler=[-90.3, -33.2, 44.3, -0.2, 77.4, -0.2]
+2026-12-23 19:37:53  On kontrol tamam. En buyuk tek eklem hareketi: 108 derece.
+2026-12-23 19:37:53  Kuru calistirma: tum kosu kol hareket etmeden planlaniyor...
+2026-12-23 19:37:54  [set_state], xArm is not ready to move
+2026-12-23 19:37:55  [motion_enable], xArm is not ready to move
+2026-12-23 19:37:55  [set_state], xArm is ready to move
+2026-12-23 19:37:55  Kontrolcu sifirlandi (kuru calistirma): state=2, tamam
+2026-12-23 19:37:55  Kuru calistirma tamam: kontrolcu butun hareketleri kabul ediyor.
+2026-12-23 19:37:55  Tutucu: ac (kod 0)
+2026-12-23 19:38:20  Tutucu: kapat (kod 0)
+2026-12-23 19:38:41  Tutucu: ac (kod 0)

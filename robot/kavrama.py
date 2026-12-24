@@ -19,7 +19,21 @@ import numpy as np
 
 import guvenlik as gv
 
-YAW_ISARETI = +1                 # donanımda doğrulanacak, yukarıya bakın
+YAW_ISARETI_JSON = __import__("pathlib").Path(__file__).resolve().parents[1] / "kalibrasyon" / "yaw_isareti.json"
+
+
+def yaw_dogrulamasi():
+    """robot/yaw_denetle.py'nin yazdığı kayıt ya da None (henüz robotta doğrulanmadı)."""
+    import json
+    try:
+        k = json.loads(YAW_ISARETI_JSON.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    return k if k.get("dogrulandi") and k.get("isaret") in (1, -1) else None
+
+
+_d = yaw_dogrulamasi()
+YAW_ISARETI = _d["isaret"] if _d else +1   # doğrulanmadıysa +1 varsayılır; deneme döngüsü kavramaz
 KAVRAMA_DERINLIGI = 9.5          # parmak ucu kapak üstünün bu kadar altında (README §4)
 YAKLASMA_PAYI = 30.0             # kapalı döngü ölçümü kapak üstünün 30 mm üstünde
 KALDIRMA = 20.0                  # doğrulama için kaldırma
@@ -93,7 +107,7 @@ def _jakobiyen(kamera, P, yonler, h=0.5):
     return np.column_stack(J)
 
 
-def yaklasma_duzeltmesi(yan_kamera, kapak_ust_xyz, yaw_deg, du_px, dv_px):
+def yaklasma_duzeltmesi(yan_kamera, kapak_ust_xyz, yaw_deg, du_px, dv_px, dusey=True):
     """Yan kameradaki farktan robot düzeltmesi (dx, dy, dz) mm.
 
     du_px: parmak iç kenarlarının ortası − kapağın ortası (sütun, piksel)
@@ -102,11 +116,15 @@ def yaklasma_duzeltmesi(yan_kamera, kapak_ust_xyz, yaw_deg, du_px, dv_px):
     Hareket yalnızca kapanma yönünde ve düşeyde aranır; bakış yönündeki hata bu
     kameradan ölçülemez (kalibrasyona bırakılır). Adım MAX_DUZELTME_ADIMI ile sınırlı.
     Dönen sözlükte 'yeterli' True ise düzeltme gerekmez.
+    dusey=False: yalnız kapanma yönü düzeltilir (sütun farkından); düşey ölçüm güvenilmezse.
     """
     c = np.r_[kapanma_yonu(yaw_deg), 0.0]
     z = np.array([0.0, 0.0, 1.0])
     J = _jakobiyen(yan_kamera, kapak_ust_xyz, [c, z])          # 2x2
-    a, b = np.linalg.solve(J, -np.array([du_px, dv_px], float))
+    if dusey:
+        a, b = np.linalg.solve(J, -np.array([du_px, dv_px], float))
+    else:
+        a, b = -float(du_px) / J[0, 0], 0.0
     yeterli = abs(a) < YETERLI_HATA and abs(b) < YETERLI_HATA
     olcek = 1.0
     buyuk = max(abs(a), abs(b))
@@ -120,15 +138,16 @@ def yaklasma_duzeltmesi(yan_kamera, kapak_ust_xyz, yaw_deg, du_px, dv_px):
 class KapaliDongu:
     """Ölç → düzelt döngüsünün sayacı ve frenleri (robotsuz, yalnız hesap)."""
 
-    def __init__(self, yan_kamera, kapak_ust_xyz, yaw_deg, max_tur=4):
+    def __init__(self, yan_kamera, kapak_ust_xyz, yaw_deg, max_tur=4, dusey=True):
         self.kamera, self.kapak, self.yaw, self.max_tur = yan_kamera, np.asarray(kapak_ust_xyz, float), yaw_deg, max_tur
+        self.dusey = dusey
         self.toplam = np.zeros(3)
         self.tur = 0
 
     def adim(self, du_px, dv_px):
         """Bir ölçümü işler. Dönüş: ('tamam'|'duzelt'|'dur', düzeltme, açıklama)."""
         self.tur += 1
-        r = yaklasma_duzeltmesi(self.kamera, self.kapak, self.yaw, du_px, dv_px)
+        r = yaklasma_duzeltmesi(self.kamera, self.kapak, self.yaw, du_px, dv_px, self.dusey)
         if r["yeterli"]:
             return "tamam", np.zeros(3), "hata {:.2f} / {:.2f} mm, yeterli".format(r["kapanma_mm"], r["dusey_mm"])
         if self.tur > self.max_tur:

@@ -59,14 +59,24 @@ class Kamera:
         self.fx, self.fy, self.cx, self.cy = float(fx), float(fy), float(cx), float(cy)
         self.T = np.asarray(T_robot_kamera, float)
         self.T_ters = ters_donusum(self.T)
-        b = list(bozulma or [])
+        b = [] if bozulma is None else list(bozulma)
         self.bozulma = np.array((b + [0.0] * 5)[:5], float)
         self.genislik, self.yukseklik, self.ad = int(genislik), int(yukseklik), ad
 
     # --- kurucular -------------------------------------------------------
     @classmethod
-    def bakan(cls, merkez, hedef, f=1730.0, genislik=1920, yukseklik=1080, asagi_egim_deg=None, ad=""):
+    def bakan(cls, merkez, hedef, f=1450.0, genislik=1920, yukseklik=1080, asagi_egim_deg=None,
+              yuvarlanma_deg=0.0, ad=""):
+        """Merkezden hedefe bakan ideal kamera (bozulmasız, ana nokta ortada).
+
+        f varsayılanı A4tech yan kameranın 23 Aralık tahmini (≈ 1450 px, 1400–1500 arası).
+        Gerçek yan kamera için yan_kamera.yan_kamera() kullanın; bu kurucu analiz ve testler içindir.
+        yuvarlanma_deg: bakış ekseni etrafında, kameranın x ekseni yataydan aşağı dönerse pozitif.
+        """
         R = bakis_dondurmesi(merkez, hedef, asagi_egim_deg)
+        if yuvarlanma_deg:
+            c, s_ = math.cos(math.radians(yuvarlanma_deg)), math.sin(math.radians(yuvarlanma_deg))
+            R = R @ np.array([[c, -s_, 0.0], [s_, c, 0.0], [0.0, 0.0, 1.0]])
         return cls(f, f, genislik / 2, yukseklik / 2, donusum(R, merkez),
                    genislik=genislik, yukseklik=yukseklik, ad=ad)
 

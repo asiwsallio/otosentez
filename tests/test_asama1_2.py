@@ -20,14 +20,17 @@ import geometri as geo  # noqa: E402
 import guvenlik as gv  # noqa: E402
 import kavrama  # noqa: E402
 import oz_denetim  # noqa: E402
+import yan_kamera as yk  # noqa: E402
 
 MASA_Z = -9.335
-YAN_KONUM = (0.0, -900.0, MASA_Z + 300.0)        # raporda önerilen konum
-YAN_HEDEF = (0.0, -260.0, 120.0)
 
 
 def yan_kamera():
-    return geo.Kamera.bakan(YAN_KONUM, YAN_HEDEF, asagi_egim_deg=12.0, ad="yan")
+    """23 Aralık'ta ölçülen yan kamera (tahmin dosyası; iki_kamera.json olsa bile testler bunu kullanır)."""
+    return yk.tahmin()
+
+
+YAN_KONUM = tuple(yan_kamera().merkez)            # ≈ (−436, −439, 338)
 
 
 def bolge_noktalari(z):
@@ -91,14 +94,15 @@ class Geometri(unittest.TestCase):
             r2 = geo.kapak_yuksekligi(ust, uv_ust + rng.normal(0, 1, 2), yan, v_yan + rng.normal(0, 1))
             self.assertLess(abs(r2["z"] - P[2]), 1.0)
 
-    def test_onerilen_yan_kamera_kapsama(self):
-        """Önerilen konumda çalışma alanının tamamı kapak hizasında karede, 1 px ≤ 0,5 mm."""
+    def test_yeni_yan_kamera_kapsama(self):
+        """23 Aralık konumu: şişe kapağı iş alanının ≥ %90'ında, 5 cm şişe kapağı ≥ %80'inde karede; 1 px ≤ 0,6 mm."""
         yan = yan_kamera()
-        for z in (182.4, 212.4):
-            P = bolge_noktalari(z)
-            uv = yan.izdusum(P)
-            self.assertTrue(all(yan.karede_mi(p, 20) for p in uv))
-            self.assertLess(max(yan.mm_piksel(p) for p in P), 0.5)
+        for h, cap, en_az in ((191.7, 31.0, 0.90), (50.0, 20.0, 0.80)):
+            P = bolge_noktalari(MASA_Z + h)
+            ic = [p for p in P if all(yan.karede_mi(q, 20) for q in
+                                      yan.izdusum(np.vstack([geo.kapak_ust_noktasi(p, yan, cap / 2), p - [0, 0, cap / 3]])))]
+            self.assertGreaterEqual(len(ic) / len(P), en_az)
+            self.assertLess(max(yan.mm_piksel(p) for p in ic), 0.65)
 
     def test_bugunku_yan_kamera_kapsamaz(self):
         bugun = geo.Kamera.bakan((-370.0, -265.0, MASA_Z + 90), (300.0, -265.0, MASA_Z + 90), ad="bugun")
@@ -111,9 +115,9 @@ class Geometri(unittest.TestCase):
 class ElGoz(unittest.TestCase):
     def _veri(self, gurultu_mm=0.0, gurultu_deg=0.0, seed=0):
         rng = np.random.default_rng(seed)
-        X = geo.donusum(geo.bakis_dondurmesi(YAN_KONUM, YAN_HEDEF, 12.0), YAN_KONUM)
+        X = yan_kamera().T
         Y = el_goz.T_yap(el_goz.rodrigues([0.3, -0.5, 0.2]), [10.0, -25.0, 40.0])
-        T_g = [el_goz.xarm_poz(*p) for p in el_goz.kalibrasyon_pozlari()]
+        T_g = [el_goz.xarm_poz(*p) for p in el_goz.kalibrasyon_pozlari(kameralar=self._kameralar())]
         T_c = []
         for Tg in T_g:
             Tc = np.linalg.inv(X) @ Tg @ Y
@@ -123,12 +127,31 @@ class ElGoz(unittest.TestCase):
             T_c.append(Tc)
         return X, Y, T_g, T_c
 
-    def test_pozlar_guvenli_ve_yeterli(self):
-        pozlar = el_goz.kalibrasyon_pozlari()
+    @staticmethod
+    def _kameralar():
+        return geo.Kamera.ust_kamera_json(), yan_kamera()
+
+    def test_pozlar_guvenli_yeterli_ve_iki_kamerada_gorunur(self):
+        kameralar = self._kameralar()
+        pozlar = el_goz.kalibrasyon_pozlari(kameralar=kameralar)
         self.assertGreaterEqual(len(pozlar), 20)
-        for x, y, z, roll, pitch, yaw in pozlar:
+        for poz in pozlar:
+            x, y, z, roll, pitch, yaw = poz
             self.assertEqual(gv.hedef_sorunlari(x, y, z), [])
             self.assertTrue(-180 < roll <= 180)
+            for k in kameralar:
+                gorunur, aci = el_goz.tahta_gorunur(poz, k)
+                self.assertTrue(gorunur)
+                self.assertLessEqual(aci, el_goz.MAX_BAKIS_ACISI)
+        # dönme çeşitliliği: en az 10 farklı yaw ve hem eğik hem düz pozlar
+        self.assertGreaterEqual(len({round(p[5]) for p in pozlar}), 10)
+        self.assertGreater(len({(p[3], p[4]) for p in pozlar}), 2)
+
+    def test_eski_yawlarla_tahta_yan_kameraya_donuk_degil(self):
+        """Eski pozlar (yaw −90, −45, 0) tahtayı yan kameradan uzağa çevirirdi."""
+        ust, yan = self._kameralar()
+        for yaw in (-90.0, -45.0, 0.0):
+            self.assertFalse(el_goz.tahta_gorunur((0.0, -260.0, 140.0, 180.0, 0.0, yaw), yan)[0])
 
     def test_kapali_cozum_gurultusuz(self):
         X, Y, T_g, T_c = self._veri()
@@ -169,7 +192,7 @@ class Kavrama(unittest.TestCase):
             self.assertTrue(-180 <= yaw <= 180)
 
     def test_eksen_uzerinde_yaw_90(self):
-        yaw = kavrama.yaw_sec((0, -300), YAN_KONUM)
+        yaw = kavrama.yaw_sec((0, -300), (0, -900))
         self.assertAlmostEqual(abs(yaw), 90.0, places=6)    # X yönünde kapanır, işaretten bağımsız
 
     def test_duraklar(self):
@@ -278,15 +301,54 @@ class Etiket(unittest.TestCase):
         self.assertGreater(kaplar[0]["beklenen_kenar_px"], 20)
 
     def test_alma_sirasi_ve_golge(self):
-        kaplar = [{"id": 1, "xyz": [0.0, -200.0, 182.0]},
-                  {"id": 2, "xyz": [5.0, -330.0, 182.0]},     # kameraya daha yakın, 1'in önünde
-                  {"id": 3, "xyz": [250.0, -250.0, 182.0]}]
+        kaplar = [{"id": 1, "xyz": [100.0, -250.0, 182.0]},
+                  {"id": 2, "xyz": [-125.0, -329.0, 182.0]},  # kameraya daha yakın, 1 ile kamera arasında
+                  {"id": 3, "xyz": [150.0, -350.0, 182.0]}]
         sirali = etiket.alma_sirasi(kaplar, YAN_KONUM)
         self.assertEqual(sirali[0]["id"], 2)
         bir = next(c for c in sirali if c["id"] == 1)
         self.assertEqual(bir["onunde"], [2])
         uc = next(c for c in sirali if c["id"] == 3)
         self.assertEqual(uc["onunde"], [])
+
+
+class YanKamera(unittest.TestCase):
+    def test_tahmin_olcumle_uyusur(self):
+        """23 Aralık ölçümü: konum (−436, −439), masadan 347 mm, 26,5° aşağı, eksen masayı (217, −196)'da keser."""
+        yan = yan_kamera()
+        self.assertLess(np.linalg.norm(yan.merkez[:2] - [-436, -439]), 5)
+        self.assertAlmostEqual(yan.merkez[2] - MASA_Z, 347, delta=3)
+        b = yan.bakis
+        self.assertAlmostEqual(math.degrees(math.asin(-b[2])), 26.5, delta=0.3)
+        eksen = geo.duzlemle_kesisim(yan.merkez, b, MASA_Z)
+        self.assertLess(np.linalg.norm(eksen[:2] - [217, -196]), 5)
+        self.assertTrue(1400 <= yan.fx <= 1500)
+
+    def test_bakan_yuvarlanma(self):
+        """bakan() yuvarlanmayla tahmin dosyasındaki kamerayı 1 pikselden iyi yeniden kurar."""
+        yan = yan_kamera()
+        hedef = geo.duzlemle_kesisim(yan.merkez, yan.bakis, MASA_Z)
+        k = geo.Kamera.bakan(yan.merkez, hedef, f=yan.fx, yuvarlanma_deg=-2.4)
+        P = bolge_noktalari(MASA_Z + 191.7)[::7]
+        self.assertLess(np.abs(k.izdusum(P) - yan.izdusum(P)).max(), 2.0)
+
+    def test_kalkis_olcegi_konuma_gore_degisir(self):
+        """Eski sabit 3,4 px/mm artık geçerli değil: değer kabın yerine göre ≈ 1,8–5,2 px/mm."""
+        yan = yan_kamera()
+        o = [yk.kaldirma_px_mm(yan, p) for p in bolge_noktalari(MASA_Z + 191.7)]
+        self.assertLess(min(o), 2.2)
+        self.assertGreater(max(o), 4.5)
+        # kamera eğik baktığı için kalkış ölçeği kapak genişliğinden çıkan ölçekten küçük
+        p = np.array([0.0, -260.0, MASA_Z + 191.7])
+        self.assertLess(yk.kaldirma_px_mm(yan, p), 1.0 / yan.mm_piksel(p))
+
+    def test_kapak_bolgesi_ve_oran(self):
+        yan = yan_kamera()
+        u0, u1, v0, v1 = yk.kapak_arama_bolgesi(yan)
+        self.assertTrue(0 <= u0 < u1 <= 1920 and 0 <= v0 < v1 <= 1080)
+        oranlar = [yk.kapak_boy_en_orani(yan, p) for p in bolge_noktalari(MASA_Z + 191.7)]
+        self.assertGreater(max(oranlar), 0.7)       # eski "boy < 0,7 x en" süzgeci kapakları atardı
+        self.assertLess(max(oranlar), 1.0)
 
 
 if __name__ == "__main__":

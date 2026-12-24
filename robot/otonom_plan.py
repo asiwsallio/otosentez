@@ -11,8 +11,9 @@ Kullanım:
   python robot/otonom_plan.py --ust-goruntu ust.png
 
 Kameralar kalibrasyon/iki_kamera.json'dan okunur. Dosya yoksa üst kamera mevcut
-kalibrasyon.json'dan, yan kamera önerilen konumdan (--yan-konum, --yan-egim) kurulur;
-bu durumda yan kamera sonuçları yalnızca TAHMİNDİR.
+kalibrasyon.json'dan, yan kamera 23 Aralık ölçümünden (kalibrasyon/yan_kamera_tahmini.json,
+robot/yan_kamera.py) kurulur; bu durumda yan kamera sonuçları yalnızca TAHMİNDİR.
+Tahminin odak uzaklığı belirsiz (1400–1500 px): --yan-f ile değiştirilebilir.
 
 Çıktı, ilk donanım denemesinde adım adım ilerlemek için adim.py komutlarını da yazar.
 Her adımdan sonra yan kamera fotoğrafına bakılır; kapalı döngü düzeltmesi
@@ -35,10 +36,7 @@ import etiket  # noqa: E402
 import geometri as geo  # noqa: E402
 import guvenlik as gv  # noqa: E402
 import kavrama  # noqa: E402
-
-ONERILEN_YAN_KONUM = (0.0, -900.0, -9.3 + 300.0)
-ONERILEN_YAN_HEDEF = (0.0, -260.0, 120.0)
-ONERILEN_YAN_EGIM = 12.0
+import yan_kamera as yk  # noqa: E402
 
 
 def kameralar(args):
@@ -48,8 +46,8 @@ def kameralar(args):
         k = ikk.kameralari_yukle(yol)
         return k["ust"], k["yan"], "iki_kamera.json"
     ust = geo.Kamera.ust_kamera_json()
-    yan = geo.Kamera.bakan(tuple(args.yan_konum), ONERILEN_YAN_HEDEF, asagi_egim_deg=args.yan_egim, ad="yan")
-    return ust, yan, "tahmin (iki_kamera.json yok)"
+    yan, kaynak = yk.yan_kamera(f=args.yan_f)
+    return ust, yan, "üst: kalibrasyon.json, yan: " + kaynak
 
 
 def main():
@@ -59,8 +57,8 @@ def main():
     ap.add_argument("--tip", type=int, help="katalogdaki etiket id'si")
     ap.add_argument("--yan-satir", type=float, help="yan kamerada kapak siluetinin en üst satırı")
     ap.add_argument("--kapak-cap", type=float, default=31.0)
-    ap.add_argument("--yan-konum", nargs=3, type=float, default=ONERILEN_YAN_KONUM)
-    ap.add_argument("--yan-egim", type=float, default=ONERILEN_YAN_EGIM)
+    ap.add_argument("--yan-f", type=float, default=None,
+                    help="yan kamera odak uzaklığı (px); yalnızca tahmine uygulanır (varsayılan dosyadaki ≈ 1450)")
     ap.add_argument("--tasima-z", type=float, default=230.0)
     a = ap.parse_args()
 

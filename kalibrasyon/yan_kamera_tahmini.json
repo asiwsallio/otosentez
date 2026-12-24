@@ -1,0 +1,76 @@
+{
+ "aciklama": "Yan kamera (A4tech) konumu icin TAHMIN. ChArUco kalibrasyonu (kalibrasyon/iki_kamera.json) yapilinca o kullanilir ve bu dosya yok sayilir.",
+ "tarih": "2026-12-23",
+ "kaynak": "Ofis bilgisayarindaki kameralardan okunan 9 ortak masa noktasi: ust kamerada piksel -> robot (kalibrasyon.json, masa duzlemi), yan kamerada olculen piksel; konum, yon ve odak birlikte cozuldu. 9 noktada rms 2,2 px. 11 noktanin hepsiyle f 1406 px, rms 7,5 px. f=1730 ile rms 5,3 px (kotu uyum).",
+ "belirsizlik": "f 1400-1500 px arasi; konum yaklasik +-20 mm, egim yaklasik +-0,5 derece. Bozulma bilinmiyor (0 alindi).",
+ "serit_olcumu_cm": {
+  "sag": 45.2,
+  "ileri": 37.0,
+  "masadan_yukari": 35.0
+ },
+ "ozet": {
+  "merkez_mm": [
+   -435.9,
+   -439.1,
+   338.0
+  ],
+  "masadan_yukari_mm": 347.3,
+  "asagi_egim_deg": 26.5,
+  "yatay_yon_deg": 20.4,
+  "yuvarlanma_deg": -2.4,
+  "yatay_yon_aciklama": "bakisin +X'ten +Y'ye dogru acisi",
+  "yuvarlanma_aciklama": "kameranin x ekseninin yataydan sapmasi, bakis ekseni etrafinda sag el kuralina gore"
+ },
+ "K": [
+  [
+   1451,
+   0,
+   960.0
+  ],
+  [
+   0,
+   1451,
+   540.0
+  ],
+  [
+   0,
+   0,
+   1
+  ]
+ ],
+ "T_robot_kamera": [
+  [
+   0.366033,
+   -0.402762,
+   0.838929,
+   -435.882865
+  ],
+  [
+   -0.929819,
+   -0.195255,
+   0.311949,
+   -439.072918
+  ],
+  [
+   0.038164,
+   -0.894236,
+   -0.445966,
+   337.982636
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   1.0
+  ]
+ ],
+ "bozulma": [
+  0,
+  0,
+  0,
+  0,
+  0
+ ],
+ "genislik": 1920,
+ "yukseklik": 1080
+}

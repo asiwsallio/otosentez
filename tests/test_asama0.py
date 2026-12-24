@@ -203,7 +203,7 @@ class Kayitlar(unittest.TestCase):
         with self.assertRaises(ValueError):
             d.sonuc_belirle("belki")
         with self.assertRaises(ValueError):
-            d.goruntu_ekle("sonra", "yan", b"", lambda *a: None)
+            d.goruntu_ekle("sonsuz", "yan", b"", lambda *a: None)
         d.olculen_hata = {"x": 1.0}
         with self.assertRaises(ValueError):
             d.kaydet()

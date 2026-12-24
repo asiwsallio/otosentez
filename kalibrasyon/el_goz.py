@@ -154,29 +154,90 @@ def tahta_tutarliligi(Y1, Y2):
 
 
 # --- poz planı ----------------------------------------------------------
-def kalibrasyon_pozlari(merkez=(0.0, -260.0), yaricap=90.0, zler=(170.0, 230.0, 290.0),
-                        egimler=((0, 0), (15, 0), (-15, 0), (0, 15), (0, -15)), yawlar=(-90.0, -45.0, 0.0),
-                        n_en_fazla=25):
+# UYARI (23 Aralık): bu bağlantı tanımı tahtanın arka kenarını tutucu gövdesinin içine koyuyor
+# (eksenden ~3 mm, TCP'nin 80 mm üstü); yöntem bırakıldı, iki_kamera_kalibre.py cek kapatıldı.
+# Kalibrasyon masa damalarıyla yapılır (masa_kalibre.py). Aşağıdakiler yalnız eski testler için.
+# Tahtanın tutucuya takılışı (ESKİ):
+# tahta merkezi TCP'den tutucunun +x ekseni yönünde 60 mm, 40 mm yukarıda; yüzü tutucunun
+# +x yönüne bakar ve yataydan TAHTA_EGIM_DEG kadar kalkıktır (35°: yüzün normali 55° yukarı;
+# 45° denendi, iki kameraya birden daha az pozda dönük kalıyor).
+# Tutucu aşağı bakarken (roll 180) tutucunun +x ekseni yatayda yaw açısı yönündedir, yani
+# tahtanın yüzü yaw yönüne bakar. Bu yüzden pozlarda yaw, tahta yan kameraya dönecek seçilir.
+TAHTA_MERKEZ_TCP = (60.0, 0.0, -40.0)     # tutucu çerçevesinde (z aşağı), mm
+TAHTA_EGIM_DEG = 35.0
+TAHTA_BOYUT = (140.0, 100.0)              # 7 x 5 kare, 20 mm
+MAX_BAKIS_ACISI = 60.0                     # kameranın tahta normaline açısı en fazla
+
+
+def tahta_koseleri(poz):
+    """Pozdaki (x, y, z, roll, pitch, yaw) tahtanın merkezi, normali ve 4 köşesi, robot çerçevesinde."""
+    T = xarm_poz(*poz)
+    R, t = T[:3, :3], T[:3, 3]
+    e = math.radians(TAHTA_EGIM_DEG)
+    n_t = np.array([math.sin(e), 0.0, -math.cos(e)])      # yataydan e kalkık yüzün normali (tutucu çerçevesi)
+    y_t = np.array([0.0, 1.0, 0.0])
+    a_t = np.cross(y_t, n_t)
+    m = R @ np.asarray(TAHTA_MERKEZ_TCP) + t
+    n, a, b = R @ n_t, R @ a_t, R @ y_t
+    w, h = TAHTA_BOYUT[0] / 2, TAHTA_BOYUT[1] / 2
+    koseler = np.array([m + sa * w * a + sb * h * b for sa in (-1, 1) for sb in (-1, 1)])
+    return m, n, koseler
+
+
+def tahta_gorunur(poz, kamera, pay=40, max_aci=MAX_BAKIS_ACISI):
+    """Tahta bu kameradan görünüyor mu: yüzü kameraya dönük, açı sınırın altında, 4 köşe karede."""
+    m, n, koseler = tahta_koseleri(poz)
+    d = kamera.merkez - m
+    d /= np.linalg.norm(d)
+    aci = math.degrees(math.acos(max(-1.0, min(1.0, float(n @ d)))))
+    if aci > max_aci:
+        return False, aci
+    uv = kamera.izdusum(koseler)
+    return bool(np.isfinite(uv).all() and all(kamera.karede_mi(q, pay) for q in uv)), aci
+
+
+def kalibrasyon_pozlari(merkez=(0.0, -260.0), yaricap=90.0, zler=(100.0, 140.0, 180.0),
+                        egimler=((0, 0), (15, 0), (-15, 0), (0, 15), (0, -15)), yaw_farklari=(0.0, -30.0, 30.0),
+                        kameralar=None, n_en_fazla=25):
     """Tahtayı iki kameraya göstermek için çeşitli pozlar (x, y, z, roll, pitch, yaw).
 
-    Hepsi guvenlik.py sınırlarına göre süzülür. Dönme çeşitliliği el–göz çözümü için
-    şarttır: aynı yönde tutulan pozlar tekil sonuç verir.
+    Yaw, tahtanın yüzü yan kameraya dönecek şekilde seçilir (± yaw_farklari, dönme
+    çeşitliliği için). kameralar = (üst, yan) verilirse tahtanın ikisinde de göründüğü
+    pozlar alınır; verilmezse üst kamera kalibrasyon.json'dan, yan kamera yan_kamera.py'den
+    kurulur. Hepsi guvenlik.py sınırlarına göre süzülür. Dönme çeşitliliği el–göz çözümü
+    için şarttır: aynı yönde tutulan pozlar tekil sonuç verir.
+
+    Yaw işareti kavrama.YAW_ISARETI'nden alınır: donanımda yaw = 45 denetimi kalibrasyondan
+    önce yapılmalıdır, yoksa tahta kameraya değil ters yöne dönebilir.
     """
     import sys
     from pathlib import Path
     sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "robot"))
     import guvenlik as gv
+    import kavrama
+    if kameralar is None:
+        import geometri as geo
+        import yan_kamera as yk
+        kameralar = (geo.Kamera.ust_kamera_json(), yk.yan_kamera()[0])
+    yan_xy = kameralar[1].merkez[:2]
     pozlar = []
     noktalar = [(0, 0), (1, 0), (-1, 0), (0, 1), (0, -1), (0.7, 0.7), (-0.7, 0.7), (0.7, -0.7), (-0.7, -0.7)]
+    secenekler = [(eg, df) for df in yaw_farklari for eg in egimler]
     i = 0
     for z in zler:
         for nx, ny in noktalar:
             x, y = merkez[0] + nx * yaricap, merkez[1] + ny * yaricap
-            droll, dpitch = egimler[i % len(egimler)]
-            yaw = yawlar[i % len(yawlar)]
-            i += 1
             if gv.hedef_sorunlari(x, y, z):
                 continue
-            roll = (180.0 + droll + 180.0) % 360.0 - 180.0      # xArm aralığı: (−180, 180]
-            pozlar.append((x, y, z, 180.0 if roll == -180.0 else roll, float(dpitch), yaw))
+            kamera_yonu = math.degrees(math.atan2(yan_xy[1] - y, yan_xy[0] - x))
+            for j in range(len(secenekler)):                 # sıradaki seçenek görünmüyorsa bir sonrakini dene
+                (droll, dpitch), df = secenekler[(i + j) % len(secenekler)]
+                yaw = (kamera_yonu + df) * kavrama.YAW_ISARETI
+                yaw = (yaw + 180.0) % 360.0 - 180.0
+                roll = (180.0 + droll + 180.0) % 360.0 - 180.0      # xArm aralığı: (−180, 180]
+                poz = (x, y, z, 180.0 if roll == -180.0 else roll, float(dpitch), yaw)
+                if all(tahta_gorunur(poz, k)[0] for k in kameralar):
+                    pozlar.append(poz)
+                    break
+            i += 1
     return pozlar[:n_en_fazla]

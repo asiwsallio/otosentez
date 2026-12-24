@@ -1,4 +1,9 @@
-"""İki kameralı otomatik kalibrasyon: ChArUco tahtası tutucuda, üst + açılı yan kamera.
+"""[ESKİ YÖNTEM, cek KAPATILDI] İki kameralı kalibrasyon: ChArUco tahtası tutucuda.
+
+23 Aralık: tutucuya takılı tahta yöntemi bırakıldı (bağlantı geometrisi tutucu gövdesine
+çarpıyor). Yerine kalibrasyon/masa_kalibre.py (masaya yapıştırılmış iki A3 dama) kullanılır.
+kameralari_yukle ve el_goz hesapları kalıyor.
+
 
 Komutlar:
   python kalibrasyon/iki_kamera_kalibre.py plan
@@ -17,7 +22,13 @@ Komutlar:
       Masa etiketini iki kamerayla görüp kalibrasyonun hâlâ geçerli olduğunu denetler.
 
 Tahta: 7 x 5 kare, kare 20 mm, işaret 15 mm, DICT_5X5_100 (kapak etiketleri 4x4,
-karışmasın diye). Sert bir plakaya basılır ve tutucuya 45° eğik bir parçayla takılır.
+karışmasın diye). Sert bir plakaya basılır ve tutucuya bir bağlantı parçasıyla takılır:
+tahta merkezi TCP'den tutucunun +x yönünde 60 mm ileride ve 40 mm yukarıda, yüzü tutucunun
++x yönüne bakar ve yataydan 35° kalkıktır (el_goz.TAHTA_* sabitleri). Yan kamera robotun −X
+tarafında, çapraz baktığı için pozlarda yaw tahtanın yüzü yan kameraya dönecek seçilir ve
+yalnızca tahtanın iki kamerada da tam göründüğü pozlar alınır (yan kamera konumu henüz
+tahmin: yan_kamera_tahmini.json). Yaw işareti (kavrama.YAW_ISARETI) bu çekimden ÖNCE
+donanımda denetlenmelidir.
 Masa etiketi: DICT_4X4_50, id 49, 40 mm.
 
 Durum: 'plan' ve 'coz'un hesap kısmı bu ortamda denetlendi (coz, sentetik verilerle;
@@ -237,7 +248,11 @@ def main():
         plan()
         return 0
     if a.komut == "cek":
-        return cek(a)
+        print("KAPATILDI: tutucuya takılı tahta yöntemi kullanılmıyor. el_goz.TAHTA_* bağlantı tanımı tahtanın arka "
+              "kenarını tutucu gövdesinin içine koyuyor (eksenden ~3 mm, TCP'nin 80 mm üstü); bu pozlarla kol "
+              "tahtayı tutucuya çarpabilir. Kalibrasyon artık masaya yapıştırılmış damalarla yapılır: "
+              "python kalibrasyon/masa_kalibre.py (README §6.3).")
+        return 2
     if a.komut == "coz":
         if not a.klasor:
             ap.error("coz için çekim klasörü gerekir")

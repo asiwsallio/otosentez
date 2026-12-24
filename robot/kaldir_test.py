@@ -35,9 +35,15 @@ import beher_tasi as bt   # noqa: E402
 import adim               # noqa: E402
 import guvenlik as gv     # noqa: E402
 import kayit              # noqa: E402
+import geometri as geo    # noqa: E402
+import yan_kamera as yk   # noqa: E402
 
 TCP_FLANS_MM = 85.0       # TCP'nin flanstan uzakligi (kontrolcudeki tcp_offset z)
-YAN_PX_MM = 3.4           # yan kamerada, sisenin durdugu uzaklikta yaklasik olcek
+KAVRAMA_DERINLIGI = 9.5   # kapak ustu, TCP'nin bu kadar ustunde (kavrama.py ile ayni)
+KAPAK_CAP = 31.0          # mm, 0,5 L sise
+# Eskiden YAN_PX_MM = 3.4 sabitti (yatay bakan eski kamera icin). Yan kamera artik egik
+# baktigi icin kalkis olcegi kabin yerine gore 1,8-5,2 px/mm arasinda degisiyor; deger
+# yan_kamera.py'deki konumdan, kabin x, y'sine gore hesaplanir (--yan-px-mm ile ezilebilir).
 TASIMA_HIZ = 30.0         # mm/s
 TASIMA_IVME = 100.0       # mm/s2; nesne kapaktan sarkiyor, sallanmasin
 
@@ -45,17 +51,10 @@ TASIMA_IVME = 100.0       # mm/s2; nesne kapaktan sarkiyor, sallanmasin
 def yan_foto(etiket):
     """Sadece yan kamera; kol yukteyken bekleme suresini kisa tutmak icin."""
     os.makedirs(adim.KAYIT, exist_ok=True)
-    cap = cv2.VideoCapture(adim.YAN_KAMERA, cv2.CAP_DSHOW)
-    if not cap.isOpened():
-        bt.log("yan kamera acilamadi")
-        return None, None
-    cap.set(cv2.CAP_PROP_FRAME_WIDTH, 1920)
-    cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 1080)
-    for _ in range(8):
-        cap.read()
-    ok, f = cap.read()
-    cap.release()
-    if not ok:
+    import kameralar as km
+    f = km.yan_kare(isinma=8, log=bt.log)
+    if f is None:
+        bt.log("yan kamera bulunamadi")
         return None, None
     p = os.path.join(adim.KAYIT, "{}_{}_yan.png".format(time.strftime("%H%M%S"), etiket))
     cv2.imwrite(p, f)
@@ -63,21 +62,51 @@ def yan_foto(etiket):
     return p, f
 
 
-def kapak_satiri(img):
-    """Yan goruntude mavi kapagin ust kenar satiri ve orta sutunu (en ustteki genis-basik mavi leke)."""
+def kapak_beklentisi(x, y, z_tcp, yan=None):
+    """Kavrama yerindeki kapagin yan kamerada beklenen yeri ve olcegi (yan_kamera.py konumundan)."""
+    yan = yan or yk.yan_kamera()[0]
+    c = np.array([x, y, z_tcp + KAVRAMA_DERINLIGI])
+    u, v = yan.izdusum(geo.kapak_ust_noktasi(c, yan, KAPAK_CAP / 2))
+    return {"u": float(u), "v": float(v), "genislik_px": KAPAK_CAP / yan.mm_piksel(c),
+            "boy_en": yk.kapak_boy_en_orani(yan, c, KAPAK_CAP), "kalkis_px_mm": yk.kaldirma_px_mm(yan, c),
+            "bolge": yk.kapak_arama_bolgesi(yan)}
+
+
+def kapak_satiri(img, beklenen=None):
+    """Yan goruntude mavi kapagin ust kenar satiri ve orta sutunu.
+
+    Yan kamera egik baktigi icin kapagin ust yuzu elips olarak gorunur: boy/en orani
+    kabin yerine gore 0,5-0,85 (eski yatay kamerada < 0,7 idi). Beklenti verilirse
+    genisligi ve boy/en orani uyan, beklenen yere en yakin leke secilir; verilmezse
+    arama bolgesindeki en ustteki uygun leke.
+    """
     if img is None:
         return None
     hsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)
     m = cv2.inRange(hsv, (100, 120, 40), (130, 255, 255))
-    m[700:] = 0
+    if beklenen:
+        u0, u1, v0, v1 = beklenen["bolge"]
+        m[:v0] = 0
+        m[v1:] = 0
+        m[:, :u0] = 0
+        m[:, u1:] = 0
     m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((9, 9), np.uint8))
-    n, lab, st, _ = cv2.connectedComponentsWithStats(m)
-    ad = [i for i in range(1, n) if st[i, cv2.CC_STAT_AREA] > 600
-          and 40 <= st[i, cv2.CC_STAT_WIDTH] <= 170
-          and st[i, cv2.CC_STAT_HEIGHT] < 0.7 * st[i, cv2.CC_STAT_WIDTH]]
-    if not ad:
-        return None
-    i = min(ad, key=lambda j: st[j, cv2.CC_STAT_TOP])
+    n, lab, st, ce = cv2.connectedComponentsWithStats(m)
+    if beklenen:
+        w0, r0 = beklenen["genislik_px"], beklenen["boy_en"]
+        ad = [i for i in range(1, n) if st[i, cv2.CC_STAT_AREA] > 0.25 * w0 * w0 * r0
+              and 0.6 * w0 <= st[i, cv2.CC_STAT_WIDTH] <= 1.5 * w0
+              and st[i, cv2.CC_STAT_HEIGHT] < (r0 + 0.35) * st[i, cv2.CC_STAT_WIDTH]]
+        if not ad:
+            return None
+        i = min(ad, key=lambda j: (ce[j][0] - beklenen["u"]) ** 2 + (st[j, cv2.CC_STAT_TOP] - beklenen["v"]) ** 2)
+    else:
+        ad = [i for i in range(1, n) if st[i, cv2.CC_STAT_AREA] > 600
+              and 40 <= st[i, cv2.CC_STAT_WIDTH] <= 200
+              and st[i, cv2.CC_STAT_HEIGHT] < 1.2 * st[i, cv2.CC_STAT_WIDTH]]
+        if not ad:
+            return None
+        i = min(ad, key=lambda j: st[j, cv2.CC_STAT_TOP])
     ys, xs = np.where(lab == i)
     return float(np.percentile(ys, 1)), float(xs.mean())
 
@@ -96,8 +125,9 @@ def main():
                     help="koyarken kavrama z'sinin ne kadar ustunde birakilsin (mm); varsayilan yerinde 1, tasimada 2")
     ap.add_argument("--geri", type=float, default=230.0, help="birakinca cekilinecek z (mm)")
     ap.add_argument("--yaw", type=float, default=0.0)
-    ap.add_argument("--yan-px-mm", type=float, default=YAN_PX_MM,
-                    help="yan kamerada nesnenin uzakliginda px/mm (kalkis dogrulamasi icin)")
+    ap.add_argument("--yan-px-mm", type=float, default=None,
+                    help="kapak dik kalkinca yan kamerada px/mm (kalkis dogrulamasi icin); "
+                         "verilmezse yan kameranin konumundan kabin yerine gore hesaplanir")
     ap.add_argument("--zmax-kavrama", type=float, default=190.0,
                     help="kol bu z'nin ustundeyse kavrama yuksekliginde degil sayilir, calismaz")
     gv.arguman_ekle(ap)
@@ -118,6 +148,10 @@ def main():
         code, pos = arm.get_position()
         x, y, z0 = pos[:3]
         bt.log("Kavrama noktasi: x={:.1f} y={:.1f} z={:.1f}".format(x, y, z0))
+        bek = kapak_beklentisi(x, y, z0)
+        px_mm = a.yan_px_mm if a.yan_px_mm is not None else bek["kalkis_px_mm"]
+        bt.log("Yan kamera: kapak beklenen ({:.0f}, {:.0f}) px, genislik ~{:.0f} px, kalkis {:.2f} px/mm ({})".format(
+            bek["u"], bek["v"], bek["genislik_px"], px_mm, yk.yan_kamera()[1]))
         if z0 > a.zmax_kavrama:
             bt.log("Kol kavrama yuksekliginde gorunmuyor (z>{:.0f}); once adim.py ile indirin.".format(a.zmax_kavrama))
             return 2
@@ -144,7 +178,7 @@ def main():
         if not t.grip("kapat"):
             return 6
         _, img = yan_foto("kt_kapali")
-        k0 = kapak_satiri(img)
+        k0 = kapak_satiri(img, bek)
 
         # birlesik takim yuku
         toplam = t._base_kg + a.kg
@@ -168,8 +202,8 @@ def main():
         code, p = arm.get_position()
         bt.log("Kalkti: z={:.1f}".format(p[2]))
         _, img = yan_foto("kt_kalkti")
-        k1 = kapak_satiri(img)
-        beklenen = (tz - z0) * a.yan_px_mm
+        k1 = kapak_satiri(img, dict(bek, v=bek["v"] - (tz - z0) * px_mm))
+        beklenen = (tz - z0) * px_mm
         olcu = None
         if k0 and k1:
             olcu = k0[0] - k1[0]
